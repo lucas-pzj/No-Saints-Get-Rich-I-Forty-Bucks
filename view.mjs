@@ -1,3 +1,4 @@
+import {lots,trees,fixtures} from './east.mjs'
 import * as T from 'three'
 import {vehicleState,at} from './drive.mjs'
 import {world} from './world.mjs'
@@ -42,7 +43,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
  let mark=new T.Group(),ring=new T.Mesh(new T.RingGeometry(.69,.75,48),new T.MeshBasicMaterial({color:0xffce56,side:T.DoubleSide,transparent:true,opacity:.82}))
  ring.rotation.x=-Math.PI/2;mark.add(ring)
  let jewel=new T.Mesh(new T.OctahedronGeometry(.198),new T.MeshBasicMaterial({color:0xffda74}));jewel.scale.y=1.48;mark.add(jewel);scene.add(mark)
- const aim=vec(),offset=vec(),cameraBlock=[...buildings,...parked,...palms.map(([x,z])=>[x,z,.44,.44,10,1]),...poles.map(([x,z])=>[x,z,.21,.21,7,1]),[11.15,-10.52,1,1.1,2.7,1]]
+ const aim=vec(),offset=vec(),cameraBlock=[...buildings,...lots,...fixtures,...parked,...[...palms,...trees].map(([x,z])=>[x,z,.44,.44,10,1]),...poles.map(([x,z])=>[x,z,.21,.21,7,1]),[11.15,-10.52,1,1.1,2.7,1]]
  let pitch=.136,zoom=4.25
  function resize(w,h){
   r.setSize(w,h,false);city.resize(w,h);let a=w/h;cam.aspect=a;cam.fov=a<.83?61:54;cam.updateProjectionMatrix()

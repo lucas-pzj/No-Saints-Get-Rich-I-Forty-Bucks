@@ -1,3 +1,4 @@
+import {east} from './east.mjs'
 import {origins,parked,pass,dist,valid,obstacles,findPath,ease,clamp,turn} from './game.mjs'
 import {smooth,streetEdge} from './motion.mjs'
 const {cos,sin,abs,sign,PI,max,min,exp,hypot,tan}=Math
@@ -24,7 +25,7 @@ export function overlaps(c,b,bw=.99,bl=2.46,margin=0){
 }
 export function collision(c,d,moving=true){
  const co=abs(cos(c.angle)),si=abs(sin(c.angle))
- if(abs(c.x)+co+si*2.48>31.5||abs(c.z)+si+co*2.48>49.13)return 'limite'
+ if(c.x-co-si*2.48< -31.5||c.x+co+si*2.48>east||abs(c.z)+si+co*2.48>49.13)return 'limite'
  for(const b of blocks)if(overlaps(c,b,b.w,b.l))return 'fixe'
  for(const car of d.fleet)if(car&&c.id!==car.id&&overlaps(c,car))return 'stationnement'
  if(moving)for(const car of d.traffic)if(overlaps(c,car))return 'circulation'
@@ -72,15 +73,15 @@ export function vehicleState(s){
   }
   Object.assign(s,p||{x:-9.45,z:36.4})
  }
- for(let i=0;i<4;i++){
-  const dir=i%2?-1:1,a={x:dir*1.85,z:-42+i*26,dir,v:0,angle:dir===1?0:PI,cruise:5.72+i*.55}
+ for(let i=0;i<8;i++){
+  const dir=i%2?-1:1,a={x:dir*1.85+(i<4?0:i<6?52:96),z:-42+(i%4)*26,dir,v:0,angle:dir===1?0:PI,cruise:5.72+i*.55}
   for(let j=0;j<90&&(d.fleet.some(c=>c&&overlaps(c,a,1,2.48,.5))||d.traffic.some(b=>overlaps(a,b,1,2.48,1))||dist(s,a)<4);j++)a.z=((a.z+49)%94)-47
   d.traffic.push(a)
  }
  return d
 }
 export function resumable(s){
- return !!s&&(s.home?valid(s):valid({...s,x:-9.45,z:36.4})&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&abs(s.x)<=31.5&&abs(s.z)<=49)
+ return !!s&&(s.home?valid(s):valid({...s,x:-9.45,z:36.4})&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&s.x>=-31.5&&s.x<=east&&abs(s.z)<=49)
 }
 export function snapshot(s,d){
  if(d.door)return null
@@ -156,7 +157,7 @@ function trafficTick(d,s,h){
   const gap=(s.z-a.z)*a.dir
   let stop=!d.seat&&abs(s.x-a.x)<1.77&&gap>-.35&&gap<7
   if(d.door){let p=d.door.point;if(abs(p.x-a.x)<1.6&&(p.z-a.z)*a.dir>0&&(p.z-a.z)*a.dir<8)stop=true}
-  for(let b of d.traffic)if(b!==a&&a.dir===b.dir&&(b.z-a.z)*a.dir>0&&(b.z-a.z)*a.dir<8.5)stop=true
+  for(let b of d.traffic)if(b!==a&&abs(a.x-b.x)<3&&a.dir===b.dir&&(b.z-a.z)*a.dir>0&&(b.z-a.z)*a.dir<8.5)stop=true
   for(let c of d.fleet)if(c&&abs(c.x-a.x)<4.4&&(c.z-a.z)*a.dir>0&&overlaps(c,{x:a.x,z:a.z+a.dir*3.35},1.23,5.55,.18))stop=true
   a.v=toward(a.v,stop?0:a.cruise,h*(stop?16:4.7))
   const z=a.z+a.dir*a.v*h,w=z*a.dir>48

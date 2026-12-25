@@ -24,3 +24,5 @@ Polices sous SIL Open Font License. Consulter art/bebas-neue-LICENCE.txt, art/dm
 0.4 • Squelette V8 animé en temps réel avec calcul des appuis, des sauts et des réceptions. Ajustement des pouces à l’exécution. Bruitages de pas synthétisés. La vidéo utilise trois plans dans le moteur, avec la caméra du jeu et une ambiance de rue synthétisée pour la capture.
 
 0.5 • Huit voitures utilisables, carrosseries et animations conçues dans le moteur. Son du moteur V8 et claquement de portière générés avec OpenAI pour ce jeu. Lecture du moteur modulée par le régime. Extrait vidéo rendu à partir des commandes de conduite et des caméras du jeu. Les premiers pas proviennent de la bande sonore du prototype 0.4.
+
+0.6 • Extension de Miraluz vers Las Flores et Santa Luz, course « Avant le direct », plan et itinéraires. L’aperçu vidéo présente la conduite en V0.5.

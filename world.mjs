@@ -1,3 +1,5 @@
+import {streetEdge} from './motion.mjs'
+import {extension} from './blocks.mjs'
 import {garage} from './garage.mjs'
 import {details,marina} from './street.mjs'
 import {surfaces,twilight,glazing,clearcoat} from './surfaces.mjs'
@@ -146,10 +148,10 @@ export function world(scene,surface,mobile,rooms){
    }
   }
   box(city,side*.11,-.109,0,.074,.009,109,0xe3aa52)
-  box(city,side*31.95,.26,0,.35,.68,100,cream)
+  if(side<0)box(city,side*31.95,.26,0,.35,.68,100,cream)
   for(let k=-49;k<49;k+=4){
-   box(city,side*31.9,.55,k,.51,1.3,.51,0xd3c0a3)
-   box(city,side*31.9,1.23,k,.61,.09,.61,cream)
+   if(side<0)box(city,side*31.9,.55,k,.51,1.3,.51,0xd3c0a3)
+   if(side<0)box(city,side*31.9,1.23,k,.61,.09,.61,cream)
    if(Math.abs(k-17)>4&&Math.abs(k+20)>4)box(city,side*3.71,-.107,k,.095,.01,2.4,0xdccbb3)
   }
   for(let z of [17,-19.75]){
@@ -340,6 +342,7 @@ export function world(scene,surface,mobile,rooms){
  for(let x of [-.465,.465]){box(phone,x,1.09,0,.055,2.18,.97,0x408696,glass);box(phone,x,1.1,.46,.085,2.2,.09,cream)}
  box(phone,0,1.32,-.24,.49,.81,.3,navy);box(phone,0,1.29,-.079,.25,.26,.06,0x969da4)
  bar(phone,[-.21,1.15,.06],[-.21,1.56,.06],.104,red)
+ const districts=extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,glass,surf,floor,roadMat,paving,palm,windows,random,bake})
  const leaves=[];city.traverse(o=>{if(o.keep){o.updateWorldMatrix(true,false);leaves.push(o.geometry.clone().applyMatrix4(o.matrixWorld))}})
  bake(city)
  const fronds=new T.Mesh(mergeGeometries(leaves),leaf);fronds.castShadow=true;city.add(fronds)
@@ -396,7 +399,7 @@ export function world(scene,surface,mobile,rooms){
  }
  for(let s of [-1,1]){
   for(let i=0;i<36;i++){
-   let x=s*(36+random()*54),z=random()*165-82
+   let x=s*(172+random()*54),z=random()*165-82
    if(s<0)x=-76-random()*38
    let h=6+random()**2*37,w=5+random()*9,d=6+random()*9
    skyline(x,z,w,d,h,i)
@@ -408,9 +411,11 @@ export function world(scene,surface,mobile,rooms){
    if(i===4)h=34
    skyline(x,z,w,8,h,i+1)
   }
-  for(let i=0;i<10;i++)palmSmall(36*s,i*11-53)
+  for(let i=0;i<10;i++)palmSmall(s<0?-36:164,i*11-53)
  }
  function palmSmall(x,z){rod(horizon,x,4,z,.3,8,.29,0x5c4238);for(let n=0;n<7;n++)oval(horizon,x+sin(n),8,z+cos(n),3.7,.74,1.3,0x46654b).rotation.y=n}
+ for(let k of [-1,1])for(let i=0;i<14;i++)skyline(59+i*9,k*(61+random()*6),8.65,11,8+random()*31,i)
+ for(let k of [-1,1])box(horizon,101,-.12,56*k,122,.27,13,0xb49883)
  box(horizon,0,-.12,56,97,.27,12,0xb49883);box(horizon,0,-.12,-56,97,.27,12,0xb49883)
  for(let z of [-49.5,49.5])for(let x=-30;x<32;x+=3.8){
  box(horizon,x,.57,z,3.5,.3,.2,0xffefcf)
@@ -534,7 +539,7 @@ export function world(scene,surface,mobile,rooms){
  }
  vehicle(origins[0][0],origins[0][1],'bus',-1,false)
  const pool=garage({root,group,add,box,bar,oval,bake,texture,footprint,shell,paint,lit,sign,mobile})
- for(let i=0;i<4;i++)vehicle(i%2?-1.85:1.85,-42+i*26,i,i%2?-1:1,true)
+ for(let i=0;i<8;i++)vehicle((i%2?-1.85:1.85)+(i<4?0:i<6?52:96),-42+i%4*26,i%6,i%2?-1:1,true)
  // Pedestrians have a separate, inexpensive rig.
  let walkers=[]
  const tapered=new T.CylinderGeometry(.49,.39,1,8)
@@ -607,7 +612,10 @@ export function world(scene,surface,mobile,rooms){
   walkers.push({x,z,g,dir,speed,limbs,body});if(mobile)excluded.push(g)
  }
  for(let i=0;i<10;i++)person((i%2===0?-1:1)*(7.9+random()*1.8),-43+i*9,(i%3?-1:1),i)
+ for(let [i,x] of [45.4,58.4,89.3,102.6,148.4].entries())person(x,-28+i*13,i%2?1:-1,i+10)
  function tick(dt,t,pos,drive){
+  districts[0].visible=pos.x<154
+  districts[1].visible=pos.x>(mobile?0:-20)
   sky.position.set(pos.x,0,pos.z)
   seaMotion(t);ocean.map.offset.set(t*.008,t*.003)
   pool.step(drive)
@@ -621,7 +629,7 @@ export function world(scene,surface,mobile,rooms){
    let step=t*4.86*w.speed+w.x,move=sin(step)
    let rel=Math.abs(pos.z-w.z),dx=w.x-pos.x
    let dodge=Math.sign(dx||1)*Math.max(0,1-Math.max(0,rel-(drive.seat?3.5:1.6))/1.8)*Math.max(0,(drive.seat?2.16:1.26)-Math.abs(dx))
-   w.g.position.set(w.x+dodge,Math.abs(w.z-17)<4.45||Math.abs(w.z+19.75)<4.21?-.105:0,w.z)
+   w.g.position.set(w.x+dodge,streetEdge(w.x,w.z)<0?-.105:0,w.z)
    w.body.rotation.y=.097*move
    w.body.position.y=-.018+.016*cos(step*2)
    w.g.visible=(!mobile||rel<33)&&(rel>3.9||Math.abs(w.g.position.x-pos.x)>.84)

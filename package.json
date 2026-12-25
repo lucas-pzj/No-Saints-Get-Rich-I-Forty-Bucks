@@ -1,11 +1,11 @@
 {
   "name": "nsgr-forty-bucks",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "build": "esbuild main.mjs --minify --bundle --outfile=dist/app.js",
-    "test": "node tests.mjs && node locomotion.test.mjs && node driving.test.mjs"
+    "test": "node tests.mjs && node locomotion.test.mjs && node driving.test.mjs && node east.test.mjs"
   },
   "dependencies": {"three": "0.160.0"},
   "devDependencies": {"esbuild": "0.28.2"}

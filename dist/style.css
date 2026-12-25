@@ -66,9 +66,9 @@ h1 em{display:block;color:var(--gold);font:normal 16.8cqw/.88 Marker;letter-spac
 #paper .photo{width:92px;height:100px;object-fit:cover;background:url(art/maison.webp) center top/300% auto;border:3px solid #ffdb9c;float:left;margin-right:18px;transform:rotate(-3deg)}
 #paper .route{object-fit:contain;display:block;margin:auto;width:100%;height:37dvh}
 #paper video{width:100%;display:block;background:var(--ink)}
-#modal.cinema #paper{max-width:960px}#modal.plan #paper{max-width:830px}
-.spread{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-#atlas{width:100%;height:min(53dvh,470px);border-radius:6px}
+#modal.cinema #paper{max-width:960px}#modal.plan #paper{max-width:990px}
+.spread{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+#atlas{width:100%;height:auto;aspect-ratio:940/534;border-radius:6px;touch-action:pan-y}
 #paper .line{padding:9px 5px;min-height:44px;display:flex;gap:10px;border-bottom:1px solid #ffe9bd30;font-size:15px;text-align:left;width:100%;justify-content:flex-start}
 .line span{margin-left:auto;color:var(--gold);white-space:nowrap}
 #paper .muted{color:#b4c6c6;font-size:14px}
@@ -90,7 +90,7 @@ h1 em{display:block;color:var(--gold);font:normal 16.8cqw/.88 Marker;letter-spac
  #status button{width:39px;min-height:40px}
  #tip{width:90%;max-width:90%;bottom:calc(var(--b) + 240px);font-size:13px}
  #bottom{flex-direction:column;align-items:flex-end;gap:8px}#act{font-size:15px;padding:12px 14px;min-width:113px;max-width:52vw}
- .spread{display:block}#atlas{height:31dvh}#paper{padding:20px}#paper h2{font-size:36px}.speech #paper h2{font-size:16px}
+ .spread{display:block}#atlas{height:auto;margin-bottom:16px}#paper{padding:20px}#paper h2{font-size:36px}.speech #paper h2{font-size:16px}
 }
 @media(max-height:550px) and (orientation:landscape){
  :root{--t:max(10px,env(safe-area-inset-top));--b:max(9px,env(safe-area-inset-bottom));--l:max(3vw,env(safe-area-inset-left));--r:max(3vw,env(safe-area-inset-right))}
@@ -171,3 +171,9 @@ h1 em{display:block;color:var(--gold);font:normal 16.8cqw/.88 Marker;letter-spac
  #hud.riding #tip{bottom:auto;top:calc(var(--t) + 63px);max-width:44vw}
 }
 @media(max-height:340px) and (orientation:landscape){#hud.riding #map{width:55px;bottom:calc(var(--b) + 83px)}#wheelHUD [data-pad=hand]{bottom:91px}}
+#paper .line b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:#ffe5b624;color:#ffe7bd}
+#paper .line.current{color:var(--gold)}
+#paper .line.current b{background:var(--gold);color:var(--ink)}
+#paper .spread>div{min-width:0}
+#paper .spread p{margin:4px 0 8px}
+@media(min-width:761px){#paper .spread>canvas{position:sticky;top:14px}}

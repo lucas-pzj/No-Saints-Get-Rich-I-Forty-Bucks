@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.5
+## Premier soir à Miraluz · Prototype 0.6
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -15,7 +15,19 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
 
-## Première sortie en voiture · V0.5
+## Miraluz Est · V0.6
+
+![Jayley face au marché Las Flores dans le moteur 3D](docs/las-flores.jpg)
+
+Les deux rues transversales du front de mer continuent vers l’est. La zone s’étend désormais sur environ 189 m d’ouest en est, contre 62 m en V0.5. Le carnet affiche les neuf adresses. Le tracé jaune suit les rues en voiture et mène à pied jusqu’au lieu choisi. La dernière portion est à parcourir à pied.
+
+### Avant le direct
+
+Une fois payé chez Inés, ouvre le carnet et choisis **Marché Las Flores**. Rosa te propose une course à 15 $. Récupère une cassette à la salle de boxe de Santa Luz et livre-la au studio de Radio Sol. Les étapes sont sauvegardées dans ton navigateur. La course est facultative et peut être terminée après chacune des deux variantes du travail chez Inés.
+
+Les dialogues se jouent au seuil des bâtiments. Les combats et l’accès à l’intérieur de la salle viendront plus tard. Le bouton **Voir la 3D** conserve le film de conduite de la V0.5.
+
+## Première sortie en voiture
 
 Depuis la gare, choisis **Conduire**. Jayley rejoint la voiture garée la plus proche dont une portière est accessible. Pour prendre un autre véhicule, approche-toi de celui qui t’intéresse avant de lancer la commande. Huit voitures sont utilisables. Le car et les voitures en circulation restent hors de ton contrôle.
 
@@ -48,7 +60,7 @@ Le guidage et les déplacements manuels partagent le même moteur de déplacemen
 
 En sortant de la gare, suis Ocean Drive jusqu’au Palmera. Au carrefour, tourne la caméra vers la chaussée pour voir les reflets des néons sur l’eau. Les voitures, les vitrines, les passants, les palmiers et les façades ont été retravaillés. Le plan du quartier est conservé. Le quai offre une vue sur la marina et le pont.
 
-La sauvegarde web des versions 0.2, 0.3 et 0.4 reste compatible sur le même site, dans le même navigateur et sur le même appareil. Elle est distincte de celle du fichier autonome. Sur les appareils tactiles, la résolution s’adapte en cas de ralentissements prolongés.
+La sauvegarde web des versions 0.2, 0.3, 0.4 et 0.5 reste compatible sur le même site, dans le même navigateur et sur le même appareil. Sur les appareils tactiles, la résolution s’adapte en cas de ralentissements prolongés.
 
 ## Jouer
 
@@ -62,10 +74,10 @@ Le plan et le carnet sont accessibles avec M ou l’icône du carnet. Touche une
 
 L’accueil propose une illustration de référence. Le quartier utilise le personnage V8 et une scène Three.js avec circulation et passants. La maison conserve la vue en plongée. En l’absence de WebGL, le plan est jouable depuis le début et donne accès aux mêmes choix et interactions.
 
-L’exploration est limitée au quartier de la gare et au quai. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les interactions avec les commerces se font au seuil. Les voiliers et le pont font partie du décor. Le ticket de bus est conservé dans le carnet. Le déplacement en bus de ville, les combats et les quartiers lointains sont à développer. Les dialogues sont écrits et le doublage reste à faire.
+L’exploration couvre le front de mer, Las Flores et Santa Luz. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les interactions avec les commerces se font au seuil. Les voiliers et le pont font partie du décor. Le ticket de bus est conservé dans le carnet. Le déplacement en bus de ville, les combats et les quartiers lointains sont à développer. Les dialogues sont écrits et le doublage reste à faire.
 
 ## Code
 
-Pour modifier la version web, installer Node.js et lancer `npm install`, `npm test` puis `npm run build`. Le moteur et les images sont locaux. Les tests couvrent les itinéraires guidés, les trois branches du prologue et les deux modes de travail. Le test de déplacement vérifie aussi la gravité, les collisions, les appuis et le passage au-dessus d’un banc sur le maillage de Jayley. Un autre test vérifie les huit voitures, une boucle de chaque côté du boulevard, le passage de la conduite à la marche, le freinage, les collisions et la compatibilité des sauvegardes. Ces mesures en simulation ne constituent pas une mesure de fluidité sur téléphone.
+Pour modifier la version web, installer Node.js et lancer `npm install`, `npm test` puis `npm run build`. Le moteur et les images sont locaux. Les tests couvrent les itinéraires guidés, les trois branches du prologue et les deux modes de travail. Le test de déplacement vérifie aussi la gravité, les collisions, les appuis et le passage au-dessus d’un banc sur le maillage de Jayley. Un autre test vérifie les huit voitures, une boucle de chaque côté du boulevard, le passage de la conduite à la marche, le freinage, les collisions et la compatibilité des sauvegardes. Les tests de la V0.6 contrôlent aussi les deux branches de la course, les itinéraires et une boucle de 434 m en voiture sans trafic à 24 et 60 images par seconde. Ces mesures en simulation ne constituent pas une mesure de fluidité sur téléphone.
 
 Les sources des éléments graphiques et des vêtements sont indiquées dans dist/Credits.txt. Les licences de Three.js et des polices sont fournies dans dist.

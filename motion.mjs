@@ -1,3 +1,4 @@
+import {edge} from './east.mjs'
 import {pass,benches,clamp,dist,ease,turn,obstacles} from './game.mjs'
 const {abs,min,max,sin,cos,hypot,sqrt,PI,exp}=Math
 const TAU=2*PI
@@ -8,7 +9,7 @@ export function smooth(a,b,value){
 }
 // Street, gutter and pavement heights are shared by the feet and the camera.
 export function streetEdge(x,z){
- return min(abs(x)-6,abs(z-17)-4.5,abs(z+19.75)-4.25,max(abs(abs(x)-27.18)-2.11,-19.75-z,z-17))
+ return edge(x,z)
 }
 export function floorHeight(x,z,home=false){
  if(home)return 0

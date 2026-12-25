@@ -1,11 +1,12 @@
+import {lots,trees,avenues,cross} from './east.mjs'
 import {colors} from './drive.mjs'
 import {poi,morning,obstacles,buildings,parked,palms,poles,rooms,dist,turn} from './game.mjs'
 const tau=2*Math.PI
 export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
  let g=el.getContext('2d'),w=el.width,h=el.height,mini=mode==='radar',panel=mode==='map',small=w<650,home=s.home
  const light='#fff1cc',dark='#132d39',gold='#ffd46f',mint='#84e7cf',accent='#e14a33',teal='#218184'
- let k=home?Math.min(w/14,h/11):mini?w/(d?.seat?64:47):panel?Math.min(w/75,h/108):d?.seat?Math.min(w/44,h/52):Math.min(w/37,h/40)
- let X=panel||home?0:s.x,Z=panel||home?0:s.z
+ let k=home?Math.min(w/14,h/11):mini?w/(d?.seat?64:47):panel?Math.min(w/202,h/115):d?.seat?Math.min(w/44,h/52):Math.min(w/37,h/40)
+ let X=panel?63:home?0:s.x,Z=panel||home?0:s.z
  let f=(x,z)=>[w/2+(x-X)*k,h/2+(z-Z)*k]
  function box(x,z,a,b,c){g.fillStyle=c;let [u,v]=f(x-a/2,z-b/2);g.fillRect(u,v,a*k+.25,b*k+.25)}
  function dot(x,z,r,c){g.beginPath();g.arc(...f(x,z),r,0,tau);g.fillStyle=c;g.fill()}
@@ -18,13 +19,23 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
   box(-4.75,-1.23,1.81,2.13,teal);box(-2.78,-2.36,.74,.68,dark);box(5.3,-1.36,.59,.56,accent)
   if(s.step>=2)dot(2,-1.58,k*.23,teal)
  }else{
-  box(2,0,70,102,'#e1c49b')
+  box(63,0,192,99,'#e1c49b')
   box(0,0,12,105,'#58616a')
-  for(let z of [17,-19.75])box(0,z,65,8.7,'#58616a')
+  for(let z of [17,-19.75])box(63,z,191,8.7,'#58616a')
   for(let x of [-1,1])box(x*29.4,0,4.75,97,'#6da180')
   for(let a of [-1,1])box(27.18*a,-1.5,4.22,29,'#58616a')
   for(let j=-49;j<52;j+=4)box(0,j,.19,2,gold)
   for(let i=0;i<10;i++)for(let z of [-22.65,14,-16.84,20])box(-5.41+i*1.18,z,.54,1.79,'#cbc4ab')
+  for(let x of avenues)box(x,0,10,99,'#58616a')
+  for(let [z,a] of cross)if(Math.abs(z)>30)box(97,z,90,a*2,'#58616a')
+  for(let x of avenues)for(let z=-47;z<48;z+=4)if(cross.every(([b])=>Math.abs(b-z)>5))box(x,z,.22,1.97,gold)
+  for(let [z] of cross)for(let x=Math.abs(z)>30?58:32;x<142;x+=4)if(avenues.every(c=>Math.abs(x-c)>5))box(x,z,2,.22,gold)
+  for(let [x,z,a,b,h,key] of lots){
+   if(key==='fountain'){dot(x,z,k*2.7,light);dot(x,z,k*2.17,'#3299af');dot(x,z,k*.83,light);continue}
+   box(x+.56,z+.7,a,b,'#875849');box(x,z,a,b,light)
+   box(x,z,a-.95,b-.95,['gym','radio','market'].includes(key)?'#c3493b':x>96?'#476582':'#338465')
+   if(!panel&&!mini)for(let i=-1;i<=1;i++)box(x+i*a*.25,z,1.44,1.61,'#18394388')
+  }
   let play=!mini&&!panel
   if(play){
    for(let i of [-1,1]){
@@ -56,10 +67,10 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
    }
    if(!mini)for(let i=-1;i<=1;i++)box(x+2,z+i*b*.25,1.4,1.46,'#ffffff3b')
   }
-  for(let [x,z] of palms){dot(x+.33,z+.3,k*.94,'#263f3655');dot(x,z,k*.83,'#316948');dot(x-.12,z-.19,k*.51,'#699050')}
+  for(let [x,z] of [...palms,...trees]){dot(x+.33,z+.3,k*.94,'#263f3655');dot(x,z,k*.83,'#316948');dot(x-.12,z-.19,k*.51,'#699050')}
   for(let [x,z,b,d,ty] of parked.slice(0,1)){box(x,z,b,d,ty==='bus'?'#eee0bc':dark);box(x,z,b*.74,d*.47,'#9bafaa')}
   if(play){
-   for(let [x,z] of palms){
+   for(let [x,z] of [...palms,...trees]){
     g.save();g.translate(...f(x,z))
     for(let n=0;n<10;n++){
      g.rotate(2.4);g.fillStyle=['#306447','#89a440','#49894c'][n%3]
@@ -92,7 +103,7 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
    for(const c of d.fleet)if(c&&c.id!==d.seat)vehicle(c,colors[c.type])
    if(!panel)for(const c of d.traffic)vehicle(c,c.dir===1?'#e1c593':'#d9b4a1')
   }
-  if(panel)text('BAIE DE MIRALUZ',0,-51,k*1.36,light)
+  if(panel)for(const [x,name] of [[0,'FRONT DE MER'],[65,'LAS FLORES'],[126,'SANTA LUZ']])text(name,x,-53.4,k*3.48,light)
  }
  let target=home?morning[s.step]:poi[id]
  if((target||route.length)&&(!d?.seat||route.length)){
@@ -101,7 +112,7 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
   g.lineJoin='round';g.lineCap='round';g.strokeStyle='#282335ae';g.lineWidth=mini?8:6;g.stroke()
   g.strokeStyle=gold;g.lineWidth=mini?5:3.9;g.stroke()
  }
- let r=mini?11:panel?14:Math.max(14,k*.67)
+ let r=mini?11:panel?17:Math.max(14,k*.67)
  if(!home)for(let [n,o] of Object.entries(poi))if(id!==n)pin(o.x,o.z,r,o.icon,dark,light)
  if(target){
   let x=target.x,z=target.z
