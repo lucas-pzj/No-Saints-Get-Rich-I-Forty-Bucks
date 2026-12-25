@@ -1,0 +1,26 @@
+NSGR I • Jayley Parker • Étude 01
+Personnage de Lucas Pouzin. Adaptations de morphologie, pose, coiffure, traits, tatouage, matières et vêtements réalisées pour ce prototype.
+Base anatomique, cibles et éléments système (peau, yeux, chaussures) MakeHuman Community, CC0.
+https://github.com/makehumancommunity/makehuman
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+Tank_Top_01 — Mindfront (Sweden), (c) MakeHuman.org 2001-2015. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — coupe, ajustement et matériau modifiés.
+Tightjeans — punkduck, (c) MakeHuman.org 2001-2015. CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ — ajustement, teinte et pose modifiés.
+Source des vêtements https://www.npmjs.com/package/makehuman-data/v/0.0.2
+Moteur de visualisation Three.js r160 (MIT), voir THREE-LICENSE.txt.
+V3 • Retouches du visage, des volumes musculaires, des cheveux, de la peau et du débardeur.
+V4 • Boucles, reflets des yeux et déformation faciale Sourire.
+V5 • Implantation et courbure des mèches, iris ambrés, texture de peau et volumes du visage. Les microreliefs procéduraux de la peau et du coton sont propres à Blender.
+V6 • Mèches texturées, tempes, cils, microvariations du teint et finitions du vêtement. La scène de Miraluz V6 est une pose fixe créée dans Blender.
+V7 • Squelette de 24 os, clignements, sourcils, regard et respiration. Animation en boucle de cinq secondes, créée dans Blender. La vidéo a été débruitée avec Intel Open Image Denoise.
+
+V8 • Adaptation du portrait de référence créé avec OpenAI pour la texture du visage. Texture UV 4K, sourcils, pilosité et retouches du relief du visage. Les 26 264 courbes de cheveux du rendu Cycles sont remplacées dans le modèle temps réel par des mèches texturées. La vidéo de Miraluz est rendue dans Blender et débruitée avec Intel Open Image Denoise.
+
+NO SAINTS GET RICH I • FORTY BUCKS — PROTOTYPE 0.5
+Création originale de Lucas Pouzin. Lieux, véhicules, enseignes, animations de déplacement et musique conçus pour cet extrait. Illustration du menu, portraits et carte de l’île créés avec OpenAI pour la direction artistique du projet. Les scènes dans la rue utilisent le modèle 3D de Jayley V8. La vidéo est un rendu du moteur sans interface.
+Polices sous SIL Open Font License. Consulter art/bebas-neue-LICENCE.txt, art/dm-sans-LICENCE.txt et art/caveat-LICENCE.txt.
+
+0.3 • Fonds des vitrines réalisés avec OpenAI pour ce jeu. Matériaux de la chaussée, reflets, ciel, palmiers, véhicules et marina conçus dans le moteur. Trajet enregistré dans la scène 3D avec la caméra du jeu, sans interface.
+
+0.4 • Squelette V8 animé en temps réel avec calcul des appuis, des sauts et des réceptions. Ajustement des pouces à l’exécution. Bruitages de pas synthétisés. La vidéo utilise trois plans dans le moteur, avec la caméra du jeu et une ambiance de rue synthétisée pour la capture.
+
+0.5 • Huit voitures utilisables, carrosseries et animations conçues dans le moteur. Son du moteur V8 et claquement de portière générés avec OpenAI pour ce jeu. Lecture du moteur modulée par le régime. Extrait vidéo rendu à partir des commandes de conduite et des caméras du jeu. Les premiers pas proviennent de la bande sonore du prototype 0.4.

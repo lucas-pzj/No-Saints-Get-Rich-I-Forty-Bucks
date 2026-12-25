@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101f29"><title>No Saints Get Rich I · Forty Bucks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff7846'/%3E%3Cpath d='M4 35h56M6 43h52M10 51h44' stroke='%23133a45' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="sun" viewBox="0 0 60 60"><path fill="currentColor" d="M2 28A28 28 0 0 1 58 28ZM2 31H58L57 36H3ZM4 39H56L53 44H7ZM10 47H50L45 51H15ZM20 54H40Q30 58 20 54Z"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12L14 19"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></symbol>
+<symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4L20 12 6 20Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M5 4H20V20H5ZM8 4V20M3 8H6M3 12H6M3 16H6M12 9H17"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M12 21S5 14 5 9A7 7 0 1 1 19 9C19 14 12 21 12 21Z"/><circle cx="12" cy="9" r="2"/></symbol>
+<symbol id="ride" viewBox="0 0 24 24"><path d="M3 11 5.3 5.5Q6 4 7 4h10q1 0 1.7 1.5L21 11M5 10h14q3 0 3 3v4H2v-4q0-3 3-3ZM4 17v3h2v-3m12 0v3h2v-3M5 13.5h2m10 0h2"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="hop" viewBox="0 0 24 24"><path d="M12 16V3M6 9L12 3L18 9M3 19V21H21V19"/></symbol>
+<symbol id="run" viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M5 10 8 7 13 8 11 14 15 16 15 22M13 8 16 12H21M11 14 7 19H2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></symbol>
+</defs></svg>
+<div id="space"><canvas id="scene"></canvas><canvas id="alt" hidden></canvas></div>
+<main id="title">
+ <div class="topbar"><div class="place"><svg class="sun"><use href="#sun"/></svg><div>Santa Velora<small>ÉTÉ 1984</small></div></div>
+ <div class="btns"><button id="trailer" class="pill"><svg><use href="#play"/></svg>Voir la 3D</button><button class="round audio" aria-label="Activer le son"><svg><use href="#quiet"/></svg></button></div></div>
+ <div class="titlebox">
+  <h1 aria-label="No Saints Get Rich I"><span>NO SAINTS</span><span>GET RICH <i>I</i></span><em>Forty Bucks</em></h1>
+  <div id="actions"><button id="start" class="primary">Jouer à Miraluz <svg><use href="#go"/></svg></button>
+  <button id="intro" class="outline">Depuis le prologue</button></div>
+  <p id="subtitle">Un aller simple. Quarante dollars en poche.</p>
+ </div>
+ <div class="footline"><button id="guide">Commandes</button><b></b><button id="credits">Crédits</button><div class="stripes"></div></div>
+</main>
+<section id="hud" hidden>
+ <div id="mission"><small id="where"></small><strong id="objective"></strong><span id="distance"></span></div>
+ <div id="status"><div id="figures"><span id="cash">40 $</span><span id="clock">18 h 32</span></div><button id="journal" class="round" aria-label="Carnet"><svg><use href="#book"/></svg></button><button id="menu" class="round" aria-label="Pause"><svg><use href="#pause"/></svg></button></div>
+ <button id="map" aria-label="Ouvrir le plan"><canvas id="radar" width="270" height="270"></canvas><small>PLAN</small></button>
+ <div id="joy"><i></i></div>
+ <button id="car" aria-keyshortcuts="F" title="Conduire (F)"><svg aria-hidden="true"><use href="#ride"/></svg><span id="carText">Conduire</span></button>
+ <div id="wheelHUD" hidden>
+  <div id="dial"><div id="revbar"><i id="rpm"></i></div><div class="readout"><b id="gear">1</b><strong id="kmh">0</strong><span>KM/H</span></div><div id="model"></div></div>
+  <div id="driveTools"><button id="viewCar" class="round" title="Changer de vue (V)" aria-label="Changer de vue"><svg><use href="#cam"/></svg></button><button id="outCar" aria-keyshortcuts="F">Sortir</button></div>
+  <div class="steering">
+   <button data-pad="left" aria-label="Braquer à gauche"><svg style="transform:rotate(180deg)"><use href="#go"/></svg></button>
+   <button data-pad="right" aria-label="Braquer à droite"><svg><use href="#go"/></svg></button>
+  </div>
+  <div class="pedals">
+   <button data-pad="hand" aria-label="Frein à main">Frein à main</button>
+   <button data-pad="brake" aria-label="Freiner et reculer"><span>Frein</span><small>Recul</small></button>
+   <button data-pad="gas" aria-label="Accélérer"><svg><use href="#hop"/></svg>Gaz</button>
+  </div>
+ </div>
+ <button id="leap" title="Sauter (Espace)" aria-keyshortcuts="Space"><svg aria-hidden="true"><use href="#hop"/></svg><span id="leapText">Sauter</span></button>
+ <div id="bottom"><button id="sprint" class="round" aria-label="Course" aria-pressed="false"><svg><use href="#run"/></svg></button><button id="act" class="primary">Y aller</button></div>
+ <div id="tip" hidden></div><div id="label" hidden></div><div id="toast" role="status" hidden></div>
+</section>
+<section id="modal" hidden><div id="paper" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
+<div id="loading" hidden><div class="loader"><svg class="sun"><use href="#sun"/></svg><h2>Miraluz</h2><p id="loadtext">Ouverture du quartier…</p><div></div></div></div>
+<script src="app.js"></script>
+</body></html>

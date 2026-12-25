@@ -1,1 +1,71 @@
-# No-Saints-Get-Rich-I-Forty-Bucks
+# No Saints Get Rich I — Forty Bucks
+
+## Premier soir à Miraluz · Prototype 0.5
+
+Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` contient déjà le jeu compilé. Sur téléphone, le mode paysage offre plus de place pour tourner la caméra.
+
+- **Jouer à Miraluz** commence à la gare. Lors du premier appel, un souvenir te permet de choisir ce que Jayley a raconté à sa mère.
+- **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
+- **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
+- **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Première sortie en voiture · V0.5
+
+Depuis la gare, choisis **Conduire**. Jayley rejoint la voiture garée la plus proche dont une portière est accessible. Pour prendre un autre véhicule, approche-toi de celui qui t’intéresse avant de lancer la commande. Huit voitures sont utilisables. Le car et les voitures en circulation restent hors de ton contrôle.
+
+| Action | Téléphone | Clavier |
+| --- | --- | --- |
+| Monter ou descendre | Conduire ou Sortir | F |
+| Accélérer | Maintenir Gaz | Z, W ou ↑ |
+| Braquer | Flèches de gauche et de droite | Q ou A, D ou ← et → |
+| Freiner puis reculer | Maintenir Frein après l’arrêt | Maintenir S ou ↓ |
+| Frein à main | Frein à main | Espace |
+| Vue extérieure ou capot | Icône caméra | V |
+| Regarder autour du véhicule | Glisser sur la rue en vue extérieure | Glisser avec la souris |
+| Choisir une destination | Carnet | M |
+
+Commence par accélérer sans braquer. Une aide aligne la voiture dans sa voie à la sortie du stationnement. Tu reprends le contrôle de la direction dès que tu braques. Les rapports passent automatiquement. Regarde le compteur pour vérifier la vitesse et le rapport engagé. Le R indique la marche arrière.
+
+Pour longer le quai, pars de la gare vers le motel. Ralentis à l’approche du second carrefour, tourne à gauche puis de nouveau à gauche derrière le motel. La rue qui longe le port te ramène au premier carrefour. L’autre boucle passe derrière le diner. Les barrières au bout du boulevard marquent les limites du quartier actuel.
+
+**Sortir** immobilise la voiture et choisit un côté libre. Si tu es coincé, ouvre Pause et choisis **Replacer la voiture**. Les missions se poursuivent à pied. La sauvegarde retient le véhicule utilisé, la position des voitures et le compteur de trajet. Au rechargement, la voiture reprend à l’arrêt. Les collisions ralentissent ou arrêtent le véhicule, sans déformation de carrosserie ni système de dégâts.
+
+## Déplacements à pied
+
+Jayley prend de l’élan, freine et s’incline dans les virages. Les semelles cherchent le sol, les genoux fléchissent à la réception et le sac suit les mouvements du corps. Pendant la livraison, Jayley garde le paquet de disques contre lui. Le trottoir, la chaussée et le sol de la maison ont chacun leur bruit de pas.
+
+Pour tester le franchissement, pars de la gare et longe le trottoir en direction du motel. Au premier banc en bois, tourne Jayley vers l’assise à environ un mètre du banc. Appuie sur **Franchir** ou **Espace**. Le saut est disponible dehors. Face au côté long d’un banc, Jayley peut passer par-dessus si la réception est libre. Les autres obstacles restent solides. Si tu sautes pendant un trajet guidé, tu reprends la main.
+
+Le guidage et les déplacements manuels partagent le même moteur de déplacement. En contrôle manuel, les véhicules en circulation bloquent aussi le passage. Le guidage suit le plan des obstacles fixes. Une sauvegarde reprise après une interruption en plein saut repart du dernier appui enregistré.
+
+## Le quartier
+
+En sortant de la gare, suis Ocean Drive jusqu’au Palmera. Au carrefour, tourne la caméra vers la chaussée pour voir les reflets des néons sur l’eau. Les voitures, les vitrines, les passants, les palmiers et les façades ont été retravaillés. Le plan du quartier est conservé. Le quai offre une vue sur la marina et le pont.
+
+La sauvegarde web des versions 0.2, 0.3 et 0.4 reste compatible sur le même site, dans le même navigateur et sur le même appareil. Elle est distincte de celle du fichier autonome. Sur les appareils tactiles, la résolution s’adapte en cas de ralentissements prolongés.
+
+## Jouer
+
+Déplace Jayley avec le stick à gauche ou les touches ZQSD, WASD ou fléchées. Glisse sur le décor pour tourner la caméra. La molette règle le zoom. Touche le coureur ou maintiens Maj pour courir. Dehors, touche Sauter ou appuie sur Espace. Le bouton devient Franchir face à un banc accessible.
+
+Le bouton Y aller lance le guidage jusqu’au repère. Tu peux reprendre la main à tout moment. Une fois sur place, touche le bouton d’action ou utilise E. Tu peux aussi cliquer au sol dans la maison. Les dialogues attendent ton choix.
+
+Le plan et le carnet sont accessibles avec M ou l’icône du carnet. Touche une adresse pour changer de destination. Échap ouvre la pause. La musique originale et les bruitages s’activent avec le haut-parleur du menu ou dans Pause.
+
+## L’extrait
+
+L’accueil propose une illustration de référence. Le quartier utilise le personnage V8 et une scène Three.js avec circulation et passants. La maison conserve la vue en plongée. En l’absence de WebGL, le plan est jouable depuis le début et donne accès aux mêmes choix et interactions.
+
+L’exploration est limitée au quartier de la gare et au quai. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les interactions avec les commerces se font au seuil. Les voiliers et le pont font partie du décor. Le ticket de bus est conservé dans le carnet. Le déplacement en bus de ville, les combats et les quartiers lointains sont à développer. Les dialogues sont écrits et le doublage reste à faire.
+
+## Code
+
+Pour modifier la version web, installer Node.js et lancer `npm install`, `npm test` puis `npm run build`. Le moteur et les images sont locaux. Les tests couvrent les itinéraires guidés, les trois branches du prologue et les deux modes de travail. Le test de déplacement vérifie aussi la gravité, les collisions, les appuis et le passage au-dessus d’un banc sur le maillage de Jayley. Un autre test vérifie les huit voitures, une boucle de chaque côté du boulevard, le passage de la conduite à la marche, le freinage, les collisions et la compatibilité des sauvegardes. Ces mesures en simulation ne constituent pas une mesure de fluidité sur téléphone.
+
+Les sources des éléments graphiques et des vêtements sont indiquées dans dist/Credits.txt. Les licences de Three.js et des polices sont fournies dans dist.

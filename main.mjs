@@ -1,0 +1,476 @@
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {poi,morning,clamp,dist,ease,turn,pass,findPath,next,fresh,goal,task,valid,apply,calls,reasons} from './game.mjs'
+import {script,answers,replies} from './house.mjs'
+import {soundtrack} from './audio.mjs'
+import {view} from './view.mjs'
+import {motion,simulate,jump,vaultAt,interrupt} from './motion.mjs'
+import {vehicleState,resumable,snapshot,enter,leave,advanceDrive,selectDoor,titleOf,kmh,rescue} from './drive.mjs'
+import {mapDraw} from './atlas.mjs'
+const $=s=>document.getElementById(s),icon=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>',audio=soundtrack()
+let drive,pads={},s,motor,faceTo=null,active=false,busy=false,engine,mode='loading',t=0,keys={},stick=[0,0],route=[],walking=false,chosen,guide=[],last=0,modalExit=null,run=false
+const SAVE='nsgr-forty-bucks-02',touch=matchMedia('(pointer:coarse)').matches
+let slot,storeOK=true
+try{let data=JSON.parse(localStorage.getItem(SAVE));if(resumable(data))slot=data}catch{storeOK=false}
+function save(){
+ if(!s||!drive||motor?.airborne||motor?.vault||motor?.windup)return
+ const state=snapshot(s,drive);if(!state)return
+ slot=state
+ try{localStorage.setItem(SAVE,JSON.stringify(slot))}catch{storeOK=false}
+}
+const set=(id,txt)=>{if($(id).textContent!==txt)$(id).textContent=txt}
+function showTitle(){
+ audio.motor(null);active=false;close();$('title').hidden=false;$('hud').hidden=true
+ $('start').innerHTML=(slot?'Continuer':'Jouer à Miraluz')+icon('go')
+ set('intro',slot?'Nouvelle partie':'Depuis le prologue')
+ set('subtitle',slot?(slot.home?'Lake Aldercrest':'Miraluz')+'   ·   '+money(slot.money)+'   ·   '+(next(slot)?task(slot,next(slot)):'Balade libre'):'Un aller simple. Quarante dollars en poche.')
+}
+let toastId,tipId
+function toast(text){clearTimeout(toastId);set('toast',text);$('toast').hidden=false;toastId=setTimeout(()=>$('toast').hidden=true,3300)}
+function tip(text,ms=6100){clearTimeout(tipId);set('tip',text);$('tip').hidden=false;tipId=setTimeout(()=>$('tip').hidden=true,ms)}
+const money=n=>n+' $'
+const stamp=n=>[Math.floor(n/60)%24,Math.floor(n)%60].map(x=>('0'+x).slice(-2)).join(' h ')
+const surface=(w,h)=>{let canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas}
+let qualityScale=1,slowTime=0
+function resize(){
+ let scale=Math.min(touch?1.45:1.75,devicePixelRatio||1,Math.sqrt((touch?1080000:2110000)/(innerWidth*innerHeight)))*qualityScale
+ let w=Math.round(scale*innerWidth),h=Math.round(scale*innerHeight)
+ if(mode==='3D')engine.resize(w,h)
+ else {$('alt').width=w;$('alt').height=h}
+ if(active&&s)render(0,0)
+}
+let fallbackView
+function fallback(){
+ mode='plan';$('scene').hidden=true;$('alt').hidden=false;resize()
+ if(active)tip('Mode plan · La 3D demande WebGL. Tu peux continuer à jouer ici.',6500)
+}
+async function prepare(){
+ if(mode!=='loading')return
+ let canvas=$('scene'),ctx
+ try{
+  ctx=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'})||canvas.getContext('webgl',{antialias:true})
+  if(!ctx)return fallback()
+  const renderer=new T.WebGLRenderer({canvas,context:ctx,antialias:true,powerPreference:'high-performance'})
+  const interiors=new T.TextureLoader().loadAsync(window.miraluzRooms||'art/interieurs.jpg').catch(()=>null)
+  const model=await new GLTFLoader().loadAsync('Jayley-V8.glb',e=>{if(e.total)set('loadtext','Jayley Parker · '+Math.min(99,Math.round(100*e.loaded/e.total))+' %')})
+  set('loadtext','Ouverture du quartier…')
+  engine=view(renderer,surface,model,touch,await interiors);mode='3D';resize()
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()})
+ }catch(err){console.warn('Affichage de secours',err);fallback()}
+}
+window.addEventListener('resize',resize)
+function resetInput(){
+ pads={};for(const b of document.querySelectorAll('[data-pad]'))b.classList.remove('down')
+ keys={};drag=null;joyId=null;stick=[0,0];$('joy').firstElementChild.style.transform=''
+}
+function halt(){if(drive)drive.approach=null;walking=false;route=[];faceTo=null;if(motor)interrupt(motor);resetInput()}
+function close(){
+ if(!$('modal').hidden){let v=$('paper').querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}}
+ $('modal').hidden=true;$('paper').replaceChildren();modalExit=null
+}
+function panel(title,content,options=[],type='',exit=null,caption=''){
+ audio.motor(null);close();halt();$('tip').hidden=true
+ const modal=$('modal'),p=$('paper')
+ modal.className=type;modal.hidden=false;modalExit=exit
+ p.innerHTML=(caption?'<small>'+caption+'</small>':'')+'<h2 id="heading">'+title+'</h2>'+content
+ if(exit){let b=document.createElement('button');b.className='cross';b.setAttribute('aria-label','Fermer');b.innerHTML=icon('close');b.onclick=exit;p.append(b)}
+ for(let [label,fn] of options){
+  let b=document.createElement('button');b.className='choice '+(p.querySelector('.choice')?'outline':'primary')+(options.length===1?' only':'')
+  b.innerHTML=label+icon('go');b.onclick=fn;p.append(b)
+ }
+ p.scrollTop=0
+}
+function toggle(){
+ const on=audio.toggle()
+ for(let el of document.querySelectorAll('.audio')){el.innerHTML=icon(on?'sound':'quiet');el.setAttribute('aria-label',on?'Couper le son':'Activer le son')}
+}
+document.querySelector('.audio').onclick=toggle
+function settings(){
+ save()
+ panel('Pause','<p>'+(s.home?'Lake Aldercrest':'Miraluz')+' · '+stamp(s.mins)+' · '+money(s.money)+'</p><p class="muted">'+(storeOK?'Partie enregistrée dans ce navigateur.':'Sauvegarde temporaire, garde cet onglet ouvert.')+' '+(mode==='3D'?'Vue 3D':'Vue en plan')+'</p>',[
+ ['Reprendre',close],...(drive?.seat&&!drive.door?[['Replacer la voiture',recoverCar]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
+}
+$('menu').onclick=settings
+function help(){
+ let back=active?settings:close
+ panel('Commandes','<p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
+}
+$('guide').onclick=help
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.5 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et une partie du front de mer de Miraluz. Les villes au loin font partie du décor.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('trailer').onclick=()=>{
+ panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
+}
+async function start(initial){
+ if(busy)return
+ busy=true;close();$('loading').hidden=false;halt();s={...initial};drive=vehicleState(s);motor=motion(s);chosen=null;run=false;lastRadar=lastGuide=-10;$('sprint').setAttribute('aria-pressed','false')
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ await prepare();$('title').hidden=true;$('loading').hidden=true
+ active=true;$('hud').hidden=false;$('toast').hidden=true;busy=false;last=performance.now()
+ redirect();save()
+ try{render(0,0)}catch(e){fallback()}
+ if(drive.seat)driveHelp()
+ else if(mode==='plan')tip('Mode plan · WebGL indisponible. « Conduire » reste disponible.',6000)
+ else tip(s.home?'Rejoins le repère avec « Y aller ».':touch?'Touche Conduire pour rejoindre une voiture.':'F pour conduire · ZQSD ou flèches · E pour agir · Espace pour sauter',5400)
+ if(!storeOK)toast('Sauvegarde limitée à cet onglet')
+}
+$('start').onclick=()=>start(slot||fresh())
+$('intro').onclick=()=>slot?panel('Recommencer ?','<p>La nouvelle partie remplacera ta progression dans ce navigateur.</p>',[['Garder ma partie',close],['Commencer à Lake Aldercrest',()=>start(fresh(true))],['Arriver à Miraluz',()=>start(fresh())]],'',close):start(fresh(true))
+function lines(seq,done){
+ let i=0
+ function line(){
+  if(i>=seq.length)return done()
+  let [who,txt]=seq[i++],face=who==='Maman'?1:who==='Ta sœur'?2:who==='Jayley'?0:-1
+  let photo=face<0?'':'<div class="photo" style="background-position:'+face*50+'% top"></div>'
+  panel(who,photo+'<p>'+txt+'</p>',[[i===seq.length?'Continuer':'Suite',line]],'speech')
+ }
+ line()
+}
+function family(after){
+ const labels=['Mentir sur les clés','Faire une blague','Dire la vérité']
+ let txt=s.home?'C’était qui ?':'Ce matin, quelqu’un t’a menacé en citant les horaires de ta mère. Qu’est-ce que tu lui as répondu quand elle t’a demandé qui c’était ?'
+ panel(s.home?'Maman':'Le matin du départ','<p>'+txt+'</p>',labels.map((l,i)=>[l,()=>{
+  s.choice=i
+  lines([['Jayley',replies[i]],['Maman',answers[i]]],()=>{after();save()})
+ }]),'speech')
+
+}
+function playHome(){
+ function advance(){s.step++;s.mins=[346,349,354,361,366][s.step];finish()}
+ if(s.step===3)audio.ring()
+ lines(script(s.step,s.choice),()=>{
+  if(s.step===3)return family(advance)
+  if(s.step===4)return panel('Un aller simple','<img class="route" src="art/ile.webp" alt="Carte de Santa Velora"><p>Le car traverse Copperhay. Au-dessus de Port Calderhook, les tours de Miraluz se découpent enfin sur la mer.</p><p><b>'+reasons[s.choice]+'</b></p>',[['Descendre à la gare',()=>start(fresh(false,s.choice))]],'',null,'Le voyage · 40 $')
+  advance()
+ })
+}
+function interact(id){
+ if(s.home)return playHome()
+ const extra='<p class="muted">Dans ta poche · '+money(s.money)+'</p>'
+ const cancel=['Repartir',()=>{close();chosen=null;redirect()}]
+ function offer(title,body,price,code,ok,after){
+  let buttons=price>s.money?[cancel]:[[ok+'  ·  '+price+' $',()=>{if(apply(s,code))finish(after);else close()}],cancel]
+  panel(title,'<p>'+body+'</p>'+extra,buttons,'',close,poi[id].name)
+ }
+ if(id==='motel'){
+  if(!s.room)return offer('La chambre 12','« Au bout de la coursive, côté baie. Le ventilateur fait un bruit d’hélice. S’il s’arrête, là, il faut t’inquiéter. »',24,'motel','Prendre la chambre','Clé n° 12 reçue · Sac déposé')
+  if(s.job==='carry')return lines([['Réception','Les 45 tours d’Inés ! La dernière fois elle a mis deux jours. Toi, je retiens ton nom.'],['Jayley','Retiens aussi que le ventilateur fait un bruit d’hélice.']],()=>{if(apply(s,'deliver'))completeJob();else close()})
+  return panel('Chambre 12','<p>Ta clé porte un petit palmier orange. Ton sac est à l’abri pour cette nuit.</p>',[['Retour à la rue',close]],'',close,'Motel Palmera')
+ }
+ if(id==='phone'){
+  if(!s.room)return panel('Cabine publique','<p>Elle voudra savoir où tu dors. Trouve une adresse avant d’appeler maman.</p>',[['Repérer le motel',()=>pick('motel')],cancel],'',close)
+  if(s.call)return panel('Appel passé','<p>'+['Tu as fini par parler de la menace devant ta mère et ta sœur.','Ta sœur a décroché en cachette. Elle attend que tu lui dises tout.','Ta mère est rentrée avec Ruth.'][s.choice]+'</p>',[['Raccrocher',close]],'',close,'Lake Aldercrest')
+  function call(){audio.ring();lines([['Le standard','Appel en PCV pour la famille Parker. Ne quittez pas…'],...calls[s.choice],['Jayley','Demain je te raconte la suite. Faut que je me trouve un boulot.']],()=>{apply(s,'phone');finish('Appel en PCV · 0 $')})}
+  if(s.choice===-1)return family(call)
+  return call()
+ }
+ if(id==='diner'){
+  if(s.meal)return panel('Bluebird','<p>Il reste une tache de moutarde sur le ticket. Le café était offert.</p>',[cancel],'',close)
+  return offer('Le spécial du jour','Pain grillé, jambon, cornichons et un café serré. Le comptoir donne sur le boulevard.',6,'diner','Commander','Repas terminé · −6 $')
+ }
+ if(id==='station'){
+  if(s.ticket)return panel('Ticket local','<p>Tu as déjà un ticket dans ton carnet. Valable demain sur le réseau de Miraluz. La prochaine ligne n’est pas encore jouable.</p>',[cancel],'',close)
+  return offer('Un trajet en ville','Ticket local valable demain. Tu peux le garder pour la suite. Le trajet en bus de ville n’est pas inclus dans cet extrait.',10,'station','Acheter le ticket','Ticket ajouté au carnet · −10 $')
+ }
+ if(id==='pier'){
+  apply(s,'pier');save()
+  return lines([['Jayley','Là-bas, derrière le viaduc, c’est Doraluna Beach. Paraît qu’ils te servent le champagne au petit déj.'],['Jayley','Déjà, je vais voir combien ça coûte, un café.']],()=>finish('Quai des Pélicans découvert'))
+ }
+ if(id==='vinyl'){
+  if(!s.call)return panel('Maréa Records','<p>Une annonce sur la porte cherche un coursier ce soir. Tu as promis d’appeler à la maison avant de chercher du travail.</p>',[['Suivre l’objectif',()=>pick(next(s))],cancel],'',close)
+  if(s.job==='carry')return panel('La livraison','<p>Dépose les 45 tours à la réception du Palmera. On te remettra 12 $ sur place.</p>',[['Repérer le motel',()=>pick('motel')],cancel],'',close)
+  if(s.job!=='none')return panel('Merci, Parker','<p>« Je t’ai noté sur le carnet des extras. Repasse un de ces quatre. »</p>',[cancel],'',close,'Inés')
+  return panel('Un service pour Inés','<p>« J’ai une pile de disques pour le juke-box du Palmera. Douze dollars si tu les portes maintenant. Sinon, aide-moi à ranger le stock, je te donne huit. »</p>',[
+   ['Livrer à pied  ·  +12 $',()=>{apply(s,'carry');finish('Colis reçu · Direction le Palmera')}],
+   ['Simuler le rangement  ·  18 min, +8 $',()=>{if(apply(s,'auto'))completeJob()}],cancel
+  ],'',close,'Maréa Records')
+ }
+}
+function completeJob(){
+ finish()
+ panel('Première paie','<p>Ta clé est dans ta poche. Tu as donné des nouvelles à la maison et gagné <b>'+(s.job==='done'?12:8)+' $</b>. Pour une première journée, tu t’en sors.</p><p>Il te reste <b>'+money(s.money)+'</b>. Tu peux encore explorer le front de mer et les autres adresses du carnet.</p>',[['Explorer librement',close],['Ouvrir le carnet',journal]],'',close,'Miraluz · Fin de la mission')
+}
+function finish(msg){close();audio.blip();chosen=null;redirect();save();if(msg)toast(msg)}
+function targetId(){return chosen||next(s)}
+function redirect(){
+ halt()
+ const p=goal(s,targetId());guide=p&&!drive.seat?findPath(s,p,s.home):[]
+ if(s.home&&s.step===3)audio.ring()
+ updateHUD()
+}
+function pick(id){
+ close();chosen=id;redirect()
+ if(id!==null&&!nearby())tip(drive.seat?'Repère placé · Garde un œil sur le plan.':'Repère placé · Utilise « Y aller » pour suivre le chemin.',3900)
+}
+function journal(){
+ if(s.home)return panel('Le carnet bleu','<p>'+(s.step>0?'Au dos de la photo, ta sœur a noté « Pour que tu te rappelles qui a pris la photo. »':'Le carnet bleu t’attend sur la table près du lit.')+'</p><p><b>'+task(s,'home')+'</b></p>',[['Reprendre',close]],'',close,'Lake Aldercrest')
+ let items=[s.room?'Clé n° 12':'Sac de sport',s.ticket?'Ticket local':null,s.meal?'Reçu du Bluebird':null,s.job==='carry'?'Colis de 45 tours':null].filter(Boolean).join(' · ')
+ let id=next(s)
+ panel('Miraluz','<div class="spread"><canvas id="atlas" width="520" height="730" aria-label="Plan du quartier"></canvas><div><small>'+(id?'Prochaine étape':'Balade libre')+'</small><p><b>'+task(s,id)+'</b></p><div id="places"></div><p class="muted">Choisis une adresse pour déplacer le repère.</p></div></div><p>'+items+'<br>'+money(s.money)+' · '+stamp(s.mins)+'</p>'+(s.choice!==-1?'<p class="muted">'+(s.call?'Tu as appelé la maison. ':reasons[s.choice])+'</p>':''),[['Reprendre',close]],'plan',close,'Carnet de Jayley')
+ for(let [name,p] of Object.entries(poi)){
+  let b=document.createElement('button');b.className='line';b.innerHTML='<b>'+p.icon+'</b>'+p.name+'<span>'+Math.round(dist(s,p))+' m</span>';b.onclick=()=>pick(name);$('places').append(b)
+ }
+ let m=mapDraw($('atlas'),s,targetId(),drive.seat?[]:guide,'map',t,motor,drive)
+ $('atlas').onclick=e=>{let b=$('atlas').getBoundingClientRect(),pt=m.screen((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)
+  let k=Object.keys(poi).sort((a,b)=>dist(poi[a],pt)-dist(poi[b],pt))[0];if(dist(poi[k],pt)<5)pick(k)}
+}
+$('map').onclick=$('journal').onclick=journal
+const radius=()=>s.home?.66:1.75
+function nearby(){
+ if(drive.seat||drive.door||drive.approach)return null
+ const n=targetId(),p=goal(s,n)
+ if(p&&dist(s,p)<radius())return n
+ if(!s.home&&!chosen)for(let [id,o] of Object.entries(poi)){
+  if(dist(s,o)>=radius())continue
+  if(id==='motel'&&s.room||id==='phone'&&(!s.room||s.call)||id==='vinyl'&&(!s.call||s.job!=='none')||id==='diner'&&s.meal||id==='station'&&s.ticket||id==='pier'&&s.view)continue
+  return id
+ }
+ return null
+}
+function driveHelp(){
+ tip(touch?'Gaz pour avancer · Maintiens Frein pour reculer':'ZQSD ou flèches · Espace pour déraper · V pour la vue · F pour sortir',4600)
+}
+function recoverCar(){
+ if(rescue(drive,s)){close();halt();save();updateHUD();tip('Voiture replacée à l’arrêt.')}
+ else toast('Aucun emplacement libre.')
+}
+function carAction(){
+ if(!active||!$('modal').hidden||s.home||drive.door||motor.airborne||motor.windup||motor.vault)return
+ if(drive.seat){resetInput();leave(s,drive);updateHUD();return}
+ if(drive.approach){redirect();return}
+ halt()
+ const q=selectDoor(s,drive)
+ if(!q)return toast('Rapproche-toi d’une voiture garée.')
+ drive.approach=q.point;route=q.path;walking=true
+ $('tip').hidden=true;updateHUD()
+}
+function carView(){
+ if(drive.seat&&mode==='3D'){drive.view=1-drive.view;drive.hold=drive.orbit=0;save();toast(drive.view?'Vue capot':'Vue extérieure')}
+}
+$('car').onclick=$('outCar').onclick=carAction
+$('viewCar').onclick=carView
+for(const button of document.querySelectorAll('[data-pad]')){
+ const key=button.dataset.pad
+ button.oncontextmenu=e=>e.preventDefault()
+ button.onpointerdown=e=>{
+  if(!active||!drive.seat||!$('modal').hidden||drive.door||drive.leaving)return
+  e.preventDefault();button.setPointerCapture(e.pointerId);pads[key]=e.pointerId;button.classList.add('down')
+ }
+ const release=e=>{if(pads[key]===e.pointerId){delete pads[key];button.classList.remove('down')}}
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=release
+}
+function driveEvents(){
+ if(!drive.events.length)return
+ for(let e of drive.events.splice(0)){
+  if(e==='start'){guide=[];driveHelp()}
+  if(e==='out'){motor=motion(s);$('tip').hidden=true;resetInput()}
+  if(e==='shut'){audio.door();save();lastGuide=-10}
+  if(e==='blocked')toast('Portières bloquées. Avance un peu.')
+  if(e==='edge')toast('Fin de la route · Maintiens le frein pour reculer.')
+ }
+ updateHUD()
+}
+function updateHUD(){
+ let id=targetId(),p=goal(s,id),near=nearby()
+ const car=drive.fleet[drive.seat]
+ $('hud').classList.toggle('riding',!!car)
+ $('wheelHUD').hidden=!car;$('car').hidden=s.home
+ $('car').disabled=!!(motor.airborne||motor.windup||drive.door)
+ set('carText',drive.approach?'Annuler':'Conduire')
+ if(car){
+  set('where',mode==='plan'?'Miraluz · Plan':'Miraluz')
+  set('clock',stamp(s.mins));set('cash',money(s.money))
+  const closeBy=p&&dist(s,p)<11.2
+  set('objective',closeBy?'Descends de voiture':p?task(s,id):'Balade libre')
+  set('distance',p?p.name+' · '+Math.round(dist(s,p))+' m':Math.round(drive.trip)+' m parcourus')
+  set('kmh',String(kmh(car)));set('model',titleOf(car));set('gear',car.gear<0?'R':String(car.gear))
+  $('rpm').style.setProperty('--rest',Math.round(100-clamp(car.rev/55,0,100))+'%')
+  $('outCar').disabled=!!(drive.door||drive.leaving);set('outCar',drive.leaving?'Arrêt…':'Sortir')
+  $('viewCar').hidden=mode!=='3D';$('map').hidden=false
+  return
+ }
+ set('where',s.home?'Lake Aldercrest':mode==='plan'?'Miraluz · Plan':'Miraluz')
+ set('clock',stamp(s.mins));set('cash',money(s.money))
+ set('objective',task(s,id))
+ set('distance',p?(s.home?'':p.name+' · ')+Math.round(dist(s,p))+' m':(mode==='3D'?'Front de mer':'Quartier de la gare'))
+ let label=walking?'Arrêter':near?(near==='motel'&&s.job==='carry'?'Livrer le colis':goal(s,near).act):p?'Y aller':'Choisir un lieu'
+ if($('act').dataset.label!==label){$('act').dataset.label=label;$('act').innerHTML=(!near&&!walking?icon('flag'):'')+label}
+ $('map').hidden=s.home;$('sprint').hidden=s.home;$('leap').hidden=s.home
+ const locked=!!(motor.airborne||motor.windup||motor.vault||drive.door)
+ if(drive.approach){set('objective','Rejoins la voiture');set('distance',titleOf(drive.fleet[drive.approach.id])+' · '+Math.round(dist(s,drive.approach))+' m')}
+ $('act').disabled=locked
+ if(!s.home){
+  const canVault=!!(motor.vault||!locked&&vaultAt(s)),word=canVault?'Franchir':'Sauter'
+  set('leapText',word);$('leap').classList.toggle('ready',canVault)
+  $('leap').title=word+' (Espace)';$('leap').disabled=locked||motor.cooldown>0
+ }
+}
+function leap(){
+ if(drive?.seat||drive?.door)return
+ if(!active||!$('modal').hidden||s.home||motor.airborne||motor.windup||motor.cooldown>0)return
+ save()
+ if(jump(motor,s)){drive.approach=null;walking=false;route=[];faceTo=null;updateHUD()}
+}
+$('leap').onclick=leap
+function act(){
+ if(drive?.seat||drive?.door)return
+ if(!active||!$('modal').hidden||motor.airborne||motor.windup||motor.vault)return
+ if(walking){redirect();return}
+ let near=nearby(),p=goal(s,targetId())
+ if(near)return interact(near)
+ if(!p)return journal()
+ route=findPath(s,p,s.home);walking=route.length>0
+ if(!walking)toast('Rapproche-toi de la rue pour relancer le guidage.')
+ updateHUD()
+}
+$('act').onclick=act
+$('sprint').onclick=()=>{run=!run;$('sprint').setAttribute('aria-pressed',run);toast(run?'Course activée':'Marche')}
+let drag=null,joyId=null,joyStart=[0,0]
+function placeStick(x,y){
+ let d=Math.max(1,Math.hypot(x,y)/40)
+ stick=[x/d/40,y/d/40]
+ $('joy').firstElementChild.style.transform='translate('+x/d+'px,'+y/d+'px)'
+}
+function pointer(e){
+ if(!active||!$('modal').hidden)return
+ let isJoy=e.currentTarget===$('joy')
+ if(e.type==='pointerdown'){
+  if(e.button!==0)return
+  e.currentTarget.setPointerCapture(e.pointerId)
+  if(drive.seat){drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};return}
+  if(isJoy||e.pointerType==='touch'&&e.clientX<innerWidth*.42&&!s.home&&joyId===null){
+   let bounds=$('joy').getBoundingClientRect()
+   joyStart=isJoy?[bounds.left+bounds.width/2,bounds.top+bounds.height/2]:[e.clientX,e.clientY];joyId=e.pointerId
+   if(isJoy)placeStick(e.clientX-joyStart[0],e.clientY-joyStart[1])
+  }else drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0}
+ }else if(e.type==='pointermove'){
+  if(e.pointerId===joyId){placeStick(e.clientX-joyStart[0],e.clientY-joyStart[1]);return}
+  if(!drag||drag.id!==e.pointerId)return
+  let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy)
+  if(s.home||mode==='plan')return
+  if(drive.seat){drive.orbit=clamp(drive.orbit-dx*.0061,-Math.PI,Math.PI);drive.hold=1.5;return}
+  faceTo=null;s.yaw-=dx*.0061;engine.look(dy*.004)
+ }else{
+  if(e.pointerId===joyId){joyId=null;placeStick(0,0)}
+  if(!drive.seat&&!drive.door&&drag?.id===e.pointerId&&e.type==='pointerup'&&drag.d<8){
+   let p,u=e.clientX/innerWidth,v=e.clientY/innerHeight
+   if(mode==='plan'&&fallbackView)p=fallbackView.screen(u,v)
+   else if(s.home){const ray=new T.Raycaster();ray.setFromCamera({x:u*2-1,y:1-v*2},engine.homeCam);p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())}
+   if(p&&!motor.airborne&&!motor.windup&&!motor.vault){
+    let target=goal(s,targetId())
+    if(target&&dist(p,target)<radius()*1.42)return act()
+    if(pass(p.x,p.z,s.home)){drive.approach=null;route=findPath(s,{x:p.x,z:p.z},s.home);walking=!!route.length}
+   }
+  }
+  if(drag?.id===e.pointerId)drag=null
+ }
+}
+for(let id of ['scene','alt','joy'])for(let ev of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,pointer)
+$('scene').onwheel=e=>{if(active&&engine&&$('modal').hidden)engine.zoom(Math.sign(e.deltaY)*.42)}
+function keypress(e){
+ const k=e.key.toLowerCase()
+ if(e.repeat||busy){if(active&&(k===' '||k.startsWith('arrow')))e.preventDefault();return}
+ if(!$('modal').hidden){
+  if(k==='escape'&&modalExit){modalExit();return}
+  if(['e',' '].includes(k)){
+   let buttons=$('paper').querySelectorAll('button.choice')
+   if(buttons.length===1){e.preventDefault();buttons[0].click()}
+  }
+  return
+ }
+ if(!active)return
+ if(k==='escape'||k==='p'){e.preventDefault();return settings()}
+ if(k==='m'||k==='c'){e.preventDefault();return journal()}
+ if(k==='f'&&!s.home){e.preventDefault();return carAction()}
+ if(drive.seat){
+  if(k==='v'){e.preventDefault();return carView()}
+  if(k==='e'){e.preventDefault();return carAction()}
+  if(k===' '||k.startsWith('arrow'))e.preventDefault()
+  keys[k]=1;return
+ }
+ if(k===' '&&!s.home){e.preventDefault();return leap()}
+ if(k==='e'||k===' '){e.preventDefault();return act()}
+ if(k.startsWith('arrow'))e.preventDefault()
+ keys[k]=1
+}
+window.addEventListener('keydown',keypress)
+window.addEventListener('keyup',e=>delete keys[e.key.toLowerCase()])
+window.addEventListener('blur',()=>{resetInput();if(active)save()})
+window.addEventListener('pagehide',()=>{if(active)save()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){save();resetInput();if($('modal').hidden)settings()}})
+let lastHUD=0,lastRadar=0,lastSave=0,lastGuide=0,stuck=0
+function move(dt){
+ const held=name=>pads[name]!==undefined
+ if(drive.seat||drive.door){
+  const steer=Number(!!(keys.a||keys.q||keys.arrowleft||held('left')))-Number(!!(keys.d||keys.arrowright||held('right')))
+  const gas=Number(!!(keys.w||keys.z||keys.arrowup||held('gas'))),brake=Number(!!(keys.s||keys.arrowdown||held('brake')))
+  advanceDrive(drive,s,dt,{steer,gas,brake,hand:!!keys[' ']||held('hand')})
+  driveEvents()
+  return Math.abs(drive.fleet[drive.seat]?.speed||0)
+ }
+ advanceDrive(drive,s,dt)
+ let right=(keys.d||keys.arrowright||0)-(keys.a||keys.q||keys.arrowleft||0)+stick[0],front=(keys.w||keys.z||keys.arrowup||0)-(keys.s||keys.arrowdown||0)-stick[1]
+ let y=mode==='3D'&&!s.home?s.yaw:0,dx=right*Math.cos(y)+front*Math.sin(y),dz=-front*Math.cos(y)+right*Math.sin(y)
+ if(Math.hypot(dx,dz)>.13){drive.approach=null;walking=false;route=[];faceTo=null}
+ else dx=dz=0
+ const point=walking&&route.length?route[0]:null
+ if(point){
+  faceTo=null
+  if(!s.home&&mode==='3D')s.yaw=turn(s.yaw,Math.atan2(point.x-s.x,s.z-point.z),1-Math.exp(-dt*3.1))
+ }else if(faceTo!==null){
+  s.angle=turn(s.angle,faceTo,1-Math.exp(-dt*10))
+  s.yaw=turn(s.yaw,faceTo,1-Math.exp(-dt*5.5))
+  if(Math.abs(turn(s.yaw,faceTo,1)-s.yaw)<.007)faceTo=null
+ }
+ const speed=simulate(motor,s,dt,{x:dx,z:dz,run:run||!!keys.shift,point,final:route.length===1,cars:drive.traffic})
+ if(point&&dist(s,point)<.00001){
+  route.shift();stuck=0
+  if(!route.length){
+   walking=false;interrupt(motor)
+   if(drive.approach){
+    const q=drive.approach;drive.approach=null
+    if(!enter(s,drive,q))toast('Passage occupé · Réessaie dans un instant.')
+    updateHUD();return speed
+   }
+   const spot=nearby()
+   if(spot){
+    audio.tone(785,.14,.08)
+    if(!s.home)faceTo=goal(s,spot).x<0?-Math.PI/2:Math.PI/2
+   }
+   save();updateHUD()
+  }
+ }else if(point&&speed<.001&&dt>0){
+  stuck+=dt;if(stuck>.23){halt();stuck=0;toast('Chemin bloqué. Relance le guidage.')}
+ }else stuck=0
+ return speed
+}
+function render(dt,speed){
+ let p=drive.approach||goal(s,targetId()),a
+ if(mode==='3D')a=engine.draw(s,dt,t,speed,p,motor,drive)
+ else fallbackView=mapDraw($('alt'),s,drive.approach?null:targetId(),walking?route:guide,'play',t,motor,drive)
+ let show=p&&a&&a[2]<1&&a[2]>-1&&Math.abs(a[0])<.81&&Math.abs(a[1])<.57&&!s.home&&dist(s,p)>3.7&&dist(s,p)<32
+ $('label').hidden=!show
+ if(show){$('label').style.left=((1+a[0])*50)+'%';$('label').style.top=((1-a[1])*50)+'%';set('label',(p.short||'Voiture')+' · '+Math.round(dist(s,p))+' m')}
+ if(!s.home&&(!dt||t-lastRadar>.075)){lastRadar=t;mapDraw($('radar'),s,drive.approach?null:targetId(),walking?route:guide,'radar',t,motor,drive)}
+}
+
+function animate(now){
+ requestAnimationFrame(animate)
+ if(!active||!$('modal').hidden||document.hidden){last=now;return}
+ if(touch&&now-last<28)return
+ let dt=Math.min(drive.seat?.25:1.3,Math.max(0,(now-last)/1000));last=now;t+=dt
+ if(!s.home)s.mins+=dt*.2
+ // Lower the render resolution on slower touch devices without resizing the HUD.
+ if(touch&&mode==='3D'&&!s.home&&qualityScale>.69){
+  slowTime=Math.max(0,slowTime+(dt>.049&&dt<.5?dt:-dt*.74))
+  if(slowTime>2.65){qualityScale*=.82;slowTime=0;resize()}
+ }
+ let speed=0,n=Math.max(1,Math.ceil(dt/.034))
+ for(let i=0;i<n;i++)speed+=move(dt/n)/n
+ if(motor.events.length)for(const e of motor.events.splice(0))audio.impact(e,s.home)
+ audio.motor(drive.fleet[drive.seat])
+ if(t-lastGuide>.5&&!drive.seat&&!drive.door&&!walking&&!motor.airborne&&!motor.vault){let p=goal(s,targetId());guide=p?findPath(s,p,s.home):[];lastGuide=t}
+ if(t-lastHUD>(drive.seat?.046:.095)){updateHUD();lastHUD=t}
+ if(t-lastSave>2){save();lastSave=t}
+ try{render(Math.min(.12,dt),speed)}catch(e){if(mode==='3D'){console.warn('3D interrompue',e);fallback()}else throw e}
+}
+showTitle();requestAnimationFrame(animate)
