@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.13
+## Premier soir à Miraluz · Prototype 0.14
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -15,6 +15,16 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
 
+## Conduite et dépannage · V0.14
+
+Le pourcentage sous le compteur indique l’état du véhicule. Les chocs contre les voitures et les obstacles fixes peuvent déformer l’avant, l’arrière ou les flancs. Les frottements légers font moins de dégâts. Chaque voiture utilisable conserve son état après stationnement et sauvegarde. Les anciennes sauvegardes démarrent avec des voitures intactes.
+
+- La pluie et l’humidité résiduelle allongent le freinage et augmentent la glisse en virage. L’adhérence revient progressivement avec le séchage.
+- Les dégâts réduisent la puissance et la vitesse maximale. À 40 % d’état ou moins, le moteur fume. À 0 %, il s’arrête.
+- Au volant, ouvre **Pause → Diagnostic et dépannage**. Pour réparer la voiture, arrête-toi hors poursuite. L’intervention prend 30 minutes dans le jeu et ne coûte rien. Replacer le véhicule conserve ses dégâts.
+
+Les déformations sont visuelles. Les collisions utilisent toujours le gabarit d’origine. Les essais de freinage simulés à 50,4 km/h sur une route dégagée donnent 9,36 m sur sol sec et 13,55 m sous la pluie à 24, 60 et 120 images par seconde.
+
 ## Jour, nuit et pluie · V0.13
 
 En exploration, une seconde réelle représente une minute de jeu. Une journée complète dure donc 24 minutes, hors pauses et sauts temporels. La partie à Miraluz commence à 18 h 32, au crépuscule.
@@ -23,7 +33,7 @@ En exploration, une seconde réelle représente une minute de jeu. Une journée 
 
 Les averses reviennent toutes les six heures de jeu. Le ciel se couvre, puis la pluie tombe et la chaussée sèche progressivement. En 3D, les lampadaires du front de mer et les phares de la voiture éclairent le sol. Active le son pour entendre la pluie à l’extérieur. Les intérieurs restent secs.
 
-La météo dépend de l’heure sauvegardée. Elle modifie la visibilité et le rendu de la route. L’adhérence et le freinage restent identiques par temps sec et sous la pluie.
+La météo dépend de l’heure sauvegardée. Elle modifie la visibilité et le rendu de la route. Depuis la V0.14, elle agit aussi sur la conduite.
 
 ## Police de Miraluz · V0.12
 

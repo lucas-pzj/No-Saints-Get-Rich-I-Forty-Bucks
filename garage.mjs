@@ -1,3 +1,4 @@
+import {damage,deform} from './mechanics.mjs'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {glazing,clearcoat} from './surfaces.mjs'
@@ -192,18 +193,63 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
    trail.rotation.x=-PI/2;trail.position.set(k*.55,.014,-2.95);base.add(trail)
    lamps.push({light,reverse,red,warm,trail})
   }
+  // The door meshes use hinge coordinates. Keep their hinges and wheels operational.
+  let previous='0,0,0,0'
+  const originals=new Map()
+  function reshape(c){
+   if(previous==='0,0,0,0'&&!damage(c))return
+   const key=c.dents.join(',')
+   if(previous===key)return
+   previous=key
+   function bend(mesh,ox=0,oz=0){
+    const g=mesh.geometry,p=g.attributes.position
+    if(!originals.has(mesh))originals.set(mesh,{pos:p.array.slice(),normal:g.attributes.normal.array.slice()})
+    const src=originals.get(mesh)
+    if(!damage(c)){
+     p.array.set(src.pos);g.attributes.normal.array.set(src.normal);g.attributes.normal.needsUpdate=true
+    }else{
+     for(let i=0;i<p.count;i++){
+      const n=i*3,[x,y,z]=deform(src.pos[n]+ox,src.pos[n+1],src.pos[n+2]+oz,c.dents)
+      p.setXYZ(i,x-ox,y,z-oz)
+     }
+     g.computeVertexNormals()
+    }
+    p.needsUpdate=true;g.computeBoundingSphere()
+   }
+   for(const o of body.children)if(o.isMesh&&o.geometry.attributes.color)bend(o)
+   for(const {hinge} of doors)hinge.traverse(o=>{if(o.isMesh)bend(o,hinge.position.x,hinge.position.z)})
+   for(const l of lamps)for(const bulb of [l.light,l.reverse,l.red,l.warm]){
+    const p=bulb.userData.rest??=bulb.position.clone()
+    bulb.position.set(...deform(p.x,p.y,p.z,c.dents))
+   }
+  }
+  let smoke
   function update(c,d){
+   reshape(c)
+   const wear=damage(c)
+   if(wear>=60&&!smoke){
+    smoke=Array.from({length:mobile?5:9},()=>{
+     const a=new T.Sprite(new T.SpriteMaterial({map:halo,color:0xbbc5c6,transparent:true,depthWrite:false}))
+     base.add(a);return a
+    })
+   }
+   if(smoke)smoke.forEach((a,i)=>{
+    const u=(d.clock*.61+i/smoke.length)%1
+    a.visible=wear>=60
+    a.position.set(.13+sin(7*u+i)*.16+u*.44,.91+u*1.86,1.71-u*(.4+Math.abs(c.speed)*.21))
+    a.scale.setScalar(.66+u*1.78);a.material.opacity=(wear-48)*.012*(1-u)
+   })
    const active=d.seat===id,j=d.door?.id===id?d.door:null
    base.position.set(c.x,c.y,c.z);base.rotation.y=c.angle
-   base.visible=!!(active||j);parked.visible=!base.visible
+   base.visible=!!(active||j||wear);parked.visible=!base.visible
    if(parked.visible){parked.position.copy(base.position);parked.rotation.y=c.angle;return}
-   body.rotation.x=c.pitch;body.rotation.z=c.roll
-   body.position.y=active?.0025*sin(d.clock*31)+c.impact*.013:0
+   body.rotation.x=active?c.pitch:0;body.rotation.z=active?c.roll:0
+   body.position.y=active&&wear<100?.0025*sin(d.clock*31)+c.impact*.013:0
    for(const a of doors)a.hinge.rotation.y=j&&a.k===j.side?-a.k*1.04*smooth(0,.29,j.f)*(1-smooth(.61,1,j.f)):0
    for(const a of wheels){a.pivot.rotation.y=a.z>0?c.steer:0;a.roll.rotation.x=c.spin}
    for(let l of lamps){
     l.light.visible=active&&c.brake;l.reverse.visible=active&&c.gear===-1
-    l.red.visible=l.warm.visible=l.trail.visible=active
+    l.red.visible=l.warm.visible=l.trail.visible=active&&wear<100
     l.red.material.opacity=c.brake?.98:.32;l.warm.material.opacity=.57
     l.trail.material.opacity=c.brake?.825:.276
    }

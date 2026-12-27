@@ -1,3 +1,5 @@
+import {climate} from './weather.mjs'
+import {damage,readDamage,dent,impactZone} from './mechanics.mjs'
 import {rim} from './island.mjs'
 import {east} from './east.mjs'
 import {origins,parked,pass,dist,valid,obstacles,findPath,ease,clamp,turn} from './game.mjs'
@@ -46,13 +48,14 @@ function footprints(d){
 export function clearFootprints(){for(let [i,b] of origins.entries())Object.assign(parked[i],b)}
 function carAt(i){
  const [x,z,,,type]=origins[i]
- return {x,z,type,id:i,angle:x<0?PI:0,speed:0,steer:0,spin:0,slip:0,omega:0,roll:0,pitch:0,y:-.114,
+ return {x,z,type,id:i,dents:readDamage(),angle:x<0?PI:0,speed:0,steer:0,spin:0,slip:0,omega:0,roll:0,pitch:0,y:-.114,
   brake:false,hand:false,rev:850,gear:1,reverseTimer:0,cool:0,impact:0,launch:0,assist:0,slide:0}
 }
 export function vehicleState(s){
  clearFootprints()
  const d={fleet:[null,...origins.slice(1).map((_,i)=>carAt(i+1))],traffic:[],seat:0,door:null,approach:null,events:[],clock:0,view:0,look:0,hold:0,orbit:0,trip:0,leaving:false}
  if(!s.home&&Array.isArray(s.cars)&&s.cars.length===origins.length-1){
+  for(const c of d.fleet)if(c)c.dents=readDamage(s.dents?.[c.id-1])
   const restored=d.fleet.map((c,i)=>{
    const a=s.cars[i-1]
    if(!c||!Array.isArray(a)||a.length!==3||!a.every(Number.isFinite)||abs(a[2])>TAU+.001)return c
@@ -89,7 +92,7 @@ export function snapshot(s,d){
  if(d.door)return null
  if(s.home)return valid(s)?{...s}:null
  if(!d.seat&&!valid(s)||!resumable(s))return null
- return {...s,pursuit:s.pursuit?JSON.parse(JSON.stringify(s.pursuit)):undefined,seat:d.seat,trip:d.trip,viewCar:d.view,cars:d.fleet.slice(1).map(c=>[c.x,c.z,c.angle%TAU])}
+ return {...s,dents:d.fleet.slice(1).map(c=>c.dents.slice()),pursuit:s.pursuit?JSON.parse(JSON.stringify(s.pursuit)):undefined,seat:d.seat,trip:d.trip,viewCar:d.view,cars:d.fleet.slice(1).map(c=>[c.x,c.z,c.angle%TAU])}
 }
 function locate(s,c){s.x=c.x;s.z=c.z;s.angle=c.angle}
 function nearTraffic(p,d){return d.traffic.some(t=>abs(p.x-t.x)<1.36&&abs(p.z-t.z)<3.15)}
@@ -171,8 +174,15 @@ function trafficTick(d,s,h){
  }
 }
 // Kinematic bicycle with speed-dependent steering, rear slip and braking load.
-function physics(s,d,h,input){
+function physics(s,d,h,input,wet){
  const c=d.fleet[d.seat],v0=c.speed,speed=abs(v0)
+ const wear=damage(c)/100,grip=1-wet*.31
+ if(wear>=1){
+  c.speed=c.rev=c.omega=c.slip=c.slide=0;c.brake=true;c.impact*=exp(-h*9)
+  c.pitch=soft(c.pitch,0,h,9);c.roll=soft(c.roll,0,h,8)
+  if(d.leaving)leave(s,d)
+  return
+ }
  const gas=d.leaving?0:clamp(input.gas||0,0,1),brake=d.leaving?1:clamp(input.brake||0,0,1)
  const hand=c.hand=!!input.hand&&!d.leaving
  let command=clamp(input.steer||0,-1,1)
@@ -185,26 +195,29 @@ function physics(s,d,h,input){
  }
  const maximum=.683/(1+.0055*speed*speed)
  c.steer=toward(c.steer,command*maximum,h*(abs(command)>.05?2.36:3.58))
- const power=[5.62,4.52,5.03,4.39,5.93,4.81][c.type]
+ const power=[5.62,4.52,5.03,4.39,5.93,4.81][c.type]*(1-wear*.42)*(1-.14*wet)
  c.brake=!!(hand||brake&&v0>=-.07||gas&&v0<-.07||d.leaving)
  if(brake&&abs(v0)<.09&&!gas&&!hand&&!d.leaving)c.reverseTimer+=h
  else if(!brake||gas||hand||v0>.09)c.reverseTimer=0
- if(hand||d.leaving||brake&&gas)c.speed=toward(v0,0,h*(d.leaving?10.3:hand?6.6:8.8))
- else if(brake&&v0>0)c.speed=max(0,v0-10.4*h*brake)
- else if(gas&&v0<0)c.speed=min(0,v0+9.84*h*gas)
- else if(brake&&c.reverseTimer>.31)c.speed=max(-5.65,v0-(3.78+.48*v0)*h*brake)
- else if(gas)c.speed=min(17.5,v0+max(.18,power-.016*v0*v0-.059*v0)*gas*h)
+ if(hand||d.leaving||brake&&gas)c.speed=toward(v0,0,h*grip*(d.leaving?10.3:hand?6.6:8.8))
+ else if(brake&&v0>0)c.speed=max(0,v0-10.4*h*brake*grip)
+ else if(gas&&v0<0)c.speed=min(0,v0+9.84*h*gas*grip)
+ else if(brake&&c.reverseTimer>.31)c.speed=max(-5.65,v0-(3.78+.48*v0)*h*brake*grip)
+ else if(gas)c.speed=min(17.5*(1-wear*.35),v0+max(.18,power-.016*v0*v0-.059*v0)*gas*h)
  else c.speed=toward(v0,0,(1.02+.012*v0*v0)*h)
  const accel=(c.speed-v0)/h,want=c.speed*tan(c.steer)/2.69*(hand?1.45:1)
- c.omega=soft(c.omega,clamp(want,-2.36,2.36),h,hand?5.4:10.1)
+ c.omega=soft(c.omega,clamp(want,-2.36*grip,2.36*grip),h,(hand?5.4:10.1)*grip)
  if(abs(c.speed)<.04)c.omega=0
- c.slip=soft(c.slip,clamp(-c.omega*speed*(hand?.079:.014),-.72,.72),h,hand?4.7:8.4)
+ c.slip=soft(c.slip,clamp(-c.omega*speed*(hand?.079:.014)*(1+wet*.72),-.72,.72),h,(hand?4.7:8.4)*grip)
  c.slide=clamp((abs(c.slip)-.078)*2.6+(hand?speed*.085:0),0,1)
  const oldX=c.x,oldZ=c.z,oldA=c.angle,a=c.angle+c.omega*h
  const step=c.speed*h,dir=(a+c.angle)*.5+c.slip
  let dx=sin(dir)*step,dz=cos(dir)*step
  c.angle=a%TAU;c.x+=dx;c.z+=dz
  const hit=collision(c,d)
+ const target=hit==='stationnement'?d.fleet.find(q=>q&&q!==c&&overlaps(c,q)):
+  hit==='circulation'?[d.patrol,...d.traffic].find(q=>q&&overlaps(c,q)):
+  hit==='fixe'?blocks.find(q=>overlaps(c,q,q.w,q.l)):null
  c.cool=max(0,c.cool-h);c.impact*=exp(-h*9)
  if(hit){
   c.angle=oldA
@@ -219,7 +232,16 @@ function physics(s,d,h,input){
   }
   c.omega=0;c.slip*=.68
   if(!scraped||speed>3.9){
-   if(speed>1.3&&!c.cool){if(speed>6&&['circulation','stationnement','fixe'].includes(hit))d.events.push('crash');d.events.push(hit==='limite'?'edge':'bump');c.cool=.72;c.impact=min(1,speed*.12)}
+   if(speed>1.3&&!c.cool){
+    if(target){
+     if(speed>6)d.events.push('crash')
+     if(dent(c,impactZone(c,target,v0<0),speed,scraped)){
+      if(hit==='stationnement')dent(target,impactZone(target,c,false),speed*.72,scraped)
+      d.events.push(damage(c)===100?'broken':'damage')
+     }
+    }
+    d.events.push(hit==='limite'?'edge':'bump');c.cool=.72;c.impact=min(1,speed*.12)
+   }
    c.speed=scraped?c.speed*.87:0;c.assist=0
   }
  }
@@ -244,10 +266,11 @@ function physics(s,d,h,input){
 export function advanceDrive(d,s,dt,input={}){
  d.patrol=s.pursuit||null
  if(s.home||dt<=0)return
+ const wet=d.seat||d.door?climate(s.mins).wet:0
  let n=Math.ceil(dt*120),h=dt/n
  for(let j=0;j<n;j++){
   if(d.door)animateDoor(s,d,h)
-  else if(d.seat)physics(s,d,h,input)
+  else if(d.seat)physics(s,d,h,input,wet)
   trafficTick(d,s,h);d.clock+=h
  }
 }
@@ -257,7 +280,7 @@ export function rescue(d,s){
  for(let [x,z] of [[origins[c.id][0],origins[c.id][1]],[-2,27],[2,-29],[0,17],[0,-19.75],[-27.15,0],[27.15,0]]){
   const q={...carAt(c.id),x,z,angle:x<0?PI:0}
   if(!collision(q,d)){
-   Object.assign(c,q);locate(s,c);s.yaw=PI-c.angle
+   Object.assign(c,q,{dents:c.dents});locate(s,c);s.yaw=PI-c.angle
    d.leaving=false;d.hold=d.orbit=d.look=0;footprints(d);return true
   }
  }

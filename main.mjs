@@ -1,3 +1,4 @@
+import {damage,repair,zones} from './mechanics.mjs'
 import {clockRate,climate,nextTime} from './weather.mjs'
 import {privateCar,witnesses,report,patrol,restore,status as policeStatus} from './patrol.mjs'
 import {challenge,moveDuel} from './duel.mjs'
@@ -181,19 +182,29 @@ function waitMenu(){
  })
  panel('Attendre','<p>'+stamp(s.mins)+' · '+climate(s.mins).label+'</p><p>Choisis jusqu’à quelle heure attendre ici.</p>',[...options,['Retour',settings]],'',settings,'Santa Velora')
 }
+function diagnostics(){
+ const c=drive.fleet[drive.seat],wear=damage(c)
+ const available=wear&&!s.pursuit&&!drive.door&&Math.abs(c.speed)<=.15
+ const choices=available?[['Réparer · 30 min · Gratuit',()=>{
+  if(repair(s,drive)){resetInput();save();close();updateHUD();toast('Réparation terminée · '+stamp(s.mins))}
+ }]]:[]
+ choices.push(['Retour',settings])
+ const note=!wear?'Aucune réparation nécessaire.':s.pursuit?'Le dépannage sera disponible après la poursuite.':!available?'Arrête la voiture pour demander un dépannage.':'Le dépanneur peut intervenir sur place.'
+ panel(titleOf(c),'<p><b>'+ (wear===100?'Moteur en panne':'État · '+(100-wear)+' %')+'</b></p><p>'+zones.map((name,i)=>name+' · '+c.dents[i]+' points de dégâts').join('<br>')+'</p><p>'+note+'</p>',choices,'',settings,'Diagnostic')
+}
 function settings(){
  if(fight)return pauseRing()
  save()
  panel('Pause','<p>'+(s.home?'Lake Aldercrest':'Miraluz')+' · '+stamp(s.mins)+' · '+money(s.money)+'</p><p class="muted">'+(storeOK?'Partie enregistrée dans ce navigateur.':'Sauvegarde temporaire, garde cet onglet ouvert.')+' '+(mode==='3D'?'Vue 3D':'Vue en plan')+'</p>',[
- ['Reprendre',close],...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
+ ['Reprendre',close],...(drive.seat?[['Diagnostic et dépannage',diagnostics]]:[]),...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
 }
 $('menu').onclick=settings
 function help(){
  let back=active?settings:close
- panel('Commandes','<p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
+ panel('Commandes','<p><b>Véhicules</b><br>La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.13 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.14 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -461,6 +472,12 @@ function driveEvents(){
  if(!drive.events.length)return
  for(let e of drive.events.splice(0)){
   if(e==='start'){lastGuide=-10;guide=[];driveHelp();if(privateCar(drive.seat))incident(true)}
+  if(e==='damage'||e==='broken'){
+   audio.tone(80,.17,.18,'triangle')
+   save()
+   if(e==='broken')tip('Panne · Pause → Diagnostic et dépannage',5800)
+   else toast('État du véhicule · '+(100-damage(drive.fleet[drive.seat]))+' %')
+  }
   if(e==='crash')incident(false)
   if(e==='out'){guide=[];motor=motion(s);$('tip').hidden=true;resetInput()}
   if(e==='shut'){audio.door();save();lastGuide=-10}
@@ -505,7 +522,9 @@ function updateHUD(){
   const closeBy=p&&dist(s,p)<(id==='market'?26:p.bit?18:11.2)
   set('objective',closeBy?'Descends de voiture':p?task(s,id):'Balade libre')
   set('distance',p?p.name+' · '+Math.round(dist(s,p))+' m':Math.round(drive.trip)+' m parcourus')
-  set('kmh',String(kmh(car)));set('model',titleOf(car));set('gear',car.gear<0?'R':String(car.gear))
+  set('kmh',String(kmh(car)));set('model',damage(car)===100?'Panne':titleOf(car)+' · '+(100-damage(car))+' %')
+  $('model').style.color=damage(car)>=60?'#ff947a':''
+  set('gear',damage(car)===100?'–':car.gear<0?'R':String(car.gear))
   $('rpm').style.setProperty('--rest',Math.round(100-clamp(car.rev/55,0,100))+'%')
   $('outCar').disabled=!!(drive.door||drive.leaving);set('outCar',drive.leaving?'Arrêt…':'Sortir')
   $('viewCar').hidden=mode!=='3D';$('map').hidden=false;policeHUD()
@@ -762,7 +781,7 @@ function animate(now){
   sirenAt=t+.86
  }
  if(motor.events.length)for(const e of motor.events.splice(0))audio.impact(e,s.home)
- audio.motor(drive.fleet[drive.seat])
+ audio.motor(drive.seat&&damage(drive.fleet[drive.seat])<100?drive.fleet[drive.seat]:null)
  if(drive.seat&&t-lastGuide>.28){guide=roadPath(s,goal(s,targetId()));lastGuide=t}
  if(!s.inside&&t-lastGuide>.65&&!drive.seat&&!drive.door&&!walking&&!motor.airborne&&!motor.vault){let p=goal(s,targetId());guide=p?findPath(s,p,s.home):[];lastGuide=t}
  if(t-lastHUD>(drive.seat?.046:.095)){updateHUD();lastHUD=t}
