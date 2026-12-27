@@ -157,6 +157,7 @@ function trafficTick(d,s,h){
  for(let a of d.traffic){
   const gap=(s.z-a.z)*a.dir
   let stop=!d.seat&&abs(s.x-a.x)<1.77&&gap>-.35&&gap<7
+  if(d.duelist&&abs(d.duelist.x-a.x)<1.8&&(d.duelist.z-a.z)*a.dir>-.35&&(d.duelist.z-a.z)*a.dir<8)stop=true
   if(d.door){let p=d.door.point;if(abs(p.x-a.x)<1.6&&(p.z-a.z)*a.dir>0&&(p.z-a.z)*a.dir<8)stop=true}
   for(let b of d.traffic)if(b!==a&&abs(a.x-b.x)<3&&a.dir===b.dir&&(b.z-a.z)*a.dir>0&&(b.z-a.z)*a.dir<8.5)stop=true
   for(let c of d.fleet)if(c&&abs(c.x-a.x)<4.4&&(c.z-a.z)*a.dir>0&&overlaps(c,{x:a.x,z:a.z+a.dir*3.35},1.23,5.55,.18))stop=true

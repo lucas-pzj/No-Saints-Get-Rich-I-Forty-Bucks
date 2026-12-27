@@ -86,7 +86,14 @@ export function actor(asset,withShadows=true){
   q.setFromEuler(e.set(x,y,z,'YXZ')).premultiply(basePose.parent).multiply(r.copy(basePose.parent).invert()).multiply(basePose.rot)
   bone.quaternion.slerp(q,mix)
  }
+ const gloves=['L','R'].map(side=>{
+  const hand=bones['Main'+side],scale=hand.scale.clone()
+  const mitt=mesh(body,new T.SphereGeometry(.089,16,12),0xa32a22,0,0,0)
+  mitt.visible=false
+  return {hand,scale,mitt,arm:bones['AvantBras'+side]}
+ })
  function update(dt,s,m,t){
+  for(const g of gloves){g.mitt.visible=false;g.hand.scale.copy(g.scale)}
   for(const [bone,q0] of idle)bone.quaternion.copy(q0)
   mixer.update(dt)
   for(const [bone,q0] of idle)q0.copy(bone.quaternion)
@@ -142,6 +149,27 @@ export function actor(asset,withShadows=true){
    fitStrap()
   }
  }
+ function fightPose({hit,right,hook,guard,slip,hurt}){
+  duff.visible=parcel.visible=false
+  rotate('Colonne',.09+.34*slip-.18*hurt,(right?1:-1)*.26*hit,.19*slip)
+  rotate('Thorax',.06-.18*hurt,(right?1:-1)*.3*hit,0)
+  rotate('Tete',-.12-.14*hurt,0,0)
+  for(const [k,suf] of [[1,'L'],[-1,'R']]){
+   const p=(right?-1:1)===k?hit:0
+   rotate('Bras'+suf,-.66-.18*guard-.97*p,-k*.12,k*(.05+(hook?.85:.06)*Math.sin(Math.PI*p)))
+   rotate('AvantBras'+suf,-2.16+1.98*p,k*.1,0)
+   rotate('Main'+suf,.08,0,0)
+  }
+  body.updateWorldMatrix(true,false)
+  anchorInverse.copy(body.matrixWorld).invert()
+  for(const {hand,scale,mitt,arm} of gloves){
+   hand.scale.copy(scale).multiplyScalar(.42)
+   hand.getWorldPosition(mitt.position).applyMatrix4(anchorInverse)
+   arm.getWorldPosition(work).applyMatrix4(anchorInverse)
+   mitt.position.addScaledVector(work.sub(mitt.position).normalize(),-.056)
+   mitt.visible=true
+  }
+ }
  function sit(c,dt){
   duff.visible=parcel.visible=false
   for(const [bone,q0] of idle)bone.quaternion.copy(q0)
@@ -164,5 +192,5 @@ export function actor(asset,withShadows=true){
   }
  }
  const work=v()
- return {anchor,update,sit,model,feet:feet.legs,duff,parcel,body}
+ return {anchor,update,fightPose,sit,model,feet:feet.legs,duff,parcel,body}
 }

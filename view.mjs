@@ -1,3 +1,4 @@
+import {pose} from './duel.mjs'
 import {ring} from './ring.mjs'
 import {shops} from './shops.mjs'
 import {pads} from './island.mjs'
@@ -116,7 +117,27 @@ export function view(r,surface,model,mobile=false,rooms=null){
   cam.fov=speedFov;cam.updateProjectionMatrix();cam.lookAt(aim)
   return cam
  }
- function draw(s,dt,t,speed,goal,m=motion(s),d=null){
+ function duelCamera(s,b){
+  const range=Math.max(4.5,2.4+b.range,3.55/cam.aspect)
+  aim.set((s.x+b.rival.x)/2,1.02,(s.z+b.rival.z)/2)
+  const blocked=(angle,lift)=>{
+   for(let d=.28;d<range;d+=.22){
+    const x=aim.x-d*Math.sin(angle),z=aim.z+d*Math.cos(angle)
+    if(cameraBlock.some(o=>Math.abs(x-o[0])<o[2]/2+.18&&Math.abs(z-o[1])<o[3]/2+.18&&aim.y+d*lift<(o[5]?o[4]+.1:1.75)))return true
+   }
+   return false
+  }
+  if(blocked(b.angle,.52)){
+   for(let n=1;n<=6;n++){
+    const a=b.angle+Math.ceil(n/2)*(n%2?1:-1)*Math.PI/3
+    if(!blocked(a,.52)){b.angle=a;break}
+   }
+  }
+  cam.position.set(aim.x-range*Math.sin(b.angle),aim.y+range*(blocked(b.angle,.52)?1.6:.52),aim.z+range*Math.cos(b.angle))
+  cam.lookAt(aim)
+  return cam
+ }
+ function draw(s,dt,t,speed,goal,m=motion(s),d=null,b=null){
   if(!d){defaults??=vehicleState(s);d=defaults}
   const riding=!!d.seat
   if(mode!==s.home){
@@ -128,14 +149,14 @@ export function view(r,surface,model,mobile=false,rooms=null){
   sun.position.set(x+(s.home?23:10.8),s.home?31:15,z-(s.home?40:50));sun.target.position.set(x,0,z)
   stores.show(s.store);city.service(s.store,s,t,dt);home.root.visible=s.home===true
   home.mom.visible=s.step>=2
-  if(!s.home)city.tick(dt,t,s,d)
+  if(!s.home)city.tick(dt,t,s,d,b)
   blob.visible=!riding;contacts.forEach(o=>o.visible=!riding)
   jay.anchor.visible=true
   if(riding){
    jay.sit(d.fleet[d.seat],dt)
    jay.anchor.visible=d.view!==1||!!d.look||d.fleet[d.seat].gear<0
   }else{
-   jay.update(dt,s,m,t);grounding(s,m,dt)
+   jay.update(dt,s,m,t);if(b)jay.fightPose(pose(b));grounding(s,m,dt)
    if(d.door){
     const q=d.door,c=d.fleet[q.id],f=q.in?q.f:1-q.f
     const u=clamp((f-.165)/.404,0,1)
@@ -146,7 +167,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   mark.visible=!!goal
   if(goal){mark.position.set(goal.x,.055,goal.z);jewel.position.y=2.19+Math.sin(t*3)*.088;jewel.rotation.y=t*1.72}
   if(!riding&&cam.fov!==(cam.aspect<.83?61:54)){cam.fov=cam.aspect<.83?61:54;cam.updateProjectionMatrix()}
-  let c=riding?chase(s,d,dt):camera(s,dt,m)
+  let c=b?duelCamera(s,b):riding?chase(s,d,dt):camera(s,dt,m)
   if(!s.home)city.reflect(r,scene,c,[mark,jay.anchor,blob,...contacts,...city.excluded])
   r.render(scene,c)
   if(!goal)return null

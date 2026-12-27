@@ -27,6 +27,9 @@ function advance(b,dt){
   p.age+=dt
   if(!p.hit&&p.age>=p.contact){
    p.hit=true
+   if(b.street&&(b.obstructed||b.range>(p.hook?1.08:1.22))){
+    b.combo=0;say(b,'Hors de portée')
+   }else{
    const chain=p.hook&&b.combo===2
    const blocked=!b.training&&!b.counter&&!chain&&b.next-b.time>.8&&b.number%2===1
    const damage=blocked?1:(chain?21:p.hook?12:6)+(b.counter?6:0)
@@ -36,6 +39,7 @@ function advance(b,dt){
    b.combo=p.hook||blocked?0:b.combo===1?2:1;b.until=b.time+.96;b.counter=0
    if(b.training&&b.lesson===2&&chain)b.end='Entraînement réussi'
    if(!b.foe)b.end='Victoire par K.-O.'
+   }
   }
   if(p.age>=p.len){
    b.punch=null
@@ -44,7 +48,9 @@ function advance(b,dt){
  }
  if(!b.end&&b.time>=b.next){
   const guard=b.block&&!b.punch&&b.energy>=5
-  if(b.slip>0){
+  if(b.street&&(b.range>1.18||b.obstructed)){
+   say(b,'Coup évité')
+  }else if(b.slip>0){
    b.avoided++;b.counter=.68;say(b,'Esquive · contre !')
    if(b.training&&b.lesson===1)b.lesson++
   }else if(guard){
@@ -66,6 +72,13 @@ export function tick(b,dt){
 export function record(s,b){
  if(!b.end||b.saved)return
  b.saved=true
+ if(b.street){
+  if(b.end!=='Duel interrompu'){
+   s.duels=(s.duels||0)+1
+   if(b.end.startsWith('Victoire'))s.duelWins=(s.duelWins||0)+1
+  }
+  return
+ }
  if(b.training){s.boxLesson=true;return}
  s.fights=(s.fights||0)+1
  if(b.end.startsWith('Victoire'))s.wins=(s.wins||0)+1

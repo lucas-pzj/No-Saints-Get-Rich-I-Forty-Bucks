@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.10
+## Premier soir à Miraluz · Prototype 0.11
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,14 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Duels dans Miraluz · V0.11
+
+À pied en mode 3D, arrête le guidage et approche un passant. Choisis **Parler** (T), puis **Défi amical**. Le bouton apparaît quand la position du passant est accessible et que les deux personnages ont assez de place. Si besoin, écarte-toi un peu et réessaie.
+
+Jayley porte les gants rouges. Il fait face à son adversaire automatiquement. Le stick à gauche ou les flèches permettent de tourner autour de lui et de régler la distance. Les quatre commandes du ring restent disponibles. Les directs ont plus de portée que les crochets. Un obstacle entre les deux personnages empêche le coup de toucher.
+
+Le défi dure au plus 45 secondes. Les autres passants à proximité s’écartent. Quitte depuis la pause ou éloigne-toi de plus de sept mètres pour annuler le duel. Les duels terminés ont un bilan séparé de celui du ring. Aucune mise, aucune perte de colis. Une sauvegarde ne reprend pas un échange en cours.
 
 ## Boxe Santa Luz · V0.10
 
@@ -116,7 +124,7 @@ Le plan et le carnet sont accessibles avec M ou l’icône du carnet. Touche une
 
 L’accueil propose une illustration de référence. Le quartier utilise le personnage V8 et une scène Three.js avec circulation et passants. La maison conserve la vue en plongée. En l’absence de WebGL, le plan est jouable depuis le début et donne accès aux mêmes choix et interactions.
 
-À Miraluz, l’exploration couvre le front de mer, Las Flores et Santa Luz. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les autres commerces fonctionnent encore au seuil. Les voiliers font partie du décor. Les combats de rue et les quartiers lointains restent à développer. Les dialogues sont écrits et le doublage reste à faire.
+À Miraluz, l’exploration couvre le front de mer, Las Flores et Santa Luz. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les autres commerces fonctionnent encore au seuil. Les voiliers font partie du décor. Les quartiers lointains restent à développer. Les dialogues sont écrits et le doublage reste à faire.
 
 ## Code
 

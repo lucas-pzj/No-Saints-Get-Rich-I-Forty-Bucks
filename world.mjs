@@ -1,3 +1,5 @@
+import {findPath} from './game.mjs'
+import {bystander} from './duel.mjs'
 import {landscape} from './scenery.mjs'
 import {streetEdge} from './motion.mjs'
 import {extension} from './blocks.mjs'
@@ -606,9 +608,14 @@ export function world(scene,surface,mobile,rooms){
    oval(arm,0,-.04,0,.167,.195,.18,shirt)
    rod(arm,0,-.246,0,.092,.133,.103,skin)
    oval(arm,0,-.312,0,.094,.108,.102,skin)
-   add(arm,tapered,0,-.432,.045,.099,.272,.096,skin).rotation.x=-.304
-   oval(arm,0,-.596,.102,.069,.154,.087,skin)
-   bake(arm);limbs.push({k,leg,arm,shin})
+   bake(arm)
+   const elbow=group(arm,0,-.312,0)
+   add(elbow,tapered,0,-.120,.045,.099,.272,.096,skin).rotation.x=-.304
+   oval(elbow,0,-.284,.102,.069,.154,.087,skin)
+   bake(elbow)
+   const glove=group(elbow,0,-.268,.09)
+   oval(glove,0,0,0,.175,.21,.182,0x195698);bake(glove);glove.visible=false
+   limbs.push({k,leg,arm,shin,elbow,glove})
   }
   let speed=.78+random()*.57
   let shade=group(g)
@@ -633,7 +640,25 @@ export function world(scene,surface,mobile,rooms){
  function service(id,pos,t,dt){
   if(staff[id])idle(staff[id],pos,t,dt)
  }
- function tick(dt,t,pos,drive){
+ function opponent(w,p,b){
+  w.dueling=true
+  const r=b.rival,g=w.g,until=b.next-b.time,after=b.time-(b.lastHit??-2)
+  const power=until<.21?1-until/.21:Math.max(0,1-after/.23)
+  g.visible=true;g.position.set(r.x,streetEdge(r.x,r.z)<0?-.105:0,r.z)
+  g.rotation.y=Math.atan2(p.x-r.x,p.z-r.z)
+  w.body.rotation.x=.1+.12*power-1.42*b.recoil
+  w.body.rotation.y=.32*power
+  for(let a of w.limbs){
+   const f=a.k===((until<.21?b.number:b.number-1)%2?-1:1)?power:0
+   a.glove.visible=true
+   a.arm.rotation.x=-.69-.98*f
+   a.arm.rotation.y=-a.k*.17
+   a.elbow.rotation.x=-2.2*(1-f)
+   a.leg.rotation.x=-.12+.32*Math.sin(r.phase)*a.k*r.walk
+   a.shin.rotation.x=.19
+  }
+ }
+ function tick(dt,t,pos,drive,b=null){
   outside.step(pos)
   districts[0].visible=pos.x<154
   districts[1].visible=pos.x>(mobile?0:-20)
@@ -646,11 +671,32 @@ export function world(scene,surface,mobile,rooms){
   }
   for(let w of residents)if(!Object.values(staff).includes(w))idle(w,pos,t,dt)
   for(let w of walkers){
+   if(b&&w.index===b.rival.index){opponent(w,pos,b);continue}
+   if(w.dueling){
+    w.dueling=false
+    for(const a of w.limbs)a.glove.visible=false
+    const {x,z}=w.g.position
+    w.path=findPath({x,z},{x:w.x,z:w.z})
+   }
+   if(w.path?.length){
+    const p=w.path[0],delta=dist(p,w.g.position),u=Math.min(1,dt*1.55/(delta||1))
+    w.g.position.x+=(p.x-w.g.position.x)*u;w.g.position.z+=(p.z-w.g.position.z)*u
+    w.g.rotation.y=Math.atan2(p.x-w.g.position.x,p.z-w.g.position.z)
+    w.body.rotation.x=0;w.body.rotation.y=0
+    for(const a of w.limbs){
+     a.elbow.rotation.x=0;a.arm.rotation.y=0;a.arm.rotation.x=a.k*.24*sin(7*t)
+     a.leg.rotation.x=-a.k*.34*sin(7*t);a.shin.rotation.x=.1
+    }
+    if(delta<.055)w.path.shift()
+    continue
+   }
+   const flee=bystander(w,pos,b,dt)
+   w.body.rotation.x=0
    if(Math.abs(w.z)>46)w.dir=w.z>0?-1:1
-   const talking=!drive.seat&&Math.hypot(w.x-pos.x,w.z-pos.z)<2.35
+   const talking=!flee&&!drive.seat&&Math.hypot(w.x-pos.x,w.z-pos.z)<2.35
    w.rest=clamp(w.rest+dt*(talking?5:-3),0,1)
-   w.z+=dt*w.dir*w.speed*(1-w.rest)
-   w.phase+=dt*4.86*w.speed*(1-w.rest)
+   if(!flee)w.z+=dt*w.dir*w.speed*(1-w.rest)
+   w.phase+=dt*4.86*(flee?2:w.speed)*(1-w.rest)
    let step=w.phase,move=sin(step)*(1-w.rest)
    let rel=Math.abs(pos.z-w.z),dx=w.x-pos.x
    let dodge=Math.sign(dx||1)*Math.max(0,1-Math.max(0,rel-(drive.seat?3.5:1.6))/1.8)*Math.max(0,(drive.seat?2.16:1.26)-Math.abs(dx))
@@ -660,6 +706,7 @@ export function world(scene,surface,mobile,rooms){
    w.g.visible=(!mobile||rel<33)&&(rel>3.9||Math.abs(w.g.position.x-pos.x)>.84)
    w.g.rotation.y=turn(w.g.rotation.y,talking?Math.atan2(pos.x-w.g.position.x,pos.z-w.z):w.dir>0?0:pi,1-Math.exp(-dt*6))
    for(let a of w.limbs){
+    a.elbow.rotation.x=0;a.arm.rotation.y=0
     let knee=.045+.56*Math.max(0,cos(step)*a.k)**1.68*(1-w.rest)
     a.arm.rotation.x=move*a.k*.33-.074
     a.leg.rotation.x=-move*a.k*.384-.48*knee

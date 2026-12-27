@@ -1,3 +1,4 @@
+import {challenge,moveDuel} from './duel.mjs'
 import {bout,tick,input,record,warning,lessons} from './boxing.mjs'
 import {closestLocal,localInfo,staff} from './locals.mjs'
 import {insideOK,counters,desk} from './shops.mjs'
@@ -47,6 +48,7 @@ function resize(){
 }
 let fallbackView
 function fallback(){
+ if(fight)leaveRing()
  if(s?.inside){delete s.inside;motor=motion(s);halt();updateHUD()}
  mode='plan';$('scene').hidden=true;$('alt').hidden=false;resize()
  if(active)tip('Mode plan · La 3D demande WebGL. Tu peux continuer à jouer ici.',6500)
@@ -99,12 +101,26 @@ function boxMenu(){
   ['Entraînement',()=>begin(true)],['Combat libre · 45 s',()=>begin(false)],['Retour en ville',()=>pick(null)]
  ],'',close,'Santa Luz · 1984')
 }
+function duel(w,name){
+ const b=challenge(s,w,name)
+ if(!b){close();return toast('Retrouve '+name+' sur un passage dégagé.')}
+ halt();close();save();fight=b
+ b.angle=Math.atan2(w.g.position.z-s.z,w.g.position.x-s.x)
+ $('hud').hidden=true;$('bout').hidden=false;$('bout').classList.add('street')
+ set('opponent',name);last=performance.now()
+}
 function begin(training){
  halt();close();save();fight=bout(training)
  $('hud').hidden=true;$('bout').hidden=false
  last=performance.now()
 }
 function leaveRing(){
+ if(fight?.street){
+  s.yaw=fight.angle
+  motor=motion(s);drive.duelist=null
+  $('bout').classList.remove('street');set('opponent','COIN BLEU')
+  $('footpad').firstElementChild.style.transform=''
+ }
  fight=null;$('bout').hidden=true;$('hud').hidden=false
  close();resetInput();redirect();save();last=performance.now()
 }
@@ -112,6 +128,7 @@ function pauseRing(){
  if(!fight)return
  fight.block=false
  const resume=()=>{last=performance.now();close()}
+ if(fight.street)return panel('Duel avec '+fight.name,'<p>Déplace-toi avec le stick ou les flèches. Approche-toi pour toucher. À plus de sept mètres, le duel s’arrête.</p>',[['Reprendre',resume],['Arrêter le duel',leaveRing]],'',resume,'Miraluz')
  panel('Temps mort','<p>Deux directs puis un crochet pour enchaîner. Lors du signal orange, esquive puis frappe pour contrer.</p>',[['Reprendre',resume],['Recommencer',()=>begin(fight.training)],['Quitter le ring',leaveRing]],'',resume,'Boxe Santa Luz')
 }
 $('rest').onclick=pauseRing
@@ -126,17 +143,26 @@ for(const button of document.querySelectorAll('[data-box]')){
 }
 function boxFrame(dt){
  const b=fight,n=b.number,k=b.landed
- tick(b,Math.min(dt,.1))
+ if(b.street){
+  const h=Math.min(.1,dt)
+  const right=(keys.d||keys.arrowright||0)-(keys.a||keys.q||keys.arrowleft||0)+stick[0]
+  const front=(keys.w||keys.z||keys.arrowup||0)-(keys.s||keys.arrowdown||0)-stick[1]
+  drive.duelist=b.rival
+  advanceDrive(drive,s,h)
+  moveDuel(b,s,motor,h,right,front,drive.traffic)
+  s.mins+=h*.2
+ }else tick(b,Math.min(dt,.1))
  if(n!==b.number||k!==b.landed)audio.tone(b.hurt?68:104,.08,.105,'triangle')
  $('energy').value=b.energy;$('boxhp').value=b.hp;$('rival').value=b.foe
  set('points',b.hp+'');set('timer',b.training?(Math.min(3,b.lesson+1)+'/3'):String(Math.max(0,Math.ceil(45-b.time))))
- set('coach',b.training?lessons[b.lesson]:b.combo===2?'Crochet !':b.combo?'Deuxième direct':'Santa Luz · Combat libre')
+ set('coach',b.training?lessons[b.lesson]:b.combo===2?'Crochet !':b.combo?'Deuxième direct':b.street?(b.obstructed?'Passage bloqué':b.range>1.18?'Rapproche-toi':'À portée')+' · '+b.range.toFixed(1)+' m':'Santa Luz · Combat libre')
  const ready=warning(b)
  $('bell').classList.toggle('hot',ready)
  set('bell',ready?'⚠  Impact imminent':b.fade?b.notice:b.block?'Garde haute':b.counter?'Contre !':'')
- try{engine.box(b)}catch(e){console.warn(e);leaveRing();toast('Ring indisponible sur cet appareil.');return}
+ try{if(b.street)engine.draw(s,Math.min(dt,.1),t,motor.speed,null,motor,drive,b);else engine.box(b)}catch(e){console.warn(e);leaveRing();toast('Ring indisponible sur cet appareil.');return}
  if(b.end){
   record(s,b);save()
+  if(b.street)return panel(b.end,'<p>'+b.name+' · '+b.landed+' coups réussis · '+b.avoided+' défenses</p><p>Duels gagnés · '+(s.duelWins||0)+' / '+(s.duels||0)+'</p>',[['Reprendre la balade',leaveRing]],'',leaveRing,'Miraluz · Duel')
   panel(b.end,'<p>'+b.landed+' coups réussis · '+b.avoided+' défenses réussies</p><p>'+(b.training?'Tu peux utiliser tous ces gestes en combat libre.':'Jayley '+b.hp+' · Coin bleu '+b.foe)+'</p>',[[b.training?'Combat libre':'Revanche',()=>begin(false)],['Retour en ville',leaveRing]],'',leaveRing,'Boxe Santa Luz')
  }
 }
@@ -150,10 +176,10 @@ function settings(){
 $('menu').onclick=settings
 function help(){
  let back=active?settings:close
- panel('Commandes','<p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
+ panel('Commandes','<p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.10 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.11 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -414,6 +440,7 @@ function talk(){
  s.angle=Math.atan2(w.g.position.x-s.x,w.z-s.z)
  save()
  let options=[['Repérer · '+poi[id].name,()=>pick(id)]]
+ if(challenge(s,w,name))options.push(['Défi amical · 45 s',()=>duel(w,name)])
  const dest=next(s)
  if(dest&&dest!==id)options.push(['Revenir à la mission',()=>pick(dest)])
  options.push(['Merci',close])
@@ -500,6 +527,18 @@ function placeStick(x,y){
  stick=[x/d/40,y/d/40]
  $('joy').firstElementChild.style.transform='translate('+x/d+'px,'+y/d+'px)'
 }
+const pad=$('footpad')
+function duelPad(e){
+ if(!fight?.street||!$('modal').hidden)return
+ if(e.type==='pointerdown'&&joyId===null){joyId=e.pointerId;pad.setPointerCapture(joyId)}
+ if(joyId!==e.pointerId)return
+ if(e.type==='pointerdown'||e.type==='pointermove'){
+  const r=pad.getBoundingClientRect()
+  placeStick(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
+  pad.firstElementChild.style.transform='translate('+stick[0]*28+'px,'+stick[1]*28+'px)'
+ }else{joyId=null;placeStick(0,0);pad.firstElementChild.style.transform=''}
+}
+for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,duelPad)
 function pointer(e){
  if(!active||!$('modal').hidden)return
  let isJoy=e.currentTarget===$('joy')
@@ -551,6 +590,7 @@ function keypress(e){
  if(fight){
   e.preventDefault()
   if(k==='escape'||k==='p')return pauseRing()
+  if(fight.street)keys[k]=1
   if(controls[k])input(fight,controls[k])
   return
  }
