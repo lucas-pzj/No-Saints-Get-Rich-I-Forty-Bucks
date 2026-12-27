@@ -1,3 +1,4 @@
+import {bout,tick,input,record,warning,lessons} from './boxing.mjs'
 import {closestLocal,localInfo,staff} from './locals.mjs'
 import {insideOK,counters,desk} from './shops.mjs'
 import {hubs,stopsOutside,total,transfer} from './island.mjs'
@@ -91,10 +92,60 @@ function toggle(){
  for(let el of document.querySelectorAll('.audio')){el.innerHTML=icon(on?'sound':'quiet');el.setAttribute('aria-label',on?'Couper le son':'Activer le son')}
 }
 document.querySelector('.audio').onclick=toggle
+let fight=null
+const controls={j:'jab',i:'hook',k:'guard',l:'slip'}
+function boxMenu(){
+ panel('Boxe Santa Luz','<p>Tu es en rouge. Maintiens la garde ou esquive au signal orange. Relâche la garde avant de riposter. La jauge jaune indique ton souffle.</p><p>'+ (s.boxLesson?'Entraînement validé':'Trois exercices avec le coach')+' · '+(s.wins||0)+' victoires sur '+(s.fights||0)+' matchs</p>',[
+  ['Entraînement',()=>begin(true)],['Combat libre · 45 s',()=>begin(false)],['Retour en ville',()=>pick(null)]
+ ],'',close,'Santa Luz · 1984')
+}
+function begin(training){
+ halt();close();save();fight=bout(training)
+ $('hud').hidden=true;$('bout').hidden=false
+ last=performance.now()
+}
+function leaveRing(){
+ fight=null;$('bout').hidden=true;$('hud').hidden=false
+ close();resetInput();redirect();save();last=performance.now()
+}
+function pauseRing(){
+ if(!fight)return
+ fight.block=false
+ const resume=()=>{last=performance.now();close()}
+ panel('Temps mort','<p>Deux directs puis un crochet pour enchaîner. Lors du signal orange, esquive puis frappe pour contrer.</p>',[['Reprendre',resume],['Recommencer',()=>begin(fight.training)],['Quitter le ring',leaveRing]],'',resume,'Boxe Santa Luz')
+}
+$('rest').onclick=pauseRing
+for(const button of document.querySelectorAll('[data-box]')){
+ button.onpointerdown=e=>{
+  if(!fight||!$('modal').hidden)return
+  e.preventDefault();button.setPointerCapture(e.pointerId);input(fight,button.dataset.box)
+ }
+ button.onlostpointercapture=button.onpointercancel=button.onpointerup=()=>{
+  if(fight&&button.dataset.box==='guard')input(fight,'release')
+ }
+}
+function boxFrame(dt){
+ const b=fight,n=b.number,k=b.landed
+ tick(b,Math.min(dt,.1))
+ if(n!==b.number||k!==b.landed)audio.tone(b.hurt?68:104,.08,.105,'triangle')
+ $('energy').value=b.energy;$('boxhp').value=b.hp;$('rival').value=b.foe
+ set('points',b.hp+'');set('timer',b.training?(Math.min(3,b.lesson+1)+'/3'):String(Math.max(0,Math.ceil(45-b.time))))
+ set('coach',b.training?lessons[b.lesson]:b.combo===2?'Crochet !':b.combo?'Deuxième direct':'Santa Luz · Combat libre')
+ const ready=warning(b)
+ $('bell').classList.toggle('hot',ready)
+ set('bell',ready?'⚠  Impact imminent':b.fade?b.notice:b.block?'Garde haute':b.counter?'Contre !':'')
+ try{engine.box(b)}catch(e){console.warn(e);leaveRing();toast('Ring indisponible sur cet appareil.');return}
+ if(b.end){
+  record(s,b);save()
+  panel(b.end,'<p>'+b.landed+' coups réussis · '+b.avoided+' défenses réussies</p><p>'+(b.training?'Tu peux utiliser tous ces gestes en combat libre.':'Jayley '+b.hp+' · Coin bleu '+b.foe)+'</p>',[[b.training?'Combat libre':'Revanche',()=>begin(false)],['Retour en ville',leaveRing]],'',leaveRing,'Boxe Santa Luz')
+ }
+}
+
 function settings(){
+ if(fight)return pauseRing()
  save()
  panel('Pause','<p>'+(s.home?'Lake Aldercrest':'Miraluz')+' · '+stamp(s.mins)+' · '+money(s.money)+'</p><p class="muted">'+(storeOK?'Partie enregistrée dans ce navigateur.':'Sauvegarde temporaire, garde cet onglet ouvert.')+' '+(mode==='3D'?'Vue 3D':'Vue en plan')+'</p>',[
- ['Reprendre',close],...(drive?.seat&&!drive.door?[['Replacer la voiture',recoverCar]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
+ ['Reprendre',close],...(drive?.seat&&!drive.door?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
 }
 $('menu').onclick=settings
 function help(){
@@ -102,7 +153,7 @@ function help(){
  panel('Commandes','<p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.9 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.10 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -218,6 +269,7 @@ function interact(id){
   return panel(stop.name,'<p>'+(notes[id]||'Quatre lignes au départ de Miraluz.')+'</p><p><b>'+total(s)+'/4 haltes tamponnées</b> · '+(s.ticket?'Pass Velora actif':'Pass illimité à 10 $')+'</p>'+extra,options,'',back,'Carnet de Jayley')
  }
  if(['market','gym','radio'].includes(id)){
+  if(id==='gym'&&mode==='3D'&&s.runTape!==1)return boxMenu()
   const here=poi[id].name
   const scene=(title,body,options)=>panel(title,'<p>'+body+'</p>',options,'',close,here)
   if(s.runTape===3)return scene('Après le direct',({market:'Rosa a remis sa radio sous le comptoir. Sur la vitre, elle a scotché la photo du petit avec ses gants.',gym:'Derrière la porte, un gamin répète sa dédicace. Les autres lui réclament des autographes.',radio:'Une cassette étiquetée « Santa Luz, premier combat » sèche sur le rebord de la fenêtre.'})[id],[cancel])
@@ -483,7 +535,7 @@ function pointer(e){
  }
 }
 for(let id of ['scene','alt','joy'])for(let ev of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,pointer)
-$('scene').onwheel=e=>{if(active&&engine&&$('modal').hidden)engine.zoom(Math.sign(e.deltaY)*.42)}
+$('scene').onwheel=e=>{if(!fight&&active&&engine&&$('modal').hidden)engine.zoom(Math.sign(e.deltaY)*.42)}
 function keypress(e){
  const k=e.key.toLowerCase()
  if(e.repeat||busy){if(active&&(k===' '||k.startsWith('arrow')))e.preventDefault();return}
@@ -496,6 +548,12 @@ function keypress(e){
   return
  }
  if(!active)return
+ if(fight){
+  e.preventDefault()
+  if(k==='escape'||k==='p')return pauseRing()
+  if(controls[k])input(fight,controls[k])
+  return
+ }
  if(k==='escape'||k==='p'){e.preventDefault();return settings()}
  if(k==='t'){e.preventDefault();return talk()}
  if(k==='m'||k==='c'){e.preventDefault();return journal()}
@@ -512,8 +570,8 @@ function keypress(e){
  keys[k]=1
 }
 window.addEventListener('keydown',keypress)
-window.addEventListener('keyup',e=>delete keys[e.key.toLowerCase()])
-window.addEventListener('blur',()=>{resetInput();if(active)save()})
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete keys[k];if(fight&&k==='k')input(fight,'release')})
+window.addEventListener('blur',()=>{if(fight&&$('modal').hidden)pauseRing();resetInput();if(active)save()})
 window.addEventListener('pagehide',()=>{if(active)save()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){save();resetInput();if($('modal').hidden)settings()}})
 let lastHUD=0,lastRadar=0,lastSave=0,lastGuide=0,stuck=0
@@ -593,6 +651,7 @@ function animate(now){
  if(!active||!$('modal').hidden||document.hidden){last=now;return}
  if(touch&&now-last<28)return
  let dt=Math.min(drive.seat?.25:1.3,Math.max(0,(now-last)/1000));last=now;t+=dt
+ if(fight)return boxFrame(dt)
  if(!s.home)s.mins+=dt*.2
  // Lower the render resolution on slower touch devices without resizing the HUD.
  if(touch&&mode==='3D'&&!s.home&&qualityScale>.69){

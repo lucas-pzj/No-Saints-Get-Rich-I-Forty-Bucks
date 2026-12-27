@@ -181,3 +181,23 @@ h1 em{display:block;color:var(--gold);font:normal 16.8cqw/.88 Marker;letter-spac
 .regions{display:flex;gap:.45rem;margin:0 0 .6rem}
 .regions button{font:inherit;font-weight:bold;color:#fff4d8;background:#183c46;border:0;border-radius:6px;padding:.5rem .85rem}
 .regions [aria-pressed=true]{background:#ffcb6e;color:#132d39}
+#bout{position:fixed;inset:0;touch-action:none;background:linear-gradient(#041722cc,transparent 30%,transparent 77%,#041722bb);font-weight:bold;text-align:center;padding:var(--t) var(--r) var(--b) var(--l);font-size:clamp(12px,2.1vh,18px)}
+#bout button{background:#102837eb;color:var(--paper);border:1px solid #ffedbe88;border-radius:12px;padding:12px;touch-action:none;min-height:44px;font:inherit}
+#bout button:active,#bout button[data-box=jab]{background:var(--gold);color:var(--ink)}
+.score,.gloves{display:flex;align-items:flex-start;justify-content:center;gap:1.6vw}
+.score>div{width:min(28vw,360px);text-align:left}
+.score>div:nth-child(3){text-align:right}
+.score b{font:clamp(22px,5vh,42px) Poster;color:var(--gold)}
+.score meter{display:block;width:100%;height:13px;border:0;background:none}
+.score meter::-webkit-meter-bar{background:#071823;border:0}
+.score meter::-webkit-meter-optimum-value{background:var(--teal)}
+#boxhp::-webkit-meter-optimum-value{background:#ff7052}
+#energy::-webkit-meter-optimum-value{background:var(--gold)}
+#coach,#bell{display:table;margin:3px auto;border-radius:5px;padding:3px 9px;background:#102837eb}
+#bell{position:absolute;bottom:25%;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--gold)}
+#bell:empty{display:none}
+#bell.hot{color:#151c27;background:#ff9245}
+.gloves{position:absolute;bottom:var(--b);left:var(--l);right:var(--r)}
+.gloves button:nth-child(3){margin-left:auto}
+@media(max-width:600px){.gloves{display:grid;grid-template-columns:repeat(2,1fr)}.gloves button:nth-child(3){margin:0}}
+@media(max-height:450px){#bout{padding-top:6px}.gloves{bottom:max(5px,env(safe-area-inset-bottom))}#coach{margin-top:-4px}#bell{bottom:20%}}
