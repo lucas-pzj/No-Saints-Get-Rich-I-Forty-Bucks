@@ -1,3 +1,4 @@
+import {shops} from './shops.mjs'
 import {pads} from './island.mjs'
 import {lots,trees,fixtures} from './east.mjs'
 import * as T from 'three'
@@ -17,7 +18,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:.12,far:115});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.037;sun.shadow.bias=-.00032
  let fog=new T.FogExp2(0xf3b695,.0091);scene.fog=fog
  let city=world(scene,surface,mobile,rooms),home=house(),jay=actor(model)
- scene.add(home.root,jay.anchor)
+ const stores=shops(surface);scene.add(stores.root,home.root,jay.anchor)
  let fade=surface(128,128),drawing=fade.getContext('2d'),shadowGrad=drawing.createRadialGradient(64,64,2,64,64,62)
  shadowGrad.addColorStop(0,'rgba(24,16,24,.82)');shadowGrad.addColorStop(.52,'rgba(20,12,20,.43)');shadowGrad.addColorStop(1,'rgba(0,0,0,0)')
  drawing.fillStyle=shadowGrad;drawing.fillRect(0,0,128,128)
@@ -123,6 +124,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   }
   let x=s.home?0:Math.round(s.x/2)*2,z=s.home?0:Math.round((s.z-6)/2)*2
   sun.position.set(x+(s.home?23:10.8),s.home?31:15,z-(s.home?40:50));sun.target.position.set(x,0,z)
+  stores.show(s.store);home.root.visible=s.home===true
   home.mom.visible=s.step>=2
   if(!s.home)city.tick(dt,t,s,d)
   blob.visible=!riding;contacts.forEach(o=>o.visible=!riding)

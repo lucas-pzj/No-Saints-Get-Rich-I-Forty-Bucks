@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.7
+## Premier soir à Miraluz · Prototype 0.8
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,12 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Les premiers intérieurs · V0.8
+
+En 3D, approche-toi à pied du motel Palmera, du Bluebird ou de Disques Maréa, puis choisis **Entrer**. La caméra passe en vue plongeante. Déplace Jayley au joystick ou avec les flèches. **Y aller** le guide au comptoir. Appuie de nouveau sur **E** ou sur **Au comptoir** pour lancer le dialogue. **Sortir** ou **F** ramène Jayley devant la porte.
+
+La sauvegarde inclut la position dans chaque commerce. En mode plan, les services restent accessibles depuis la rue. Seule la réception du motel est ouverte dans cette version.
 
 ## Les routes de Santa Velora · V0.7
 
@@ -84,7 +90,7 @@ Le plan et le carnet sont accessibles avec M ou l’icône du carnet. Touche une
 
 L’accueil propose une illustration de référence. Le quartier utilise le personnage V8 et une scène Three.js avec circulation et passants. La maison conserve la vue en plongée. En l’absence de WebGL, le plan est jouable depuis le début et donne accès aux mêmes choix et interactions.
 
-À Miraluz, l’exploration couvre le front de mer, Las Flores et Santa Luz. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les interactions avec les commerces se font au seuil. Les voiliers font partie du décor. Les combats et les quartiers lointains restent à développer. Les dialogues sont écrits et le doublage reste à faire.
+À Miraluz, l’exploration couvre le front de mer, Las Flores et Santa Luz. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les autres commerces fonctionnent encore au seuil. Les voiliers font partie du décor. Les combats et les quartiers lointains restent à développer. Les dialogues sont écrits et le doublage reste à faire.
 
 ## Code
 

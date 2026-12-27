@@ -1,3 +1,4 @@
+import {insideOK,counters,desk} from './shops.mjs'
 import {hubs,stopsOutside,total,transfer} from './island.mjs'
 import {chart} from './chart.mjs'
 import * as T from 'three'
@@ -44,6 +45,7 @@ function resize(){
 }
 let fallbackView
 function fallback(){
+ if(s?.inside){delete s.inside;motor=motion(s);halt();updateHUD()}
  mode='plan';$('scene').hidden=true;$('alt').hidden=false;resize()
  if(active)tip('Mode plan · La 3D demande WebGL. Tu peux continuer à jouer ici.',6500)
 }
@@ -99,7 +101,7 @@ function help(){
  panel('Commandes','<p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.7 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.8 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -107,7 +109,13 @@ async function start(initial){
  if(busy)return
  busy=true;close();$('loading').hidden=false;halt();s={...initial};drive=vehicleState(s);motor=motion(s);chosen=!s.home&&Object.hasOwn(poi,s.pin)?s.pin:null;run=false;lastRadar=lastGuide=-10;$('sprint').setAttribute('aria-pressed','false')
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
- await prepare();$('title').hidden=true;$('loading').hidden=true
+ await prepare()
+ const room=s.inside
+ if(room){
+  if(mode==='3D'&&!drive.seat&&!s.home&&Object.hasOwn(counters,room.store)&&dist(s,poi[room.store])<1.8&&insideOK(room.x,room.z)&&Number.isFinite(room.angle))motor=motion(room)
+  else delete s.inside
+ }
+ $('title').hidden=true;$('loading').hidden=true
  active=true;$('hud').hidden=false;$('toast').hidden=true;busy=false;last=performance.now()
  redirect();save()
  try{render(0,0)}catch(e){fallback()}
@@ -146,7 +154,19 @@ function playHome(){
   advance()
  })
 }
+function visit(id){
+ halt()
+ s.inside={home:'shop',store:id,x:0,z:2.55,angle:Math.PI,yaw:0}
+ motor=motion(s.inside);updateHUD();save()
+ tip('Rejoins le comptoir ou touche « Y aller ». F pour sortir.',3500)
+}
+function outside(){
+ if(!s.inside)return
+ halt();delete s.inside;motor=motion(s);redirect();save()
+}
+$('outside').onclick=outside
 function interact(id){
+ if(!s.inside&&mode==='3D'&&Object.hasOwn(counters,id))return visit(id)
  if(s.home)return playHome()
  const extra='<p class="muted">Dans ta poche · '+money(s.money)+'</p>'
  const cancel=['Repartir',()=>{close();chosen=null;redirect()}]
@@ -157,7 +177,7 @@ function interact(id){
  if(id==='motel'){
   if(!s.room)return offer('La chambre 12','« Au bout de la coursive, côté baie. Le ventilateur fait un bruit d’hélice. S’il s’arrête, là, il faut t’inquiéter. »',24,'motel','Prendre la chambre','Clé n° 12 reçue · Sac déposé')
   if(s.job==='carry')return lines([['Réception','Les 45 tours d’Inés ! La dernière fois elle a mis deux jours. Toi, je retiens ton nom.'],['Jayley','Retiens aussi que le ventilateur fait un bruit d’hélice.']],()=>{if(apply(s,'deliver'))completeJob();else close()})
-  return panel('Chambre 12','<p>Ta clé porte un petit palmier orange. Ton sac est à l’abri pour cette nuit.</p>',[['Retour à la rue',close]],'',close,'Motel Palmera')
+  return panel('Chambre 12','<p>Ta clé porte un petit palmier orange. Ton sac est à l’abri pour cette nuit.</p>',[['Retour',close]],'',close,'Motel Palmera')
  }
  if(id==='phone'){
   if(!s.room)return panel('Cabine publique','<p>Elle voudra savoir où tu dors. Trouve une adresse avant d’appeler maman.</p>',[['Repérer le motel',()=>pick('motel')],cancel],'',close)
@@ -239,6 +259,7 @@ function pick(id){
  if(id!==null&&!nearby())tip(drive.seat?'Repère placé · Garde un œil sur le plan.':'Repère placé · Utilise « Y aller » pour suivre le chemin.',3900)
 }
 function journal(island){
+ if(s.inside)return panel(poi[s.inside.store].name,'<p>'+task(s,targetId())+'</p>',[['Retour',close],['Sortir',()=>{close();outside()}]],'',close)
  if(s.home)return panel('Le carnet bleu','<p>'+(s.step>0?'Au dos de la photo, ta sœur a noté « Pour que tu te rappelles qui a pris la photo. »':'Le carnet bleu t’attend sur la table près du lit.')+'</p><p><b>'+task(s,'home')+'</b></p>',[['Reprendre',close]],'',close,'Lake Aldercrest')
  let items=[s.runTape===2?'Cassette du combat':s.runTape===3?'Reçu de Radio Sol':null,s.room?'Clé n° 12':'Sac de sport',s.ticket?'Pass Velora':null,s.meal?'Reçu du Bluebird':null,s.job==='carry'?'Colis de 45 tours':null].filter(Boolean).join(' · ')
  let id=targetId()
@@ -264,6 +285,7 @@ function nearby(){
  const n=targetId(),p=goal(s,n)
  if(p&&dist(s,p)<radius())return n
  if(s.runTape===1||s.runTape===2)return null
+ if(mode==='3D'&&!s.home)for(const id of Object.keys(counters))if(dist(s,poi[id])<radius())return id
  if(!s.home&&!chosen)for(let [id,o] of Object.entries(poi)){
   if(dist(s,o)>=radius()||s.runTape===3&&['market','gym','radio'].includes(id))continue
   if(id==='motel'&&s.room||id==='phone'&&(!s.room||s.call)||id==='vinyl'&&(!s.call||s.job!=='none')||id==='diner'&&s.meal||id==='pier'&&s.view)continue
@@ -279,6 +301,7 @@ function recoverCar(){
  else toast('Aucun emplacement libre.')
 }
 function carAction(){
+ if(s.inside)return outside()
  if(!active||!$('modal').hidden||s.home||drive.door||motor.airborne||motor.windup||motor.vault)return
  if(drive.seat){resetInput();leave(s,drive);updateHUD();return}
  if(drive.approach){redirect();return}
@@ -337,10 +360,18 @@ function updateHUD(){
  set('clock',stamp(s.mins));set('cash',money(s.money))
  set('objective',task(s,id))
  set('distance',p?(s.home?'':p.name+' · ')+Math.round(dist(s,p))+' m':'Miraluz')
+ const room=s.inside
+ $('outside').hidden=!room
  let label=walking?'Arrêter':near?(near==='motel'&&s.job==='carry'?'Livrer le colis':goal(s,near).act):p?'Y aller':'Choisir un lieu'
+ if(room){
+  set('where',poi[room.store].name);set('objective',room.store==='motel'&&s.room?(s.job==='carry'?'Livrer le colis':'Réception'):counters[room.store])
+  set('distance','Comptoir · '+Math.round(dist(room,desk))+' m')
+  label=walking?'Arrêter':dist(room,desk)<.9?'Au comptoir':'Y aller'
+ }else if(mode==='3D'&&near&&Object.hasOwn(counters,near)&&!walking)label='Entrer'
  if($('act').dataset.label!==label){$('act').dataset.label=label;$('act').innerHTML=(!near&&!walking?icon('flag'):'')+label}
  $('map').hidden=s.home;$('sprint').hidden=s.home;$('leap').hidden=s.home
  const locked=!!(motor.airborne||motor.windup||motor.vault||drive.door)
+ if(room)for(let key of ['car','map','sprint','leap'])$(key).hidden=true
  if(drive.approach){set('objective','Rejoins la voiture');set('distance',titleOf(drive.fleet[drive.approach.id])+' · '+Math.round(dist(s,drive.approach))+' m')}
  $('act').disabled=locked
  if(!s.home){
@@ -350,6 +381,7 @@ function updateHUD(){
  }
 }
 function leap(){
+ if(s.inside)return
  if(drive?.seat||drive?.door)return
  if(!active||!$('modal').hidden||s.home||motor.airborne||motor.windup||motor.cooldown>0)return
  save()
@@ -360,6 +392,11 @@ function act(){
  if(drive?.seat||drive?.door)return
  if(!active||!$('modal').hidden||motor.airborne||motor.windup||motor.vault)return
  if(walking){redirect();return}
+ if(s.inside){
+  const q=s.inside
+  if(dist(q,desk)<.9)return interact(q.store)
+  route=Math.abs(q.x)>=2.57?[{x:0,z:q.z},desk]:[desk];walking=true;return
+ }
  let near=nearby(),p=goal(s,targetId())
  if(near)return interact(near)
  if(!p)return journal()
@@ -391,12 +428,12 @@ function pointer(e){
   if(e.pointerId===joyId){placeStick(e.clientX-joyStart[0],e.clientY-joyStart[1]);return}
   if(!drag||drag.id!==e.pointerId)return
   let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy)
-  if(s.home||mode==='plan')return
+  if(s.inside||s.home||mode==='plan')return
   if(drive.seat){drive.orbit=clamp(drive.orbit-dx*.0061,-Math.PI,Math.PI);drive.hold=1.5;return}
   faceTo=null;s.yaw-=dx*.0061;engine.look(dy*.004)
  }else{
   if(e.pointerId===joyId){joyId=null;placeStick(0,0)}
-  if(!drive.seat&&!drive.door&&drag?.id===e.pointerId&&e.type==='pointerup'&&drag.d<8){
+  if(!s.inside&&!drive.seat&&!drive.door&&drag?.id===e.pointerId&&e.type==='pointerup'&&drag.d<8){
    let p,u=e.clientX/innerWidth,v=e.clientY/innerHeight
    if(mode==='plan'&&fallbackView)p=fallbackView.screen(u,v)
    else if(s.home){const ray=new T.Raycaster();ray.setFromCamera({x:u*2-1,y:1-v*2},engine.homeCam);p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())}
@@ -454,6 +491,17 @@ function move(dt){
  }
  advanceDrive(drive,s,dt)
  let right=(keys.d||keys.arrowright||0)-(keys.a||keys.q||keys.arrowleft||0)+stick[0],front=(keys.w||keys.z||keys.arrowup||0)-(keys.s||keys.arrowdown||0)-stick[1]
+ if(s.inside){
+  const q=s.inside
+  if(Math.hypot(right,front)>.14){walking=false;route=[]}
+  let point=walking?route[0]:null
+  const speed=simulate(motor,q,dt,{x:right,z:-front,point,final:route.length===1})
+  if(point&&dist(q,point)<.015){
+   route.shift()
+   if(!route.length){walking=false;interrupt(motor);q.angle=Math.PI;save()}
+  }
+  return speed
+ }
  let y=mode==='3D'&&!s.home?s.yaw:0,dx=right*Math.cos(y)+front*Math.sin(y),dz=-front*Math.cos(y)+right*Math.sin(y)
  if(Math.hypot(dx,dz)>.13){drive.approach=null;walking=false;route=[];faceTo=null}
  else dx=dz=0
@@ -489,6 +537,11 @@ function move(dt){
  return speed
 }
 function render(dt,speed){
+ if(s.inside){
+  $('label').hidden=true
+  engine.draw({...s.inside,step:s.room?0:2},dt,t,speed,desk,motor,drive)
+  return
+ }
  let p=drive.approach||goal(s,targetId()),a
  if(mode==='3D')a=engine.draw(s,dt,t,speed,p,motor,drive)
  else fallbackView=mapDraw($('alt'),s,drive.approach?null:targetId(),walking?route:guide,'play',t,motor,drive)
@@ -514,7 +567,7 @@ function animate(now){
  if(motor.events.length)for(const e of motor.events.splice(0))audio.impact(e,s.home)
  audio.motor(drive.fleet[drive.seat])
  if(drive.seat&&t-lastGuide>.28){guide=roadPath(s,goal(s,targetId()));lastGuide=t}
- if(t-lastGuide>.65&&!drive.seat&&!drive.door&&!walking&&!motor.airborne&&!motor.vault){let p=goal(s,targetId());guide=p?findPath(s,p,s.home):[];lastGuide=t}
+ if(!s.inside&&t-lastGuide>.65&&!drive.seat&&!drive.door&&!walking&&!motor.airborne&&!motor.vault){let p=goal(s,targetId());guide=p?findPath(s,p,s.home):[];lastGuide=t}
  if(t-lastHUD>(drive.seat?.046:.095)){updateHUD();lastHUD=t}
  if(t-lastSave>2){save();lastSave=t}
  try{render(Math.min(.12,dt),speed)}catch(e){if(mode==='3D'){console.warn('3D interrompue',e);fallback()}else throw e}

@@ -1,3 +1,4 @@
+import {insideOK} from './shops.mjs'
 import {rim,travelPath,stopsOutside,pads} from './island.mjs'
 import {lots,trees,fixtures,east,stops} from './east.mjs'
 export const poi={
@@ -30,6 +31,7 @@ export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const ease=(a,b,t)=>a+(b-a)*t
 export const turn=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 export function pass(x,z,home=false,r=home?.25:.31){
+ if(home==='shop')return insideOK(x,z)
  if(!home&&z< -48){if(rim(x,z,true)>0)return false}
  else if(x<(home?-5.55:-31.1)||x>(home?5.55:east)||Math.abs(z)>(home?3.04:48))return false
  for(let b of home?rooms:obstacles)if(Math.abs(x-b[0])<b[2]*.5+r&&Math.abs(z-b[1])<b[3]*.5+r)return false
