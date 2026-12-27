@@ -1,3 +1,4 @@
+import {rim} from './island.mjs'
 import {east} from './east.mjs'
 import {origins,parked,pass,dist,valid,obstacles,findPath,ease,clamp,turn} from './game.mjs'
 import {smooth,streetEdge} from './motion.mjs'
@@ -25,7 +26,7 @@ export function overlaps(c,b,bw=.99,bl=2.46,margin=0){
 }
 export function collision(c,d,moving=true){
  const co=abs(cos(c.angle)),si=abs(sin(c.angle))
- if(c.x-co-si*2.48< -31.5||c.x+co+si*2.48>east||abs(c.z)+si+co*2.48>49.13)return 'limite'
+ if(c.z< -46?rim(c.x,c.z,true)>-1.6:c.x-co-si*2.48< -31.5||c.x+co+si*2.48>east||abs(c.z)+si+co*2.48>49.13)return 'limite'
  for(const b of blocks)if(overlaps(c,b,b.w,b.l))return 'fixe'
  for(const car of d.fleet)if(car&&c.id!==car.id&&overlaps(c,car))return 'stationnement'
  if(moving)for(const car of d.traffic)if(overlaps(c,car))return 'circulation'
@@ -61,7 +62,7 @@ export function vehicleState(s){
   if(Number.isInteger(s.seat)&&d.fleet[s.seat]){
    d.seat=s.seat;d.view=s.viewCar===1?1:0;d.trip=clamp(Number(s.trip)||0,0,1e6)
    const c=d.fleet[d.seat]
-   if(abs(c.x)>3.72&&abs(c.x)<5.25&&abs(sin(c.angle))<.035&&cos(c.angle)*c.x>0)c.assist=1
+   if(c.z> -48&&abs(c.x)>3.72&&abs(c.x)<5.25&&abs(sin(c.angle))<.035&&cos(c.angle)*c.x>0)c.assist=1
    locate(s,c);s.yaw=PI-s.angle
   }
  }
@@ -81,7 +82,7 @@ export function vehicleState(s){
  return d
 }
 export function resumable(s){
- return !!s&&(s.home?valid(s):valid({...s,x:-9.45,z:36.4})&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&s.x>=-31.5&&s.x<=east&&abs(s.z)<=49)
+ return !!s&&(s.home?valid(s):valid({...s,x:-9.45,z:36.4})&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&(s.z< -48?rim(s.x,s.z,true)<=0:s.x>=-31.5&&s.x<=east&&s.z<=49))
 }
 export function snapshot(s,d){
  if(d.door)return null
@@ -141,7 +142,7 @@ function animateDoor(s,d,h){
  const f=j.in?j.f:1-j.f
  if(j.in&&f>=.55&&!d.seat){
   d.seat=c.id;d.trip=0;d.orbit=d.hold=0;d.look=0
-  c.assist=abs(c.x)>3.72&&abs(c.x)<5.25&&abs(sin(c.angle))<.035&&cos(c.angle)*c.x>0?1:0
+  c.assist=c.z> -48&&abs(c.x)>3.72&&abs(c.x)<5.25&&abs(sin(c.angle))<.035&&cos(c.angle)*c.x>0?1:0
   c.launch=0;c.steer=c.speed=c.slip=c.omega=0
   locate(s,c);s.yaw=PI-c.angle;d.events.push('start')
  }else if(!j.in&&f<=.55&&d.seat){

@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.6
+## Premier soir à Miraluz · Prototype 0.7
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,16 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Les routes de Santa Velora · V0.7
+
+Ouvre le carnet avec **M** ou **C**, puis sélectionne **Île**. Depuis Miraluz, la route du port dessert Port Calderhook, Copperhay et Lake Aldercrest. Le viaduc à l’est mène à Doraluna Beach. Ces deux axes représentent environ 1,4 km de route au total. Les alentours hors des routes et des haltes restent du décor.
+
+- À pied, choisis une halte puis **Y aller**. En voiture, suis le tracé et descends près du guichet.
+- Sélectionne **Voir la halte** sur place pour faire tamponner ton carnet. La progression et le repère sont sauvegardés.
+- À la gare ou à une halte, le pass Velora coûte 10 $ une seule fois. Un ticket acheté en V0.6 est déjà valable. Le car avance l’horloge et laisse le véhicule sur place. Pour changer de ligne, repasse par Miraluz.
+
+Les tests V0.7 couvrent le pass, les quatre allers-retours en car, les demi-tours en voiture sans trafic à 24 et 60 images par seconde et la reprise de partie sur la route.
 
 ## Miraluz Est · V0.6
 
@@ -74,7 +84,7 @@ Le plan et le carnet sont accessibles avec M ou l’icône du carnet. Touche une
 
 L’accueil propose une illustration de référence. Le quartier utilise le personnage V8 et une scène Three.js avec circulation et passants. La maison conserve la vue en plongée. En l’absence de WebGL, le plan est jouable depuis le début et donne accès aux mêmes choix et interactions.
 
-L’exploration couvre le front de mer, Las Flores et Santa Luz. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les interactions avec les commerces se font au seuil. Les voiliers et le pont font partie du décor. Le ticket de bus est conservé dans le carnet. Le déplacement en bus de ville, les combats et les quartiers lointains sont à développer. Les dialogues sont écrits et le doublage reste à faire.
+À Miraluz, l’exploration couvre le front de mer, Las Flores et Santa Luz. Les enseignes, les tarifs et les deux services chez le disquaire sont des propositions pour cette version. Les vitrines combinent des fonds illustrés et des reflets calculés en jeu. Les interactions avec les commerces se font au seuil. Les voiliers font partie du décor. Les combats et les quartiers lointains restent à développer. Les dialogues sont écrits et le doublage reste à faire.
 
 ## Code
 

@@ -1,3 +1,4 @@
+import {landscape} from './scenery.mjs'
 import {streetEdge} from './motion.mjs'
 import {extension} from './blocks.mjs'
 import {garage} from './garage.mjs'
@@ -409,15 +410,16 @@ export function world(scene,surface,mobile,rooms){
    let h=(i<10?7:13)+random()**1.8*25,w=5+random()*6
    if(s<0&&x>8&&x<33)h*=.44
    if(i===4)h=34
-   skyline(x,z,w,8,h,i+1)
+   if(s>0||Math.abs(x)>16)skyline(x,z,w,8,h,i+1)
   }
   for(let i=0;i<10;i++)palmSmall(s<0?-36:164,i*11-53)
  }
  function palmSmall(x,z){rod(horizon,x,4,z,.3,8,.29,0x5c4238);for(let n=0;n<7;n++)oval(horizon,x+sin(n),8,z+cos(n),3.7,.74,1.3,0x46654b).rotation.y=n}
- for(let k of [-1,1])for(let i=0;i<14;i++)skyline(59+i*9,k*(61+random()*6),8.65,11,8+random()*31,i)
- for(let k of [-1,1])box(horizon,101,-.12,56*k,122,.27,13,0xb49883)
- box(horizon,0,-.12,56,97,.27,12,0xb49883);box(horizon,0,-.12,-56,97,.27,12,0xb49883)
+ for(let k of [-1,1])for(let i=0;i<14;i++)if(k>0||Math.abs(59+i*9-142)>15)skyline(59+i*9,k*(61+random()*6),8.65,11,8+random()*31,i)
+ box(horizon,101,-.12,56,122,.27,13,0xb49883)
+ box(horizon,0,-.12,56,97,.27,12,0xb49883)
  for(let z of [-49.5,49.5])for(let x=-30;x<32;x+=3.8){
+ if(z<0&&Math.abs(x)<10)continue
  box(horizon,x,.57,z,3.5,.3,.2,0xffefcf)
  for(let s of [-1,1]){box(horizon,x+s,.4,z,.21,.9,.2,navy);box(horizon,x+s*.53,.57,z,.78,.31,.22,0xd44b33)}
  }
@@ -430,8 +432,10 @@ export function world(scene,surface,mobile,rooms){
  }),vertexColors:true,roughness:.36})
  floor(horizon,-73,0,86,200,-.55,ocean,13)
  bake(horizon);horizon.children.forEach(o=>o.castShadow=false)
+ const outside=landscape({root,group,add,box,rod,bar,oval,bake,sign,pane,paint,lit,roadMat,paving,ocean,floor,surf})
  let sky=twilight(surf.map);root.add(sky)
  let excluded=city.children.filter(o=>o.material===paving||o.material===roadMat||o.material===decor.alphaShadow)
+ excluded.push(...outside.hidden)
  excluded.forEach(o=>o.castShadow=false)
  let traffic=[]
  const contact=new T.MeshBasicMaterial({transparent:true,opacity:.83,depthWrite:false,vertexColors:true,map:texture(128,128,(c,w,h)=>{
@@ -614,6 +618,7 @@ export function world(scene,surface,mobile,rooms){
  for(let i=0;i<10;i++)person((i%2===0?-1:1)*(7.9+random()*1.8),-43+i*9,(i%3?-1:1),i)
  for(let [i,x] of [45.4,58.4,89.3,102.6,148.4].entries())person(x,-28+i*13,i%2?1:-1,i+10)
  function tick(dt,t,pos,drive){
+  outside.step(pos)
   districts[0].visible=pos.x<154
   districts[1].visible=pos.x>(mobile?0:-20)
   sky.position.set(pos.x,0,pos.z)

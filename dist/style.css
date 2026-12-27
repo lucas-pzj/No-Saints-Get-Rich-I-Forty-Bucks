@@ -177,3 +177,7 @@ h1 em{display:block;color:var(--gold);font:normal 16.8cqw/.88 Marker;letter-spac
 #paper .spread>div{min-width:0}
 #paper .spread p{margin:4px 0 8px}
 @media(min-width:761px){#paper .spread>canvas{position:sticky;top:14px}}
+#island{display:block;border-radius:8px;width:100%;height:auto;max-width:61dvh;margin:auto;touch-action:pan-y}
+.regions{display:flex;gap:.45rem;margin:0 0 .6rem}
+.regions button{font:inherit;font-weight:bold;color:#fff4d8;background:#183c46;border:0;border-radius:6px;padding:.5rem .85rem}
+.regions [aria-pressed=true]{background:#ffcb6e;color:#132d39}

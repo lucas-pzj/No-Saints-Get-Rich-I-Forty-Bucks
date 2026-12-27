@@ -45,6 +45,7 @@ export function extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,g
  for(const [z] of cross)for(let x=Math.abs(z)>30?57.5:31;x<143;x+=3.8)
   if(avenues.every(v=>Math.abs(x-v)>8))box(base,x,-.105,z,2.38,.011,.094,lemon)
  for(let x=32;x<159;x+=3.76)for(const z of [-49.5,49.5]){
+  if(z<0&&Math.abs(x-142)<10)continue
   box(base,x,.3,z,3.8,.89,.54,0xc0ad99)
   box(base,x,.72,z,3.8,.09,.55,plaster)
   box(base,x,.47,z,1.5,.18,.56,red)

@@ -1,3 +1,4 @@
+import {drawCoast} from './chart.mjs'
 import {lots,trees,avenues,cross} from './east.mjs'
 import {colors} from './drive.mjs'
 import {poi,morning,obstacles,buildings,parked,palms,poles,rooms,dist,turn} from './game.mjs'
@@ -19,6 +20,7 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
   box(-4.75,-1.23,1.81,2.13,teal);box(-2.78,-2.36,.74,.68,dark);box(5.3,-1.36,.59,.56,accent)
   if(s.step>=2)dot(2,-1.58,k*.23,teal)
  }else{
+  if(!panel&&s.z<0)drawCoast(g,f,k)
   box(63,0,192,99,'#e1c49b')
   box(0,0,12,105,'#58616a')
   for(let z of [17,-19.75])box(63,z,191,8.7,'#58616a')
@@ -113,7 +115,7 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
   g.strokeStyle=gold;g.lineWidth=mini?5:3.9;g.stroke()
  }
  let r=mini?11:panel?17:Math.max(14,k*.67)
- if(!home)for(let [n,o] of Object.entries(poi))if(id!==n)pin(o.x,o.z,r,o.icon,dark,light)
+ if(!home)for(let [n,o] of Object.entries(poi))if(id!==n&&(!panel||!o.bit))pin(o.x,o.z,r,o.icon,dark,light)
  if(target){
   let x=target.x,z=target.z
   if(mini&&!home&&dist(s,target)>(d?.seat?26:19.8)){let m=(d?.seat?26:19.8)/dist(s,target);x=s.x+(x-s.x)*m;z=s.z+(z-s.z)*m}

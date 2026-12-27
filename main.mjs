@@ -1,3 +1,5 @@
+import {hubs,stopsOutside,total,transfer} from './island.mjs'
+import {chart} from './chart.mjs'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {poi,morning,clamp,dist,ease,turn,pass,findPath,next,fresh,goal,task,valid,apply,calls,reasons} from './game.mjs'
@@ -16,7 +18,7 @@ try{let data=JSON.parse(localStorage.getItem(SAVE));if(resumable(data))slot=data
 function save(){
  if(!s||!drive||motor?.airborne||motor?.vault||motor?.windup)return
  const state=snapshot(s,drive);if(!state)return
- slot=state
+ state.pin=chosen||null;slot=state
  try{localStorage.setItem(SAVE,JSON.stringify(slot))}catch{storeOK=false}
 }
 const set=(id,txt)=>{if($(id).textContent!==txt)$(id).textContent=txt}
@@ -97,13 +99,13 @@ function help(){
  panel('Commandes','<p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.6 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Les villes au loin font partie du décor.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.7 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
 async function start(initial){
  if(busy)return
- busy=true;close();$('loading').hidden=false;halt();s={...initial};drive=vehicleState(s);motor=motion(s);chosen=null;run=false;lastRadar=lastGuide=-10;$('sprint').setAttribute('aria-pressed','false')
+ busy=true;close();$('loading').hidden=false;halt();s={...initial};drive=vehicleState(s);motor=motion(s);chosen=!s.home&&Object.hasOwn(poi,s.pin)?s.pin:null;run=false;lastRadar=lastGuide=-10;$('sprint').setAttribute('aria-pressed','false')
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  await prepare();$('title').hidden=true;$('loading').hidden=true
  active=true;$('hud').hidden=false;$('toast').hidden=true;busy=false;last=performance.now()
@@ -168,9 +170,30 @@ function interact(id){
   if(s.meal)return panel('Bluebird','<p>Il reste une tache de moutarde sur le ticket. Le café était offert.</p>',[cancel],'',close)
   return offer('Le spécial du jour','Pain grillé, jambon, cornichons et un café serré. Le comptoir donne sur le boulevard.',6,'diner','Commander','Repas terminé · −6 $')
  }
- if(id==='station'){
-  if(s.ticket)return panel('Ticket local','<p>Tu as déjà un ticket dans ton carnet. Valable demain sur le réseau de Miraluz. La prochaine ligne n’est pas encore jouable.</p>',[cancel],'',close)
-  return offer('Un trajet en ville','Ticket local valable demain. Tu peux le garder pour la suite. Le trajet en bus de ville n’est pas inclus dans cet extrait.',10,'station','Acheter le ticket','Ticket ajouté au carnet · −10 $')
+ if(id==='station'||stopsOutside[id]){
+  const station=id==='station',stop=poi[id]
+  const notes={
+   port:'Un docker a écrit son numéro sur le guichet. « Pour le boulot, appeler avant cinq heures. »',
+   farm:'Le chauffeur me reconnaît. Il me demande si ma mère a fini par vendre le vieux pick-up.',
+   lake:'Je connais ce virage par cœur. Ma sœur et moi, on faisait la course du panneau jusqu’au lac.',
+   beach:'Du sable dans mes baskets. J’ai même pas quitté la route.'
+  }
+  if(!station){s.stamps=(s.stamps||0)|stop.bit;save()}
+  const back=()=>{chosen=null;close();redirect();save()}
+  function travel(to){
+   if(!pass(poi[to].x,poi[to].z)||!transfer(s,drive,stop,poi[to]))return toast('Arrêt inaccessible.')
+   motor=motion(s);chosen=to;close();redirect();save();toast(poi[to].name+' · '+stamp(s.mins))
+  }
+  function bus(){
+   const opts=station?hubs.map(p=>[p.name+' · '+p.time+' min',()=>travel(p.id)]):[['Miraluz · '+stop.time+' min',()=>travel('station')]]
+   panel('Velora Transit','<p>Trajet en accéléré. Ta voiture reste ici.</p>',[...opts,['Retour',()=>interact(id)]],'',back,stop.name)
+  }
+  let options=[]
+  if(s.ticket)options.push([station?'Choisir une ligne':'Retour en car',bus])
+  else if(s.money>=10)options.push(['Acheter le pass · 10 $',()=>{if(apply(s,'station')){save();bus()}}])
+  if(!station)options.push(['Carte de l’île',()=>journal(true)])
+  options.push(['Repartir à pied',back])
+  return panel(stop.name,'<p>'+(notes[id]||'Quatre lignes au départ de Miraluz.')+'</p><p><b>'+total(s)+'/4 haltes tamponnées</b> · '+(s.ticket?'Pass Velora actif':'Pass illimité à 10 $')+'</p>'+extra,options,'',back,'Carnet de Jayley')
  }
  if(['market','gym','radio'].includes(id)){
   const here=poi[id].name
@@ -212,18 +235,24 @@ function redirect(){
  updateHUD()
 }
 function pick(id){
- close();chosen=id;redirect()
+ close();chosen=id;redirect();save()
  if(id!==null&&!nearby())tip(drive.seat?'Repère placé · Garde un œil sur le plan.':'Repère placé · Utilise « Y aller » pour suivre le chemin.',3900)
 }
-function journal(){
+function journal(island){
  if(s.home)return panel('Le carnet bleu','<p>'+(s.step>0?'Au dos de la photo, ta sœur a noté « Pour que tu te rappelles qui a pris la photo. »':'Le carnet bleu t’attend sur la table près du lit.')+'</p><p><b>'+task(s,'home')+'</b></p>',[['Reprendre',close]],'',close,'Lake Aldercrest')
- let items=[s.runTape===2?'Cassette du combat':s.runTape===3?'Reçu de Radio Sol':null,s.room?'Clé n° 12':'Sac de sport',s.ticket?'Ticket local':null,s.meal?'Reçu du Bluebird':null,s.job==='carry'?'Colis de 45 tours':null].filter(Boolean).join(' · ')
+ let items=[s.runTape===2?'Cassette du combat':s.runTape===3?'Reçu de Radio Sol':null,s.room?'Clé n° 12':'Sac de sport',s.ticket?'Pass Velora':null,s.meal?'Reçu du Bluebird':null,s.job==='carry'?'Colis de 45 tours':null].filter(Boolean).join(' · ')
  let id=targetId()
- panel('Miraluz','<div class="spread"><canvas id="atlas" width="940" height="534" aria-label="Plan de Miraluz"></canvas><div><small>'+(id?'Prochaine étape':'Balade libre')+'</small><p><b>'+task(s,id)+'</b></p><div id="places"></div><p class="muted">Choisis une adresse pour déplacer le repère.</p></div></div><p>'+items+'<br>'+money(s.money)+' · '+stamp(s.mins)+'</p>'+(s.choice!==-1?'<p class="muted">'+(s.call?'Tu as appelé la maison. ':reasons[s.choice])+'</p>':''),[['Reprendre',close]],'plan',close,'Carnet de Jayley')
- for(let [name,p] of Object.entries(poi).sort(([a],[b])=>Number(b===id)-Number(a===id))){
+ let wide=typeof island==='boolean'?island:s.z< -48||!!stopsOutside[id]
+ const tabs='<div class="regions"><button id="town" aria-pressed="'+!wide+'">Miraluz</button><button id="isle" aria-pressed="'+wide+'">Île · '+total(s)+'/4</button></div>'
+ const canvas=wide?'<canvas id="island" width="968" height="868" aria-label="Santa Velora"></canvas>':'<canvas id="atlas" width="940" height="534" aria-label="Plan de Miraluz"></canvas>'
+ panel(wide?'Santa Velora':'Miraluz',tabs+'<div class="spread">'+canvas+'<div><small>'+(id?'Prochaine étape':'Balade libre')+'</small><p><b>'+task(s,id)+'</b></p><div id="places"></div><p class="muted">Choisis une adresse pour déplacer le repère.</p></div></div><p>'+items+'<br>'+money(s.money)+' · '+stamp(s.mins)+'</p>'+(s.choice!==-1?'<p class="muted">'+(s.call?'Tu as appelé la maison. ':reasons[s.choice])+'</p>':''),[['Reprendre',close]],'plan',close,'Carnet de Jayley')
+ $('town').onclick=()=>journal(false)
+ $('isle').onclick=()=>journal(true)
+ for(let [name,p] of Object.entries(poi).filter(([name,p])=>wide?p.bit||name==='station':!p.bit).sort(([a],[b])=>Number(b===id)-Number(a===id))){
 
   let b=document.createElement('button');b.className='line'+(id===name?' current':'');b.innerHTML='<b>'+p.icon+'</b>'+p.name+'<span>'+Math.round(dist(s,p))+' m</span>';b.onclick=()=>pick(name);$('places').append(b)
  }
+ if(wide)return chart($('island'),s,id,drive.seat?roadPath(s,goal(s,id)):guide,pick,()=>journal(false))
  let m=mapDraw($('atlas'),s,targetId(),drive.seat?roadPath(s,goal(s,targetId())):guide,'map',t,motor,drive)
  $('atlas').onclick=e=>{let b=$('atlas').getBoundingClientRect(),pt=m.screen((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)
   let k=Object.keys(poi).sort((a,b)=>dist(poi[a],pt)-dist(poi[b],pt))[0];if(dist(poi[k],pt)<7)pick(k)}
@@ -237,7 +266,7 @@ function nearby(){
  if(s.runTape===1||s.runTape===2)return null
  if(!s.home&&!chosen)for(let [id,o] of Object.entries(poi)){
   if(dist(s,o)>=radius()||s.runTape===3&&['market','gym','radio'].includes(id))continue
-  if(id==='motel'&&s.room||id==='phone'&&(!s.room||s.call)||id==='vinyl'&&(!s.call||s.job!=='none')||id==='diner'&&s.meal||id==='station'&&s.ticket||id==='pier'&&s.view)continue
+  if(id==='motel'&&s.room||id==='phone'&&(!s.room||s.call)||id==='vinyl'&&(!s.call||s.job!=='none')||id==='diner'&&s.meal||id==='pier'&&s.view)continue
   return id
  }
  return null
@@ -293,9 +322,9 @@ function updateHUD(){
  $('car').disabled=!!(motor.airborne||motor.windup||drive.door)
  set('carText',drive.approach?'Annuler':'Conduire')
  if(car){
-  set('where',district(s.x))
+  set('where',district(s.x,s.z))
   set('clock',stamp(s.mins));set('cash',money(s.money))
-  const closeBy=p&&dist(s,p)<(id==='market'?26:11.2)
+  const closeBy=p&&dist(s,p)<(id==='market'?26:p.bit?18:11.2)
   set('objective',closeBy?'Descends de voiture':p?task(s,id):'Balade libre')
   set('distance',p?p.name+' · '+Math.round(dist(s,p))+' m':Math.round(drive.trip)+' m parcourus')
   set('kmh',String(kmh(car)));set('model',titleOf(car));set('gear',car.gear<0?'R':String(car.gear))
@@ -304,7 +333,7 @@ function updateHUD(){
   $('viewCar').hidden=mode!=='3D';$('map').hidden=false
   return
  }
- set('where',s.home?'Lake Aldercrest':district(s.x))
+ set('where',s.home?'Lake Aldercrest':district(s.x,s.z))
  set('clock',stamp(s.mins));set('cash',money(s.money))
  set('objective',task(s,id))
  set('distance',p?(s.home?'':p.name+' · ')+Math.round(dist(s,p))+' m':'Miraluz')

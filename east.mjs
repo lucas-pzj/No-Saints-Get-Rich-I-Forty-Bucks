@@ -1,4 +1,5 @@
 // East Miraluz. Coordinates in metres, north along -Z.
+import {rim,travelPath,region} from './island.mjs'
 export const east=158
 export const avenues=[52,96,142]
 export const cross=[[-41,4],[-19.75,4.25],[17,4.5],[39.5,4]]
@@ -18,13 +19,14 @@ export const fixtures=[
  ...[-1,1].flatMap(k=>[[73+k*5.87,3.01,9.32,1.08,1.25,'fruit'],[119+k*5.7,-25.1,.56,.56,2.1,'bag']])
 ]
 export const trees=[36,44,60,86,104,135,148].flatMap(x=>[-13.65,10.96].map(z=>[x,z]))
-export const district=x=>x<32?'Front de mer':x<96?'Las Flores':'Santa Luz'
+export const district=(x,z)=>z< -48?region(x,z):x<32?'Front de mer':x<96?'Las Flores':'Santa Luz'
 export const stops={
  market:{x:73,z:1.55,name:'Marché Las Flores',short:'Marché',icon:'F',task:'Retrouver Rosa au marché',act:'Parler à Rosa',face:0},
  gym:{x:119,z:-24.5,name:'Boxe Santa Luz',short:'Boxe',icon:'G',task:'Récupérer la cassette',act:'Voir le coach',face:Math.PI},
  radio:{x:119,z:22.8,name:'Radio Sol 97.7',short:'Radio',icon:'S',task:'Livrer la cassette à Radio Sol',act:'Sonner au studio',face:0}
 }
 export function edge(x,z){
+ if(z< -48)return rim(x,z)
  let d=Math.min(Math.abs(x)-6,Math.abs(z-17)-4.5,Math.abs(z+19.75)-4.25,
  Math.max(Math.abs(Math.abs(x)-27.18)-2.11,-19.75-z,z-17))
  if(x<44)return d
@@ -54,7 +56,8 @@ function project(p){
  }
  return best
 }
-export function roadPath(a,b){
+export function roadPath(a,b){return travelPath(a,b,cityPath)}
+function cityPath(a,b){
  if(!b)return []
  // The market counter faces away from the southern street. Park by the west entrance.
  const start=project(a),end=project(b===stops.market?{x:a.x<75?52:96,z:1.55}:b)
