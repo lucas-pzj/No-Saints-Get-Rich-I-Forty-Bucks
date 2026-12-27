@@ -545,7 +545,7 @@ export function world(scene,surface,mobile,rooms){
  const pool=garage({root,group,add,box,bar,oval,bake,texture,footprint,shell,paint,lit,sign,mobile})
  for(let i=0;i<8;i++)vehicle((i%2?-1.85:1.85)+(i<4?0:i<6?52:96),-42+i%4*26,i%6,i%2?-1:1,true)
  // Pedestrians have a separate, inexpensive rig.
- let walkers=[]
+ let walkers=[],residents=[]
  const tapered=new T.CylinderGeometry(.49,.39,1,8)
  const calfShape=new T.CylinderGeometry(.48,.408,1,8)
  function person(x,z,dir,i){
@@ -613,10 +613,26 @@ export function world(scene,surface,mobile,rooms){
   let speed=.78+random()*.57
   let shade=group(g)
   footprint(shade,0,0,.744,.812,.014);bake(shade)
-  walkers.push({x,z,g,dir,speed,limbs,body});if(mobile)excluded.push(g)
+  let w={x,z,g,dir,speed,limbs,body,index:i,phase:x,rest:0}
+  if(i<15){walkers.push(w);if(mobile)excluded.push(g)}
+  else residents.push(w)
+  return w
  }
  for(let i=0;i<10;i++)person((i%2===0?-1:1)*(7.9+random()*1.8),-43+i*9,(i%3?-1:1),i)
  for(let [i,x] of [45.4,58.4,89.3,102.6,148.4].entries())person(x,-28+i*13,i%2?1:-1,i+10)
+ const staff={}
+ for(const [id,index] of [['vinyl',15],['motel',17],['diner',18]])staff[id]=person(0,-2.91,1,index)
+ for(const [x,z,i] of [[-30,15.92,16],[73,2.65,21],[118,-24.5,20],[-11.6,31.9,22]])person(x,z,1,i)
+ function idle(w,pos,t,dt){
+  const dx=pos.x-w.x,dz=pos.z-w.z
+  w.g.rotation.y=turn(w.g.rotation.y,Math.hypot(dx,dz)<5?Math.atan2(dx,dz):0,1-Math.exp(-dt*5))
+  w.body.position.y=.008*sin(t*2+w.index)
+  w.body.rotation.y=.055*cos(t+w.index)
+  for(const a of w.limbs)a.arm.rotation.x=-.13+.078*sin(t*1.6+a.k+w.index)
+ }
+ function service(id,pos,t,dt){
+  if(staff[id])idle(staff[id],pos,t,dt)
+ }
  function tick(dt,t,pos,drive){
   outside.step(pos)
   districts[0].visible=pos.x<154
@@ -628,24 +644,28 @@ export function world(scene,surface,mobile,rooms){
    const npc=drive.traffic[i]
    traffic[i].g.position.z=traffic[i].z=npc.z
   }
+  for(let w of residents)if(!Object.values(staff).includes(w))idle(w,pos,t,dt)
   for(let w of walkers){
    if(Math.abs(w.z)>46)w.dir=w.z>0?-1:1
-   w.z+=dt*w.dir*w.speed
-   let step=t*4.86*w.speed+w.x,move=sin(step)
+   const talking=!drive.seat&&Math.hypot(w.x-pos.x,w.z-pos.z)<2.35
+   w.rest=clamp(w.rest+dt*(talking?5:-3),0,1)
+   w.z+=dt*w.dir*w.speed*(1-w.rest)
+   w.phase+=dt*4.86*w.speed*(1-w.rest)
+   let step=w.phase,move=sin(step)*(1-w.rest)
    let rel=Math.abs(pos.z-w.z),dx=w.x-pos.x
    let dodge=Math.sign(dx||1)*Math.max(0,1-Math.max(0,rel-(drive.seat?3.5:1.6))/1.8)*Math.max(0,(drive.seat?2.16:1.26)-Math.abs(dx))
    w.g.position.set(w.x+dodge,streetEdge(w.x,w.z)<0?-.105:0,w.z)
    w.body.rotation.y=.097*move
    w.body.position.y=-.018+.016*cos(step*2)
    w.g.visible=(!mobile||rel<33)&&(rel>3.9||Math.abs(w.g.position.x-pos.x)>.84)
-   w.g.rotation.y=w.dir>0?0:pi
+   w.g.rotation.y=turn(w.g.rotation.y,talking?Math.atan2(pos.x-w.g.position.x,pos.z-w.z):w.dir>0?0:pi,1-Math.exp(-dt*6))
    for(let a of w.limbs){
-    let knee=.045+.56*Math.max(0,cos(step)*a.k)**1.68
+    let knee=.045+.56*Math.max(0,cos(step)*a.k)**1.68*(1-w.rest)
     a.arm.rotation.x=move*a.k*.33-.074
     a.leg.rotation.x=-move*a.k*.384-.48*knee
     a.shin.rotation.x=knee
    }
   }
  }
- return {root,tick,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
+ return {root,tick,staff,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
 }

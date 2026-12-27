@@ -19,6 +19,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
  let fog=new T.FogExp2(0xf3b695,.0091);scene.fog=fog
  let city=world(scene,surface,mobile,rooms),home=house(),jay=actor(model)
  const stores=shops(surface);scene.add(stores.root,home.root,jay.anchor)
+ for(const [id,w] of Object.entries(city.staff))stores.rooms[id].add(w.g)
  let fade=surface(128,128),drawing=fade.getContext('2d'),shadowGrad=drawing.createRadialGradient(64,64,2,64,64,62)
  shadowGrad.addColorStop(0,'rgba(24,16,24,.82)');shadowGrad.addColorStop(.52,'rgba(20,12,20,.43)');shadowGrad.addColorStop(1,'rgba(0,0,0,0)')
  drawing.fillStyle=shadowGrad;drawing.fillRect(0,0,128,128)
@@ -124,7 +125,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   }
   let x=s.home?0:Math.round(s.x/2)*2,z=s.home?0:Math.round((s.z-6)/2)*2
   sun.position.set(x+(s.home?23:10.8),s.home?31:15,z-(s.home?40:50));sun.target.position.set(x,0,z)
-  stores.show(s.store);home.root.visible=s.home===true
+  stores.show(s.store);city.service(s.store,s,t,dt);home.root.visible=s.home===true
   home.mom.visible=s.step>=2
   if(!s.home)city.tick(dt,t,s,d)
   blob.visible=!riding;contacts.forEach(o=>o.visible=!riding)

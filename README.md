@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.8
+## Premier soir à Miraluz · Prototype 0.9
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -15,9 +15,19 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
 
+## Les habitants de Miraluz · V0.9
+
+À pied en 3D, approche-toi d’un passant et utilise **Parler** ou **T**. Les quinze passants ont chacun une adresse à conseiller. Choisis de la marquer dans le carnet ou de conserver ton trajet. Les habitants rencontrés reconnaissent Jayley au prochain échange. Le guidage automatique doit être arrêté pour discuter.
+
+Raúl tient la réception du Palmera, Dot le comptoir du Bluebird et Inés celui de Maréa. Sur place, **E** ou le bouton portant leur nom ouvre le dialogue.
+
+### La dernière bobine
+
+Après « Avant le direct », retrouve Tomás au quai des Pélicans. Si la mission de Radio Sol était déjà terminée dans ta sauvegarde, sélectionne le quai dans le carnet. Passe à la gare, présente le ticket au chauffeur et retourne au quai. Les deux fins donnent des souvenirs différents dans le carnet. La photo est un objet textuel. Cette mission reste jouable en mode plan.
+
 ## Les premiers intérieurs · V0.8
 
-En 3D, approche-toi à pied du motel Palmera, du Bluebird ou de Disques Maréa, puis choisis **Entrer**. La caméra passe en vue plongeante. Déplace Jayley au joystick ou avec les flèches. **Y aller** le guide au comptoir. Appuie de nouveau sur **E** ou sur **Au comptoir** pour lancer le dialogue. **Sortir** ou **F** ramène Jayley devant la porte.
+En 3D, approche-toi à pied du motel Palmera, du Bluebird ou de Disques Maréa, puis choisis **Entrer**. La caméra passe en vue plongeante. Déplace Jayley au joystick ou avec les flèches. **Y aller** le guide au comptoir. Appuie de nouveau sur **E** ou sur le bouton du comptoir pour lancer le dialogue. **Sortir** ou **F** ramène Jayley devant la porte.
 
 La sauvegarde inclut la position dans chaque commerce. En mode plan, les services restent accessibles depuis la rue. Seule la réception du motel est ouverte dans cette version.
 

@@ -88,5 +88,5 @@ export function shops(surface){
   }
   label(0,.015,2.98,2.2,.51,'SORTIE','#222639','#ffe5bb').rotation.x=-Math.PI/2
  }
- return {root,show(id){for(let key in rooms)rooms[key].visible=id===key}}
+ return {root,rooms,show(id){for(let key in rooms)rooms[key].visible=id===key}}
 }

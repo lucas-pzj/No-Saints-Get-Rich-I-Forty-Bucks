@@ -97,12 +97,14 @@ export function next(s){
  if(!s.call)return 'phone'
  if(s.job==='none')return 'vinyl'
  if(s.job==='carry')return 'motel'
+ if(s.film===1)return 'station'
+ if(s.film===2)return 'pier'
  if(s.runTape===1)return 'gym'
  if(s.runTape===2)return 'radio'
  return null
 }
 export const goal=(s,id)=>id==='home'?morning[s.step]:poi[id]
-export const task=(s,id)=>id==='station'&&s.ticket?'Prendre le car':id==='motel'&&s.job==='carry'?'Livrer les disques au motel':goal(s,id)?.task||(s.z< -48?'Explorer Santa Velora':'Explorer Miraluz')
+export const task=(s,id)=>s.film===1&&id==='station'?'Demander la pellicule au chauffeur':s.film===2&&id==='pier'?'Rapporter la pellicule à Tomás':id==='station'&&s.ticket?'Prendre le car':id==='motel'&&s.job==='carry'?'Livrer les disques au motel':goal(s,id)?.task||(s.z< -48?'Explorer Santa Velora':'Explorer Miraluz')
 export function apply(s,action){
  const trans=(cost)=>{s.money-=cost}
  if(s.home)return false
@@ -116,6 +118,10 @@ export function apply(s,action){
  else if(action==='takeRun'&&!s.runTape&&['done','auto'].includes(s.job))s.runTape=1
  else if(action==='getTape'&&s.runTape===1)s.runTape=2
  else if(action==='airTape'&&s.runTape===2){s.runTape=3;trans(-15)}
+ else if(action==='film'&&!s.film&&s.runTape===3)s.film=1
+ else if(action==='collect'&&s.film===1)s.film=2
+ else if(action==='paid'&&s.film===2){s.film=3;trans(-5)}
+ else if(action==='gift'&&s.film===2)s.film=4
  else if(action==='pier'&&!s.view)s.view=true
  else return false
  return true
@@ -127,5 +133,5 @@ export const calls=[
  [['Maman','Je suis rentrée avec Ruth. Elle a pris deux rues de plus pour vérifier que personne ne nous suivait.'],['Jayley','Tu lui diras merci.'],['Maman','Je lui dirai quand elle aura fini de piquer dans ton gâteau. Tu as un toit, au moins ?'],['Jayley','Chambre douze. Et la mer, si je me penche beaucoup.']]
 ]
 export function valid(s){
- return s?.version===2&&(s.stamps===undefined||Number.isInteger(s.stamps)&&s.stamps>=0&&s.stamps<=15)&&Number.isInteger(s.step)&&s.step>=0&&s.step<5&&Number.isInteger(s.choice)&&s.choice>=((s.home&&s.step>=4)||s.call?0:-1)&&s.choice<3&&[s.x,s.z,s.mins,s.yaw,s.angle,s.money].every(Number.isFinite)&&pass(s.x,s.z,s.home)&&['auto','carry','none','done'].includes(s.job)&&(!s.call||s.room)&&(!s.home||!s.room)&&(s.job==='none'||s.call)&&[undefined,0,1,2,3].includes(s.runTape)&&(!s.runTape||['done','auto'].includes(s.job))&&s.money===(s.runTape===3?15:0)+40-24*s.room-6*s.meal-10*s.ticket+(s.job==='auto'?8:s.job==='done'?12:0)
+ return s?.version===2&&(s.film===undefined||s.runTape===3&&[1,2,3,4].includes(s.film))&&(s.stamps===undefined||Number.isInteger(s.stamps)&&s.stamps>=0&&s.stamps<=15)&&Number.isInteger(s.step)&&s.step>=0&&s.step<5&&Number.isInteger(s.choice)&&s.choice>=((s.home&&s.step>=4)||s.call?0:-1)&&s.choice<3&&[s.x,s.z,s.mins,s.yaw,s.angle,s.money].every(Number.isFinite)&&pass(s.x,s.z,s.home)&&['auto','carry','none','done'].includes(s.job)&&(!s.call||s.room)&&(!s.home||!s.room)&&(s.job==='none'||s.call)&&[undefined,0,1,2,3].includes(s.runTape)&&(!s.runTape||['done','auto'].includes(s.job))&&s.money===(s.film===3?5:0)+(s.runTape===3?15:0)+40-24*s.room-6*s.meal-10*s.ticket+(s.job==='auto'?8:s.job==='done'?12:0)
 }
