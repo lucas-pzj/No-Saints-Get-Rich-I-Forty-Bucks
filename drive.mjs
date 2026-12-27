@@ -29,6 +29,7 @@ export function collision(c,d,moving=true){
  if(c.z< -46?rim(c.x,c.z,true)>-1.6:c.x-co-si*2.48< -31.5||c.x+co+si*2.48>east||abs(c.z)+si+co*2.48>49.13)return 'limite'
  for(const b of blocks)if(overlaps(c,b,b.w,b.l))return 'fixe'
  for(const car of d.fleet)if(car&&c.id!==car.id&&overlaps(c,car))return 'stationnement'
+ if(moving&&d.patrol&&overlaps(c,d.patrol))return 'circulation'
  if(moving)for(const car of d.traffic)if(overlaps(c,car))return 'circulation'
  for(const x of [-.79,.79])for(const z of [-1.47,1.47]){
   const p=at(c,x,z)
@@ -88,7 +89,7 @@ export function snapshot(s,d){
  if(d.door)return null
  if(s.home)return valid(s)?{...s}:null
  if(!d.seat&&!valid(s)||!resumable(s))return null
- return {...s,seat:d.seat,trip:d.trip,viewCar:d.view,cars:d.fleet.slice(1).map(c=>[c.x,c.z,c.angle%TAU])}
+ return {...s,pursuit:s.pursuit?JSON.parse(JSON.stringify(s.pursuit)):undefined,seat:d.seat,trip:d.trip,viewCar:d.view,cars:d.fleet.slice(1).map(c=>[c.x,c.z,c.angle%TAU])}
 }
 function locate(s,c){s.x=c.x;s.z=c.z;s.angle=c.angle}
 function nearTraffic(p,d){return d.traffic.some(t=>abs(p.x-t.x)<1.36&&abs(p.z-t.z)<3.15)}
@@ -218,7 +219,7 @@ function physics(s,d,h,input){
   }
   c.omega=0;c.slip*=.68
   if(!scraped||speed>3.9){
-   if(speed>1.3&&!c.cool){d.events.push(hit==='limite'?'edge':'bump');c.cool=.72;c.impact=min(1,speed*.12)}
+   if(speed>1.3&&!c.cool){if(speed>6&&['circulation','stationnement','fixe'].includes(hit))d.events.push('crash');d.events.push(hit==='limite'?'edge':'bump');c.cool=.72;c.impact=min(1,speed*.12)}
    c.speed=scraped?c.speed*.87:0;c.assist=0
   }
  }
@@ -241,6 +242,7 @@ function physics(s,d,h,input){
  if(d.leaving&&abs(c.speed)<.32)leave(s,d)
 }
 export function advanceDrive(d,s,dt,input={}){
+ d.patrol=s.pursuit||null
  if(s.home||dt<=0)return
  let n=Math.ceil(dt*120),h=dt/n
  for(let j=0;j<n;j++){

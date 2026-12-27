@@ -207,3 +207,6 @@ h1 em{display:block;color:var(--gold);font:normal 16.8cqw/.88 Marker;letter-spac
 #bout.street .gloves{left:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;width:min(50vw,302px)}
 #bout.street .gloves button{margin:0;padding:6px;min-height:44px;font-size:clamp(11px,2.4vh,16px)}
 #bout.street #bell{bottom:clamp(116px,25%,190px)}
+#mission.wanted{background:#121d34ee;box-shadow:inset 4px 0 #f65146;border-radius:6px;padding:6px 12px}
+#mission.wanted #objective{color:#ffcb6e}
+#mission.wanted #where{color:#a7d8ff}

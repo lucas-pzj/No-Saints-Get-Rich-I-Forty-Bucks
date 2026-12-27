@@ -96,5 +96,14 @@ export function soundtrack(){
  }
  function ring(){for(let i=0;i<3;i++){tone(489,.12,.064,'sine',i*.151);tone(623,.12,.046,'sine',i*.151)}}
  function blip(){tone(560,.12,.072,'sine');tone(810,.19,.05,'sine',.072)}
- return {toggle,ring,blip,tone,impact,door,motor,on:()=>enabled}
+ function siren(level){
+  if(!enabled||!ctx)return
+  const o=ctx.createOscillator(),v=ctx.createGain(),now=ctx.currentTime
+  o.type='triangle';o.frequency.setValueAtTime(615,now)
+  o.frequency.exponentialRampToValueAtTime(1070,now+.34)
+  o.frequency.exponentialRampToValueAtTime(615,now+.81)
+  v.gain.setValueAtTime(0,now);v.gain.linearRampToValueAtTime(level,now+.06);v.gain.linearRampToValueAtTime(0,now+.83)
+  o.connect(v).connect(volume);o.start();o.stop(now+.84)
+ }
+ return {toggle,ring,blip,tone,impact,door,motor,siren,on:()=>enabled}
 }

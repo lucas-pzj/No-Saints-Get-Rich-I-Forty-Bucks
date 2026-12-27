@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.11
+## Premier soir à Miraluz · Prototype 0.12
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,17 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Police de Miraluz · V0.12
+
+Deux voitures sont en libre accès. Pour les six voitures privées, **Conduire** propose le vol, une voiture autorisée accessible ou l’annulation. Le signalement se déclenche au démarrage ou lors d’un choc violent contre un véhicule ou un obstacle fixe. Un passant ou un conducteur doit se trouver à moins de 18 m avec une vue dégagée. En mode plan, seuls les conducteurs servent de témoins. Les duels amicaux restent sans conséquence.
+
+- La première étoile déclenche une patrouille. Les incidents supplémentaires signalés ou vus par la police peuvent porter le niveau à trois étoiles. La patrouille gagne en vitesse et en portée de détection.
+- Sur le radar, **P** indique la voiture et **!** l’agent à pied. La patrouille rejoint la dernière position connue. Si elle perd Jayley de vue pendant 8, 10 ou 12 secondes selon le niveau, la recherche prend fin.
+- À proximité immédiate, le compteur d’interpellation monte jusqu’à trois secondes. En voiture, il faut être presque à l’arrêt. À pied, l’agent doit rejoindre Jayley. Une interpellation avance l’heure du jeu de 30 minutes sans enlever d’argent, d’objet ni de progression de mission.
+- Les interactions commerciales, les défis et le repositionnement de la voiture sont suspendus pendant la poursuite. Sauvegarder et continuer conserve le niveau de recherche.
+
+Les tests simulent les huit points de départ, une interpellation à pied et la fuite sur la route du port sans circulation à 24 et 60 images par seconde.
 
 ## Duels dans Miraluz · V0.11
 

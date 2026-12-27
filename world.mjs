@@ -542,6 +542,7 @@ export function world(scene,surface,mobile,rooms){
   }
   bake(g)
   if(move)traffic.push({x,z,g,dir,speed:5.7+random()*2.2,v:0})
+  return g
  }
  vehicle(origins[0][0],origins[0][1],'bus',-1,false)
  const pool=garage({root,group,add,box,bar,oval,bake,texture,footprint,shell,paint,lit,sign,mobile})
@@ -553,8 +554,8 @@ export function world(scene,surface,mobile,rooms){
  function person(x,z,dir,i){
   let g=group(root,x,0,z,dir===1?0:pi),limbs=[]
   const skin=choose([0xa96a47,0xd39871,0x793f2c,0xbd7c57])
-  const shirt=choose([0xc76146,0x417e87,0xecdcb2,0x6e293d,0xe3ccbe,0x2d3f52])
-  const pants=choose([0x244161,0x403438,0xa27a50,0x33404f])
+  const shirt=i===25?0x183555:choose([0xc76146,0x417e87,0xecdcb2,0x6e293d,0xe3ccbe,0x2d3f52])
+  const pants=i===25?0x142337:choose([0x244161,0x403438,0xa27a50,0x33404f])
   const hair=choose([0x201c1a,0x43332a,0x88573a,0x26201f])
   const shoes=choose([0xb4a597,0x372c29,0x1b2532])
   const body=group(g),height=.94+.112*random(),width=.9+random()*.22
@@ -593,6 +594,7 @@ export function world(scene,surface,mobile,rooms){
    bar(body,[.151,1.414,.032],[-.168,.933,.142],.033,0x473026)
    oval(body,-.185,.854,.036,.106,.219,.311,0x6f3a29)
   }
+  if(i===25)box(body,.09,1.34,.138,.07,.092,.012,0xf5c464)
   bake(body)
   for(let k of [-1,1]){
    let leg=group(g,k*.091,.923,0),arm=group(g,k*.232,1.367,0)
@@ -658,7 +660,35 @@ export function world(scene,surface,mobile,rooms){
    a.shin.rotation.x=.19
   }
  }
+ const cruiser=vehicle(0,0,2,1,false)
+ const lights=[]
+ for(const k of [-1,1]){
+  const side=group(cruiser,k*.993,0,0,k*pi/2)
+  sign(side,0,.751,0,2.38,.42,'POLICE','#f8f2de','#152d46');bake(side)
+  const badge=group(cruiser,0,1.02,k*2.365,k===1?0:pi)
+  sign(badge,0,0,0,1.08,.22,'POLICE','#172d43','#fff8e4');bake(badge)
+  const m=new T.MeshBasicMaterial({color:k<0?0xff3229:0x4398ff})
+  const beacon=new T.Mesh(cube.toNonIndexed(),m);beacon.position.set(k*.37,1.66,-.3)
+  beacon.scale.set(.72,.22,.52);cruiser.add(beacon);lights.push(beacon)
+ }
+ const cop=person(0,0,1,25)
+ residents.pop()
+ function police(p,t){
+  cruiser.visible=!!p;cop.g.visible=!!p?.officer
+  if(!p)return
+  cruiser.position.set(p.x,-.105,p.z);cruiser.rotation.y=p.angle
+  for(let i=0;i<2;i++)lights[i].material.color.set((Math.floor(t*4)%2===i)?(i?0x51baff:0xff3120):(i?0x1b46a1:0xb62138))
+  const o=p.officer
+  if(!o)return
+  cop.g.position.set(o.x,streetEdge(o.x,o.z)<0?-.105:0,o.z);cop.g.rotation.y=o.angle
+  for(const a of cop.limbs){
+   const f=o.moving?sin(o.phase)*a.k:0
+   a.arm.rotation.x=f*.59;a.elbow.rotation.x=-.8
+   a.leg.rotation.x=-f*.57;a.shin.rotation.x=Math.max(0,f)*.91
+  }
+ }
  function tick(dt,t,pos,drive,b=null){
+  police(pos.pursuit,t)
   outside.step(pos)
   districts[0].visible=pos.x<154
   districts[1].visible=pos.x>(mobile?0:-20)

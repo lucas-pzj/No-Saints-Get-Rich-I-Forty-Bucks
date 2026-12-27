@@ -1,3 +1,4 @@
+import {privateCar,witnesses,report,patrol,restore,status as policeStatus} from './patrol.mjs'
 import {challenge,moveDuel} from './duel.mjs'
 import {bout,tick,input,record,warning,lessons} from './boxing.mjs'
 import {closestLocal,localInfo,staff} from './locals.mjs'
@@ -171,21 +172,21 @@ function settings(){
  if(fight)return pauseRing()
  save()
  panel('Pause','<p>'+(s.home?'Lake Aldercrest':'Miraluz')+' · '+stamp(s.mins)+' · '+money(s.money)+'</p><p class="muted">'+(storeOK?'Partie enregistrée dans ce navigateur.':'Sauvegarde temporaire, garde cet onglet ouvert.')+' '+(mode==='3D'?'Vue 3D':'Vue en plan')+'</p>',[
- ['Reprendre',close],...(drive?.seat&&!drive.door?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
+ ['Reprendre',close],...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
 }
 $('menu').onclick=settings
 function help(){
  let back=active?settings:close
- panel('Commandes','<p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
+ panel('Commandes','<p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.11 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.12 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
 async function start(initial){
  if(busy)return
- busy=true;close();$('loading').hidden=false;halt();s={...initial};drive=vehicleState(s);motor=motion(s);chosen=!s.home&&Object.hasOwn(poi,s.pin)?s.pin:null;run=false;lastRadar=lastGuide=-10;$('sprint').setAttribute('aria-pressed','false')
+ busy=true;close();$('loading').hidden=false;halt();s={...initial};restore(s);drive=vehicleState(s);motor=motion(s);chosen=!s.home&&Object.hasOwn(poi,s.pin)?s.pin:null;run=false;lastRadar=lastGuide=-10;$('sprint').setAttribute('aria-pressed','false')
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  await prepare()
  const room=s.inside
@@ -388,6 +389,7 @@ function driveHelp(){
  tip(touch?'Gaz pour avancer · Maintiens Frein pour reculer':'ZQSD ou flèches · Espace pour déraper · V pour la vue · F pour sortir',4600)
 }
 function recoverCar(){
+ if(s.pursuit)return toast('Repositionnement indisponible pendant une poursuite.')
  if(rescue(drive,s)){close();halt();save();updateHUD();tip('Voiture replacée à l’arrêt.')}
  else toast('Aucun emplacement libre.')
 }
@@ -399,8 +401,16 @@ function carAction(){
  halt()
  const q=selectDoor(s,drive)
  if(!q)return toast('Rapproche-toi d’une voiture garée.')
- drive.approach=q.point;route=q.path;walking=true
- $('tip').hidden=true;updateHUD()
+ function approach(dest){
+  close();drive.approach=dest.point;route=dest.path;walking=true
+  $('tip').hidden=true;updateHUD()
+ }
+ if(!privateCar(q.car.id))return approach(q)
+ const options=[['Voler la voiture',()=>approach(q)]]
+ const free=[1,5].map(i=>selectDoor(s,drive,i)).filter(Boolean).sort((a,b)=>a.point.cost-b.point.cost)[0]
+ if(free)options.push(['Voiture autorisée · '+Math.round(dist(s,free.point))+' m',()=>approach(free)])
+ options.push(['Annuler',close])
+ panel(titleOf(q.car),'<p>Cette voiture est privée. Si un passant ou un conducteur te voit la prendre, il peut prévenir la police.</p>',options,'',close,'Miraluz · Stationnement')
 }
 function carView(){
  if(drive.seat&&mode==='3D'){drive.view=1-drive.view;drive.hold=drive.orbit=0;save();toast(drive.view?'Vue capot':'Vue extérieure')}
@@ -417,10 +427,28 @@ for(const button of document.querySelectorAll('[data-pad]')){
  const release=e=>{if(pads[key]===e.pointerId){delete pads[key];button.classList.remove('down')}}
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=release
 }
+function incident(theft){
+ const people=mode==='3D'?engine.city.walkers.filter(w=>w.g.visible).map(w=>w.g.position):[]
+ const count=witnesses(s,drive,people)
+ if(report(s,drive,count)){
+  $('tip').hidden=true
+  toast((count?count+' témoin'+(count>1?'s':''):'Patrouille')+' · '+(theft?'Vol signalé':'Collision signalée'))
+ }else if(theft&&!s.pursuit)toast('Aucun témoin · Vol non signalé')
+}
+let sirenAt=0
+function policeHUD(){
+ const p=s.pursuit
+ $('mission').classList.toggle('wanted',!!p)
+ if(!p)return
+ set('where','Police · '+Math.round(dist(s,p.officer||p))+' m')
+ set('objective',policeStatus(p))
+ set('distance',p.stop>.05?'Éloigne-toi':p.lost>0?'Reste hors de vue':'Sème la patrouille')
+}
 function driveEvents(){
  if(!drive.events.length)return
  for(let e of drive.events.splice(0)){
-  if(e==='start'){lastGuide=-10;guide=[];driveHelp()}
+  if(e==='start'){lastGuide=-10;guide=[];driveHelp();if(privateCar(drive.seat))incident(true)}
+  if(e==='crash')incident(false)
   if(e==='out'){guide=[];motor=motion(s);$('tip').hidden=true;resetInput()}
   if(e==='shut'){audio.door();save();lastGuide=-10}
   if(e==='blocked')toast('Portières bloquées. Avance un peu.')
@@ -429,6 +457,7 @@ function driveEvents(){
  updateHUD()
 }
 function contact(){
+ if(s.pursuit)return null
  if(mode!=='3D'||s.home||s.inside||walking||drive.approach||drive.seat||drive.door||motor.airborne||motor.windup||motor.vault)return null
  return closestLocal(engine.city.walkers,s)
 }
@@ -466,7 +495,7 @@ function updateHUD(){
   set('kmh',String(kmh(car)));set('model',titleOf(car));set('gear',car.gear<0?'R':String(car.gear))
   $('rpm').style.setProperty('--rest',Math.round(100-clamp(car.rev/55,0,100))+'%')
   $('outCar').disabled=!!(drive.door||drive.leaving);set('outCar',drive.leaving?'Arrêt…':'Sortir')
-  $('viewCar').hidden=mode!=='3D';$('map').hidden=false
+  $('viewCar').hidden=mode!=='3D';$('map').hidden=false;policeHUD()
   return
  }
  set('where',s.home?'Lake Aldercrest':district(s.x,s.z))
@@ -483,6 +512,8 @@ function updateHUD(){
  }else if(!walking&&near==='pier'&&s.runTape===3)label='Voir Tomás'
  else if(!walking&&near==='station'&&s.film===1)label='Voir le chauffeur'
  else if(mode==='3D'&&near&&Object.hasOwn(counters,near)&&!walking)label='Entrer'
+ policeHUD()
+ if(s.pursuit&&!walking)label='Poursuite'
  if($('act').dataset.label!==label){$('act').dataset.label=label;$('act').innerHTML=(!near&&!walking?icon('flag'):'')+label}
  $('map').hidden=s.home;$('sprint').hidden=s.home;$('leap').hidden=s.home
  const locked=!!(motor.airborne||motor.windup||motor.vault||drive.door)
@@ -507,6 +538,7 @@ function act(){
  if(drive?.seat||drive?.door)return
  if(!active||!$('modal').hidden||motor.airborne||motor.windup||motor.vault)return
  if(walking){redirect();return}
+ if(s.pursuit)return toast('Éloigne-toi du repère de police et reste hors de vue.')
  if(s.inside){
   const q=s.inside
   if(dist(q,desk)<.9)return interact(q.store)
@@ -699,7 +731,22 @@ function animate(now){
   if(slowTime>2.65){qualityScale*=.82;slowTime=0;resize()}
  }
  let speed=0,n=Math.max(1,Math.ceil(dt/.034))
- for(let i=0;i<n;i++)speed+=move(dt/n)/n
+ for(let i=0;i<n;i++){
+  speed+=move(dt/n)/n
+  if(!s.pursuit)continue
+  const outcome=patrol(s,drive,dt/n)
+  if(outcome==='caught'){
+   save();updateHUD()
+   panel('Interpellation','<p>Le contrôle a duré 30 minutes. Tu peux reprendre ton trajet. Ton argent et tes missions sont conservés.</p>',[['Reprendre',close]],'',close,'Police de Miraluz')
+   return
+  }
+  if(outcome==='escape'){save();toast('Recherche levée');updateHUD()}
+ }
+ if(s.pursuit&&t>=sirenAt){
+  const gain=.055*clamp(1-dist(s,s.pursuit)/55,0,1)
+  if(gain>.001)audio.siren(gain)
+  sirenAt=t+.86
+ }
  if(motor.events.length)for(const e of motor.events.splice(0))audio.impact(e,s.home)
  audio.motor(drive.fleet[drive.seat])
  if(drive.seat&&t-lastGuide>.28){guide=roadPath(s,goal(s,targetId()));lastGuide=t}
