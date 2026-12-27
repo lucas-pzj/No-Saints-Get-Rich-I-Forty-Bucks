@@ -1,3 +1,5 @@
+import {paints} from './ownership.mjs'
+const carColor=c=>c.finish?paints[c.finish.paint][1]:colors[c.type]
 import {drawCoast} from './chart.mjs'
 import {lots,trees,avenues,cross} from './east.mjs'
 import {colors} from './drive.mjs'
@@ -102,7 +104,7 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
    g.restore()
   }
   if(d){
-   for(const c of d.fleet)if(c&&c.id!==d.seat)vehicle(c,colors[c.type])
+   for(const c of d.fleet)if(c&&c.id!==d.seat)vehicle(c,carColor(c))
    if(!panel)for(const c of d.traffic)vehicle(c,c.dir===1?'#e1c593':'#d9b4a1')
   }
   if(panel)for(const [x,name] of [[0,'FRONT DE MER'],[65,'LAS FLORES'],[126,'SANTA LUZ']])text(name,x,-53.4,k*3.48,light)
@@ -132,10 +134,10 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
   const c=d.fleet[d.seat],a=Math.max(k,mini?2.34:panel?3.5:2)
   g.save();g.translate(...f(c.x,c.z));g.rotate(-c.angle)
   g.fillStyle='#0a1525';g.fillRect(-1.16*a,-2.6*a,2.32*a,5.2*a)
-  g.fillStyle=colors[c.type];g.fillRect(-a,-2.43*a,2*a,4.86*a)
+  g.fillStyle=carColor(c);g.fillRect(-a,-2.43*a,2*a,4.86*a)
   g.strokeStyle=gold;g.lineWidth=2;g.strokeRect(-a,-2.43*a,2*a,4.86*a)
   g.fillStyle=dark;g.fillRect(-.85*a,-1.56*a,1.7*a,2.62*a)
-  g.fillStyle=colors[c.type];g.fillRect(-.7*a,-.93*a,1.4*a,1.18*a)
+  g.fillStyle=carColor(c);g.fillRect(-.7*a,-.93*a,1.4*a,1.18*a)
   for(const y of [-1,1]){
    g.fillStyle='#fff9ce';g.fillRect((y*.62-.26)*a,a*2.15,a*.52,.31*a)
    g.fillStyle=c.brake?'#ff4424':'#993334';g.fillRect((y*.62-.26)*a,-a*2.45,a*.52,.33*a)

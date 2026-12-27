@@ -1,3 +1,4 @@
+import {paints,inventory,prices,available,owns} from './ownership.mjs'
 import {damage,repair,zones} from './mechanics.mjs'
 import {clockRate,climate,nextTime} from './weather.mjs'
 import {privateCar,witnesses,report,patrol,restore,status as policeStatus} from './patrol.mjs'
@@ -14,7 +15,7 @@ import {script,answers,replies} from './house.mjs'
 import {soundtrack} from './audio.mjs'
 import {view} from './view.mjs'
 import {motion,simulate,jump,vaultAt,interrupt} from './motion.mjs'
-import {vehicleState,resumable,snapshot,enter,leave,advanceDrive,selectDoor,titleOf,kmh,rescue} from './drive.mjs'
+import {deliverCar,vehicleState,resumable,snapshot,enter,leave,advanceDrive,selectDoor,titleOf,kmh,rescue} from './drive.mjs'
 import {district,roadPath} from './east.mjs'
 import {mapDraw} from './atlas.mjs'
 const $=s=>document.getElementById(s),icon=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>',audio=soundtrack()
@@ -196,7 +197,7 @@ function settings(){
  if(fight)return pauseRing()
  save()
  panel('Pause','<p>'+(s.home?'Lake Aldercrest':'Miraluz')+' · '+stamp(s.mins)+' · '+money(s.money)+'</p><p class="muted">'+(storeOK?'Partie enregistrée dans ce navigateur.':'Sauvegarde temporaire, garde cet onglet ouvert.')+' '+(mode==='3D'?'Vue 3D':'Vue en plan')+'</p>',[
- ['Reprendre',close],...(drive.seat?[['Diagnostic et dépannage',diagnostics]]:[]),...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
+ ['Reprendre',close],...(!s.home&&!s.inside?[['Mon garage',collection]]:[]),...(drive.seat?[['Diagnostic et dépannage',diagnostics]]:[]),...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
 }
 $('menu').onclick=settings
 function help(){
@@ -204,7 +205,7 @@ function help(){
  panel('Commandes','<p><b>Véhicules</b><br>La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.14 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.15 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -268,13 +269,72 @@ function outside(){
  halt();delete s.inside;motor=motion(s);redirect();save()
 }
 $('outside').onclick=outside
+function driveToCar(id){
+ const q=selectDoor(s,drive,id)
+ if(!q)return panel('Accès bloqué','<p>Aucune portière accessible. Tu peux rappeler le véhicule chez Calle 8 Motor.</p>',[['Repérer la concession',()=>pick('dealer')],['Retour',close]],'',close)
+ close();halt();drive.approach=q.point;route=q.path;walking=true
+ $('tip').hidden=true;updateHUD()
+}
+function collection(){
+ const cars=s.garage||[]
+ const options=[]
+ if(!drive.seat&&!s.pursuit&&!s.inside&&!drive.door&&!motor.airborne&&!motor.vault&&!motor.windup){
+  for(const a of cars){
+   const c=drive.fleet[a.id]
+   options.push(['Rejoindre '+titleOf(c)+' · '+Math.round(dist(s,c))+' m',()=>driveToCar(a.id)])
+  }
+ }
+ options.push(['Repérer Calle 8 Motor',()=>pick('dealer')],['Retour',settings])
+ const list=cars.map(a=>{
+  const c=drive.fleet[a.id]
+  return '<p><b>'+titleOf(c)+'</b> · '+(100-damage(c))+' %<br>'+paints[a.paint][0]+' / '+paints[a.accent][0]+' · '+district(c.x,c.z)+'</p>'
+ }).join('')
+ panel('Mon garage',list||'<p>Achète ta première voiture à Santa Luz. Tu pourras la retrouver ici.</p>',options,'',settings,cars.length+' / 3 · Jayley Parker')
+}
+function dealership(){
+ const options=inventory.map(id=>[titleOf(drive.fleet[id])+' · '+(owns(s,id)?'Mon garage':money(prices[id])),()=>configure(id)])
+ options.push(['Repartir',()=>finish()])
+ panel('Calle 8 Motor','<p>Occasions révisées · Peinture incluse</p><p><b>'+money(available(s))+' disponibles</b>'+(s.room?'':' · 24 $ réservés au motel')+'</p>',options,'',close,'Santa Luz · Concession et garage')
+}
+function configure(id){
+ const car=drive.fleet[id],old=car.finish
+ const style=old?{...old}:{paint:({4:1,2:3,6:2})[id],accent:0}
+ let angle=-1.05
+ const swatches=key=>'<div class="tones">'+paints.map(([name,color],i)=>'<button data-part="'+key+'" data-tone="'+i+'" style="background:'+color+'" aria-label="'+name+'"></button>').join('')+'</div>'
+ const allowed=old||available(s)>=prices[id]
+ const html='<div class="dealergrid"><div><canvas id="carview" width="840" height="400" aria-label="Aperçu de la peinture"></canvas><div class="angles"><button id="rotateL">↶ Tourner</button><button id="rotateR">Tourner ↷</button></div></div><div>Carrosserie · <b id="coatname"></b>'+swatches('paint')+'Toit · <b id="trimname"></b>'+swatches('accent')+'<small>'+(old?'État actuel · '+(100-damage(car))+' %':allowed?'Solde après achat · '+money(s.money-prices[id]):'Il manque '+money(prices[id]-available(s)))+'</small></div></div>'
+ const ok=()=>{
+  if(!deliverCar(s,drive,id,style.paint,style.accent))return panel('Livraison impossible','<p>Libère une place devant le garage. Aucun débit.</p>',[['Retour',dealership]],'',close)
+  chosen=null;redirect();save();audio.blip()
+  panel(titleOf(car),'<p>Ta voiture est devant Calle 8 Motor. Tu peux la retrouver dans Pause → Mon garage.</p><p><b>Solde · '+money(s.money)+'</b></p>',[['Monter',()=>driveToCar(id)],['Rester à pied',close]],'',close,old?'Voiture livrée':'Clés reçues')
+ }
+ const options=allowed?[[old?'Appliquer et rappeler · Gratuit':'Acheter · '+money(prices[id]),ok]]:[]
+ options.push(['Retour',dealership])
+ panel(titleOf(car),html,options,'showroom',dealership,old?'Mon garage · Aperçu à neuf':'Calle 8 Motor · Occasion')
+ function preview(){
+  set('coatname',paints[style.paint][0]);set('trimname',paints[style.accent][0])
+  for(const el of document.querySelectorAll('[data-tone]'))el.setAttribute('aria-pressed',String(style[el.dataset.part]===+el.dataset.tone))
+  if(mode==='3D'){
+   try{engine.preview($('carview'),id,style,angle);render(0,0);return}catch(err){console.warn('Aperçu 3D',err)}
+  }
+  $('carview').hidden=true;document.querySelector('.angles').hidden=true
+ }
+ for(const el of document.querySelectorAll('[data-tone]'))el.onclick=()=>{style[el.dataset.part]=+el.dataset.tone;preview()}
+ $('rotateL').onclick=()=>{angle-=Math.PI/4;preview()}
+ $('rotateR').onclick=()=>{angle+=Math.PI/4;preview()}
+ preview()
+}
+
 function interact(id){
+ if(id==='dealer')return dealership()
  if(!s.inside&&mode==='3D'&&Object.hasOwn(counters,id))return visit(id)
  if(s.home)return playHome()
  const extra='<p class="muted">Dans ta poche · '+money(s.money)+'</p>'
  const cancel=['Repartir',()=>{close();chosen=null;redirect()}]
  function offer(title,body,price,code,ok,after){
-  let buttons=price>s.money?[cancel]:[[ok+'  ·  '+price+' $',()=>{if(apply(s,code))finish(after);else close()}],cancel]
+  const budget=code==='motel'?s.money:available(s)
+  if(price>budget&&price<=s.money)body+=' Les 24 $ de la chambre sont mis de côté.'
+  let buttons=price>budget?[cancel]:[[ok+'  ·  '+price+' $',()=>{if(apply(s,code))finish(after);else close()}],cancel]
   panel(title,'<p>'+body+'</p>'+extra,buttons,'',close,poi[id].name)
  }
  if(id==='motel'){
@@ -314,10 +374,10 @@ function interact(id){
   let options=[]
   if(station&&s.film===1)options.push(['Présenter le ticket n° 36',()=>lines([['Chauffeur','La petite boîte jaune ? J’ai failli la mettre à la poubelle.'],['Jayley','Il y a quoi dessus ?'],['Chauffeur','Aucune idée. Et à moins de bosser au labo, tu vas devoir lui demander.']],()=>{if(apply(s,'collect'))finish('Pellicule récupérée · Retour au quai')})])
   if(s.ticket)options.push([station?'Choisir une ligne':'Retour en car',bus])
-  else if(s.money>=10)options.push(['Acheter le pass · 10 $',()=>{if(apply(s,'station')){save();bus()}}])
+  else if(available(s)>=10)options.push(['Acheter le pass · 10 $',()=>{if(apply(s,'station')){save();bus()}}])
   if(!station)options.push(['Carte de l’île',()=>journal(true)])
   options.push(['Repartir à pied',back])
-  return panel(stop.name,'<p>'+(notes[id]||'Quatre lignes au départ de Miraluz.')+'</p><p><b>'+total(s)+'/4 haltes tamponnées</b> · '+(s.ticket?'Pass Velora actif':'Pass illimité à 10 $')+'</p>'+extra,options,'',back,'Carnet de Jayley')
+  return panel(stop.name,'<p>'+(notes[id]||'Quatre lignes au départ de Miraluz.')+'</p><p><b>'+total(s)+'/4 haltes tamponnées</b> · '+(s.ticket?'Pass Velora actif':'Pass illimité à 10 $'+(!s.room&&available(s)<10?' · 24 $ réservés au motel':''))+'</p>'+extra,options,'',back,'Carnet de Jayley')
  }
  if(['market','gym','radio'].includes(id)){
   if(id==='gym'&&mode==='3D'&&s.runTape!==1)return boxMenu()
@@ -429,9 +489,9 @@ function carAction(){
   close();drive.approach=dest.point;route=dest.path;walking=true
   $('tip').hidden=true;updateHUD()
  }
- if(!privateCar(q.car.id))return approach(q)
+ if(!privateCar(q.car.id)||owns(s,q.car.id))return approach(q)
  const options=[['Voler la voiture',()=>approach(q)]]
- const free=[1,5].map(i=>selectDoor(s,drive,i)).filter(Boolean).sort((a,b)=>a.point.cost-b.point.cost)[0]
+ const free=[1,5,...(s.garage||[]).map(a=>a.id)].map(i=>selectDoor(s,drive,i)).filter(Boolean).sort((a,b)=>a.point.cost-b.point.cost)[0]
  if(free)options.push(['Voiture autorisée · '+Math.round(dist(s,free.point))+' m',()=>approach(free)])
  options.push(['Annuler',close])
  panel(titleOf(q.car),'<p>Cette voiture est privée. Si un passant ou un conducteur te voit la prendre, il peut prévenir la police.</p>',options,'',close,'Miraluz · Stationnement')
@@ -471,7 +531,7 @@ function policeHUD(){
 function driveEvents(){
  if(!drive.events.length)return
  for(let e of drive.events.splice(0)){
-  if(e==='start'){lastGuide=-10;guide=[];driveHelp();if(privateCar(drive.seat))incident(true)}
+  if(e==='start'){lastGuide=-10;guide=[];driveHelp();if(privateCar(drive.seat)&&!owns(s,drive.seat))incident(true)}
   if(e==='damage'||e==='broken'){
    audio.tone(80,.17,.18,'triangle')
    save()

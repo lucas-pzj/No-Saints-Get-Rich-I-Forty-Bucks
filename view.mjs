@@ -1,3 +1,4 @@
+import {showroom} from './showroom.mjs'
 import {climate,lighting,shower} from './weather.mjs'
 import {pose} from './duel.mjs'
 import {ring} from './ring.mjs'
@@ -179,6 +180,6 @@ export function view(r,surface,model,mobile=false,rooms=null){
   let v=vec(goal.x,2.47,goal.z).project(c)
   return [v.x,v.y,v.z]
  }
- let arena
- return {box:b=>{arena??=ring();arena(r,b,cam.aspect)},draw,resize,jay,city,scene,cam,homeCam,look:(v)=>pitch=clamp(pitch+v,-.15,.85),zoom:(v)=>zoom=clamp(zoom+v,2.15,6.6)}
+ let arena,studio
+ return {preview:(...args)=>{studio??=showroom(city.pool);studio(r,...args)},box:b=>{arena??=ring();arena(r,b,cam.aspect)},draw,resize,jay,city,scene,cam,homeCam,look:(v)=>pitch=clamp(pitch+v,-.15,.85),zoom:(v)=>zoom=clamp(zoom+v,2.15,6.6)}
 }

@@ -1,8 +1,9 @@
+import {purchase,inventory,owns} from './ownership.mjs'
 import {climate} from './weather.mjs'
 import {damage,readDamage,dent,impactZone} from './mechanics.mjs'
 import {rim} from './island.mjs'
 import {east} from './east.mjs'
-import {origins,parked,pass,dist,valid,obstacles,findPath,ease,clamp,turn} from './game.mjs'
+import {poi,origins,parked,pass,dist,valid,obstacles,findPath,ease,clamp,turn} from './game.mjs'
 import {smooth,streetEdge} from './motion.mjs'
 const {cos,sin,abs,sign,PI,max,min,exp,hypot,tan}=Math
 const TAU=2*PI
@@ -70,6 +71,7 @@ export function vehicleState(s){
    locate(s,c);s.yaw=PI-s.angle
   }
  }
+ for(const a of s.garage||[])d.fleet[a.id].finish=a
  if(!s.home&&!d.seat&&!pass(s.x,s.z)){
   let p=null
   for(let r=.22;r<6&&!p;r+=.23)for(let a=0;a<6.28;a+=.42){
@@ -280,9 +282,27 @@ export function rescue(d,s){
  for(let [x,z] of [[origins[c.id][0],origins[c.id][1]],[-2,27],[2,-29],[0,17],[0,-19.75],[-27.15,0],[27.15,0]]){
   const q={...carAt(c.id),x,z,angle:x<0?PI:0}
   if(!collision(q,d)){
-   Object.assign(c,q,{dents:c.dents});locate(s,c);s.yaw=PI-c.angle
+   Object.assign(c,q,{dents:c.dents,finish:c.finish});locate(s,c);s.yaw=PI-c.angle
    d.leaving=false;d.hold=d.orbit=d.look=0;footprints(d);return true
   }
  }
  return false
+}
+
+
+// The curb outside Calle 8 has three spaces. Validate before taking payment.
+export function deliverCar(s,d,id,paint,accent){
+ if(!inventory.includes(id)||s.home||s.inside||d.seat||d.door||s.pursuit||dist(s,poi.dealer)>1.8)return false
+ const c=d.fleet[id]
+ const q={...carAt(id),x:138.8,angle:Math.PI}
+ const places=[6,-1,-8],slot=inventory.indexOf(id)
+ if(![...places.slice(slot),...places.slice(0,slot)].some(z=>{
+  q.z=z
+  return !collision(q,d)&&dist(q,s)>3.4
+ }))return false
+ const used=owns(s,id)
+ if(!purchase(s,id,paint,accent))return false
+ Object.assign(c,q,{finish:s.garage.find(a=>a.id===id),dents:used?c.dents:q.dents})
+ footprints(d)
+ return true
 }

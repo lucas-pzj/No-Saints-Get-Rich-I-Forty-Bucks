@@ -21,6 +21,7 @@ export const fixtures=[
 export const trees=[36,44,60,86,104,135,148].flatMap(x=>[-13.65,10.96].map(z=>[x,z]))
 export const district=(x,z)=>z< -48?region(x,z):x<32?'Front de mer':x<96?'Las Flores':'Santa Luz'
 export const stops={
+ dealer:{x:128,z:9.55,name:'Calle 8 Motor',short:'Garage',icon:'8',task:'Rejoindre la concession',act:'Voir les voitures',face:Math.PI},
  market:{x:73,z:1.55,name:'Marché Las Flores',short:'Marché',icon:'F',task:'Retrouver Rosa au marché',act:'Parler à Rosa',face:0},
  gym:{x:119,z:-24.5,name:'Boxe Santa Luz',short:'Boxe',icon:'G',task:'Récupérer la cassette',act:'Voir le coach',face:Math.PI},
  radio:{x:119,z:22.8,name:'Radio Sol 97.7',short:'Radio',icon:'S',task:'Livrer la cassette à Radio Sol',act:'Sonner au studio',face:0}

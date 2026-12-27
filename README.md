@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.14
+## Premier soir à Miraluz · Prototype 0.15
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,22 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Calle 8 Motor et garage personnel · V0.15
+
+Ouvre **Pause → Mon garage → Repérer Calle 8 Motor**. À Santa Luz, rejoins le repère à pied et sélectionne **Voir les voitures**. La concession propose trois occasions du parc de Miraluz.
+
+| Modèle | Prix de jeu |
+| --- | ---: |
+| Marino | 10 $ |
+| Altair | 14 $ |
+| Vela GT | 18 $ |
+
+Les 24 $ de la chambre sont réservés jusqu’à la location au Palmera. La peinture de la carrosserie et du toit est incluse. En 3D, tourne la voiture pour voir le résultat avant de valider. Le mode plan conserve les choix de couleur sans aperçu 3D.
+
+Les voitures sont livrées sur les places à côté de la concession. Si toutes sont occupées, la commande est annulée sans débit. Les clés permettent de reprendre le véhicule acheté sans signalement pour vol. Les collisions restent soumises aux règles habituelles.
+
+**Mon garage** est un menu de gestion. Il indique l’état, les couleurs et la position des voitures. À pied, choisis une voiture pour rejoindre sa portière. Retourne chez Calle 8 pour la rappeler et la repeindre gratuitement. Le rappel conserve les dégâts. Pour la réparer, utilise le dépannage.
 
 ## Conduite et dépannage · V0.14
 

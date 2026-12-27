@@ -1,3 +1,4 @@
+import {paints as swatches,inventory} from './ownership.mjs'
 import {damage,deform} from './mechanics.mjs'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -48,6 +49,26 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
  function build(id){
   const [x,z,,,type]=origins[id],coat=pal[type],stripe=paints[type],classic=type%2===1
   const body=new T.Group(),base=group(root,x,-.115,z,x<0?PI:0),shade=group(base),lamps=[],wheels=[],doors=[]
+  const custom=inventory.includes(id)
+  const panel=custom?enamel.clone():null,detail=custom?enamel.clone():null
+  if(custom){clearcoat(panel);clearcoat(detail)}
+  let current
+  function colorize(finish){
+   const old=current
+   if(custom){
+    panel.color.set(finish?swatches[finish.paint][1]:coat)
+    detail.color.set(finish?swatches[finish.accent][1]:coat)
+   }
+   current=finish;return old
+  }
+  colorize()
+  function finishParts(part){
+   if(custom)part.traverse(o=>{
+    if(o.tint!==coat&&o.tint!==stripe)return
+    o.material=o.tint===stripe?detail:panel;o.tint=0xffffff
+   })
+   bake(part)
+  }
   const roof=classic?1.434:1.381,end=classic?-1.127:-.916,front=classic?.419:.262
   footprint(shade,0,0,3.54,6.52,.017)
   for(let k of [-1,1])for(let f of [-1,1])footprint(shade,k*.884,1.42*f,.84,1.12,.021)
@@ -55,7 +76,7 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
   box(body,0,.382,0,1.55,.411,4.59,black)
   box(body,0,.568,.021,1.721,.449,4.642,coat,paint)
   shell(body,[[.68,.948,2.38,-2.36,.129],[.755,.967,2.37,-2.36,.136,.021],[.837,.923,2.22,-2.28,.116,.067],[.887,.851,1.13,-1.62,.145]],coat,enamel)
-  shell(body,[[roof-.04,.747,front+.066,end-.04,.093],[roof+.014,.721,front,end,.1],[roof+.034,.618,front-.182,end+.14,.12]],type===3?0xffe0b0:coat,enamel)
+  shell(body,[[roof-.04,.747,front+.066,end-.04,.093],[roof+.014,.721,front,end,.1],[roof+.034,.618,front-.182,end+.14,.12]],custom?stripe:type===3?0xffe0b0:coat,enamel)
   plane(body,0x263345,mirror,[-.815,.885,1.095],[.815,.885,1.095],[.724,roof,front],[-.724,roof,front])
   plane(body,0x263440,mirror,[.818,.897,-1.679],[-.818,.897,-1.679],[-.701,roof,end],[.701,roof,end])
   box(body,0,.892,-1.691,1.626,.031,.042,black);box(body,0,.892,1.095,1.61,.024,.044,black)
@@ -100,7 +121,7 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
    bar(leaf,D(-.1,.877,-.061),D(.092,1.008,-.15),.041,trim)
    box(leaf,X(.12),1.014,-.154,.181,.113,.111,coat,paint)
    box(leaf,X(.122),1.014,-.214,.157,.088,.021,silver,mirror)
-   bake(leaf);doors.push({k,hinge})
+   finishParts(leaf);doors.push({k,hinge})
    plane(body,0x263644,mirror,D(.838,.898,-1.513),D(.846,.891,edge),D(.738,roof-.036,edge+.028),D(.719,roof-.036,end+.058))
    plane(body,coat,enamel,D(.82,.887,-1.71),D(.856,.887,-1.39),D(.734,roof,end+.095),D(.701,roof+.01,end-.043))
    bar(body,D(.835,.894,1.061),D(.721,roof,.36+(classic?.093:-.072)),.074,coat,paint)
@@ -165,7 +186,7 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
    }
    body.add(face)
   }
-  bake(body)
+  finishParts(body)
   for(const a of doors)body.add(a.hinge)
   base.add(body)
   // Stationary cars share the exact same silhouette with all static parts batched.
@@ -225,6 +246,7 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
   }
   let smoke
   function update(c,d){
+   if(current!==c.finish)colorize(c.finish)
    reshape(c)
    const wear=damage(c)
    if(wear>=60&&!smoke){
@@ -254,7 +276,7 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
     l.trail.material.opacity=c.brake?.825:.276
    }
   }
-  return {base,body,update}
+  return {base,body,parked,colorize,update}
  }
  const list=origins.map((o,i)=>i?build(i):null)
  return {list,step(d){for(let i=1;i<list.length;i++)list[i].update(d.fleet[i],d)}}
