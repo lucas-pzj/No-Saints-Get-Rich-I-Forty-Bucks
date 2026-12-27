@@ -21,9 +21,9 @@ export function world(scene,surface,mobile,rooms){
  const root=new T.Group();scene.add(root)
  const group=(parent,x=0,y=0,z=0,rot=0)=>{let g=new T.Group();parent.add(g);g.position.set(x,y,z);g.rotation.y=rot;return g}
  const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:.89}),paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.18}),glass=new T.MeshStandardMaterial({vertexColors:true,roughness:.18,metalness:.38}),lit=new T.MeshBasicMaterial({vertexColors:true}),leaf=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.82})
- glazing(glass);clearcoat(paint)
+ glazing(glass,false,surf.uniforms.lighting);clearcoat(paint)
  if(rooms){rooms.colorSpace=T.SRGBColorSpace;rooms.anisotropy=4}
- const interiors=rooms?glazing(new T.MeshBasicMaterial({map:rooms,vertexColors:true}),true):null
+ const interiors=rooms?glazing(new T.MeshBasicMaterial({map:rooms,vertexColors:true}),true,surf.uniforms.lighting):null
  const floret=new T.IcosahedronGeometry(.5,0)
  const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,8,6),tube=new T.CylinderGeometry(.5,.5,1,9),circle=new T.CylinderGeometry(.5,.5,1,16)
  let geoCache=new Map()
@@ -435,7 +435,7 @@ export function world(scene,surface,mobile,rooms){
  floor(horizon,-73,0,86,200,-.55,ocean,13)
  bake(horizon);horizon.children.forEach(o=>o.castShadow=false)
  const outside=landscape({root,group,add,box,rod,bar,oval,bake,sign,pane,paint,lit,roadMat,paving,ocean,floor,surf})
- let sky=twilight(surf.map);root.add(sky)
+ let sky=twilight(surf.map,surf.uniforms);root.add(sky)
  let excluded=city.children.filter(o=>o.material===paving||o.material===roadMat||o.material===decor.alphaShadow)
  excluded.push(...outside.hidden)
  excluded.forEach(o=>o.castShadow=false)
@@ -744,5 +744,12 @@ export function world(scene,surface,mobile,rooms){
    }
   }
  }
- return {root,tick,staff,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
+ function weather(w,dir,t,car){
+  const u=surf.uniforms
+  u.climate.value.set(w.daylight,w.noon,w.cloud,w.wet)
+  u.solar.value.copy(dir);u.roadTime.value=t;u.lighting.value=w.lamps
+  if(car)u.carBeam.value.set(car.x,car.z,sin(car.angle),cos(car.angle))
+  else u.carBeam.value.set(0,0,0,0)
+ }
+ return {root,tick,weather,staff,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
 }

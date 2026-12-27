@@ -105,5 +105,26 @@ export function soundtrack(){
   v.gain.setValueAtTime(0,now);v.gain.linearRampToValueAtTime(level,now+.06);v.gain.linearRampToValueAtTime(0,now+.83)
   o.connect(v).connect(volume);o.start();o.stop(now+.84)
  }
- return {toggle,ring,blip,tone,impact,door,motor,siren,on:()=>enabled}
+ let rainGain,rainLevel=0
+ function rain(amount){
+  if(!ctx)return
+  const level=enabled?amount:0
+  if(level===rainLevel||level&&Math.abs(level-rainLevel)<.016)return
+  if(!rainGain){
+   const b=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),a=b.getChannelData(0)
+   let low=0,drop=0
+   for(let i=0;i<a.length;i++){
+    const noise=Math.random()*2-1
+    low+=.17*(noise-low)
+    drop=Math.random()<.0012?.45:drop*.991
+    a[i]=low*.65+noise*(.08+drop)
+   }
+   const source=ctx.createBufferSource()
+   source.buffer=b;source.loop=true;rainGain=ctx.createGain();rainGain.gain.value=0
+   source.connect(rainGain).connect(volume);source.start()
+  }
+  rainLevel=level
+  rainGain.gain.setTargetAtTime(level*.25,ctx.currentTime,.11)
+ }
+ return {rain,toggle,ring,blip,tone,impact,door,motor,siren,on:()=>enabled}
 }

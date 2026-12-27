@@ -1,3 +1,4 @@
+import {climate,lighting,shower} from './weather.mjs'
 import {pose} from './duel.mjs'
 import {ring} from './ring.mjs'
 import {shops} from './shops.mjs'
@@ -20,6 +21,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:.12,far:115});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.037;sun.shadow.bias=-.00032
  let fog=new T.FogExp2(0xf3b695,.0091);scene.fog=fog
  let city=world(scene,surface,mobile,rooms),home=house(),jay=actor(model)
+ const rain=shower(mobile);scene.add(rain.lines)
  const stores=shops(surface);scene.add(stores.root,home.root,jay.anchor)
  for(const [id,w] of Object.entries(city.staff))stores.rooms[id].add(w.g)
  let fade=surface(128,128),drawing=fade.getContext('2d'),shadowGrad=drawing.createRadialGradient(64,64,2,64,64,62)
@@ -147,6 +149,8 @@ export function view(r,surface,model,mobile=false,rooms=null){
   }
   let x=s.home?0:Math.round(s.x/2)*2,z=s.home?0:Math.round((s.z-6)/2)*2
   sun.position.set(x+(s.home?23:10.8),s.home?31:15,z-(s.home?40:50));sun.target.position.set(x,0,z)
+  const w=s.home?null:climate(s.mins)
+  if(w)city.weather(w,lighting(sun,ambient,fog,w),t,d.fleet[d.seat])
   stores.show(s.store);city.service(s.store,s,t,dt);home.root.visible=s.home===true
   home.mom.visible=s.step>=2
   if(!s.home)city.tick(dt,t,s,d,b)
@@ -168,7 +172,8 @@ export function view(r,surface,model,mobile=false,rooms=null){
   if(goal){mark.position.set(goal.x,.055,goal.z);jewel.position.y=2.19+Math.sin(t*3)*.088;jewel.rotation.y=t*1.72}
   if(!riding&&cam.fov!==(cam.aspect<.83?61:54)){cam.fov=cam.aspect<.83?61:54;cam.updateProjectionMatrix()}
   let c=b?duelCamera(s,b):riding?chase(s,d,dt):camera(s,dt,m)
-  if(!s.home)city.reflect(r,scene,c,[mark,jay.anchor,blob,...contacts,...city.excluded])
+  rain.update(c,t,w)
+  if(!s.home)city.reflect(r,scene,c,[rain.lines,mark,jay.anchor,blob,...contacts,...city.excluded])
   r.render(scene,c)
   if(!goal)return null
   let v=vec(goal.x,2.47,goal.z).project(c)

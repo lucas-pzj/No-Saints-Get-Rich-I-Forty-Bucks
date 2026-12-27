@@ -41,6 +41,11 @@ function terrain(m,kind,uniforms){
   uniform sampler2D speck;
   uniform sampler2D mirrorMap;
   uniform mat4 mirrorVP;
+  uniform vec4 climate;
+  uniform vec4 carBeam;
+  uniform vec3 solar;
+  uniform float lighting;
+  uniform float roadTime;
   `+shader.fragmentShader
   let code=kind==='plaster'?`
    vec2 wall=vec2(place.x+place.z,place.y);
@@ -58,15 +63,16 @@ function terrain(m,kind,uniforms){
    float graze=pow(1.-clamp(V.y,.0,1.),3.);
    float gutter=1.-smoothstep(.15,.83,abs(abs(p.x)-5.68));
    float moist=m0.g*.63+m1.g*.31+m2.b*.06;
-   float gloss=smoothstep(.525,.608,moist+gutter*.185);
+   float gloss=smoothstep(.525,.608,moist+gutter*.185+.084*climate.w)*(.25+.75*climate.w);
    vec4 q=mirrorVP*vec4(place,1.);
    vec2 uvR=q.xy/q.w*.5+.5;
    vec2 rough=vec2(m2.b-.5,m1.b-.5)*vec2(.055,.105)+vec2(m1.r-.5,m0.r-.5)*.075;
    uvR+=rough*mix(1.,.092,gloss);
+   uvR+=climate.w*.0035*vec2(sin(roadTime*10.+p.x*39.),cos(roadTime*13.+p.y*41.));
    vec3 refl=texture2D(mirrorMap,clamp(uvR,.004,.996)).rgb;
    vec3 ray=reflect(-V,vec3(0.,1.,0.));
-   float alignment=max(0.,dot(ray,normalize(vec3(.216,.255,-1.))));
-   float h=pow(alignment,74.)*.23+pow(alignment,900.)*1.05;
+   float alignment=max(0.,dot(ray,solar));
+   float h=(pow(alignment,74.)*.23+pow(alignment,900.)*1.05)*climate.x*(1.-climate.z);
    float grain=m1.r*.4+m0.r*.6;
    float patina=(moist-.5)*.83+(grain-.5)*.67+(m2.b-.5)*.25;
    `+(kind==='tarmac'?`
@@ -85,6 +91,18 @@ function terrain(m,kind,uniforms){
    outgoingLight+=refl*(.037+graze*.082+gloss*.35);
    outgoingLight+=vec3(1.,.52,.23)*h*(.044+.24*gloss)*(.3+grain);
    `)
+  if(kind!=='plaster')code+=`
+   float dz=min(min(abs(p.y-31.),abs(p.y+38.)),abs(abs(p.y)-7.));
+   vec2 street=vec2(abs(p.x)-4.17,dz);
+   float pool=exp(-dot(street,street)*.093);
+   outgoingLight+=lighting*vec3(.39,.21,.076)*pool*(.81+.38*gloss);
+   vec2 carOffset=p-carBeam.xy;
+   float ahead=dot(carOffset,carBeam.zw);
+   float width=abs(dot(carOffset,vec2(carBeam.w,-carBeam.z)));
+   float beam=smoothstep(1.9,3.8,ahead)*(1.-smoothstep(6.,19.,ahead));
+   beam*=1.-smoothstep(.7+max(0.,ahead)*.09,1.4+max(0.,ahead)*.23,width);
+   outgoingLight+=vec3(.44,.38,.245)*beam*lighting;
+  `
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',code+'\n#include <opaque_fragment>')
  }
  return m
@@ -92,7 +110,7 @@ function terrain(m,kind,uniforms){
 export function surfaces(mobile){
  let target=new T.WebGLRenderTarget(384,216,{depthBuffer:true,stencilBuffer:false})
  let map=grain(),cam=new T.PerspectiveCamera(),eye=new T.Vector3(),forward=new T.Vector3()
- const uniforms={speck:{value:map},mirrorMap:{value:target.texture},mirrorVP:{value:new T.Matrix4()}}
+ const uniforms={climate:{value:new T.Vector4(1,0,0,0)},solar:{value:new T.Vector3()},roadTime:{value:0},lighting:{value:0},carBeam:{value:new T.Vector4()},speck:{value:map},mirrorMap:{value:target.texture},mirrorVP:{value:new T.Matrix4()}}
  const bind=(material,type)=>terrain(material,type,uniforms)
  const plaster=bind(new T.MeshStandardMaterial({roughness:.93,vertexColors:true}),'plaster')
  let frame=0,first=true,prev=new T.Vector3(),prevLook=new T.Quaternion()
@@ -115,28 +133,42 @@ export function surfaces(mobile){
   try{renderer.setRenderTarget(target);renderer.render(scene,cam)}
   finally{renderer.setRenderTarget(last);renderer.shadowMap.autoUpdate=sh;hidden.forEach((o,i)=>o.visible=flags[i])}
  }
- return {map,bind,plaster,reflect,resize}
+ return {map,bind,plaster,reflect,resize,uniforms}
 }
-export function twilight(noise){
- const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{textureN:{value:noise}},
+export function twilight(noise,env){
+ const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{textureN:{value:noise},climate:env.climate,solar:env.solar,roadTime:env.roadTime},
  vertexShader:`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying vec3 v;
  uniform sampler2D textureN;
+ uniform vec4 climate;
+ uniform vec3 solar;
+ uniform float roadTime;
  void main(){
   vec3 u=normalize(v);
   float h=max(u.y,0.);
-  float r=distance(u,normalize(vec3(.216,.255,-1.)));
+  float r=distance(u,solar);
   float sun=exp(-r*3.1);
   vec3 sky=mix(vec3(.98,.52,.288),vec3(.245,.39,.585),smoothstep(.035,.43,h));
   sky=mix(sky,vec3(.032,.119,.265),smoothstep(.28,.92,h));
-  vec2 p=u.xz/(h+.12)*vec2(.186,.28);
+  sky=mix(sky,mix(vec3(.6,.81,1.),vec3(.034,.252,.645),smoothstep(.02,.78,h)),climate.y);
+  vec2 p=u.xz/(h+.12)*vec2(.186,.28)+vec2(roadTime*.0012,0.);
   vec3 a=texture2D(textureN,p).rgb,b=texture2D(textureN,p*2.7+.3).rgb;
   float n=a.g*.63+b.g*.26+a.b*.082+b.b*.028;
   float cloud=smoothstep(.48,.65,n)*smoothstep(.04,.16,h)*.82;
   vec3 vapor=mix(vec3(1.,.681,.419),vec3(.32,.288,.38),smoothstep(.46,.69,n));
   vapor+=vec3(.62,.27,.078)*sun;
+  vapor=mix(vapor,vec3(.97,.982,1.)*(1.36-n),climate.y);
   sky=mix(sky,vapor,cloud);
   sky+=vec3(1.,.52,.147)*(.64*sun+.86*exp(-r*13.4))+vec3(1.,1.,.85)*(1.-smoothstep(.019,.022,r));
+  vec3 night=mix(vec3(.022,.048,.095),vec3(.002,.006,.02),smoothstep(.01,.46,h));
+  vec2 cell=u.xz/(.25+h)*212.;
+  float star=fract(sin(dot(floor(cell),vec2(63.427,47.515)))*4375.13);
+  night+=vec3(.57,.74,.98)*smoothstep(.995,1.,star)*(1.-smoothstep(.03,.24,length(fract(cell)-.5)))*smoothstep(.12,.37,h);
+  float moon=distance(u,normalize(vec3(-.5,.51,-1.)));
+  night+=vec3(.74,.87,1.)*(1.-smoothstep(.022,.024,moon)+.12*exp(-moon*10.));
+  sky=mix(night,sky,climate.x);
+  vec3 overcast=mix(vec3(.31,.38,.45),vec3(.062,.092,.13),smoothstep(.02,.7,h))*(1.65-1.42*n);
+  sky=mix(sky,overcast*(.13+.87*climate.x),climate.z);
   gl_FragColor=vec4(sky,1.);
   #include <colorspace_fragment>
  }`})
@@ -146,11 +178,12 @@ export function twilight(noise){
 
 // Procedural reflection of the opposite skyline on car windows and shopfronts.
 // The four room plates sit behind the mullions with a shallow parallax response.
-export function glazing(base,room=false){
+export function glazing(base,room=false,level={value:0}){
  base.customProgramCacheKey=()=>room?'storefront':'glazing'
  base.onBeforeCompile=shader=>{
+  shader.uniforms.streetLamps=level
   shader.vertexShader='varying vec3 place;varying vec3 outside;\n'+shader.vertexShader.replace('#include <project_vertex>',worldProject+'outside=normalize(mat3(modelMatrix)*normal);')
-  shader.fragmentShader='varying vec3 place;varying vec3 outside;\n'+shader.fragmentShader
+  shader.fragmentShader='uniform float streetLamps; varying vec3 place;varying vec3 outside;\n'+shader.fragmentShader
   if(room)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
    vec3 vu=normalize(cameraPosition-place);
    vec2 offset=vec2(dot(vu,vec3(outside.z,0.,-outside.x)),vu.y);
@@ -172,9 +205,10 @@ export function glazing(base,room=false){
    vec3 env=mix(structure,above,smoothstep(building-.004,building+.004,R.y));
    env+=vec3(.59,.32,.11)*exp(-45.*abs(R.y-.055));
    env=mix(vec3(.02,.038,.065),env,smoothstep(-.16,.02,R.y));
+   env*=1.-streetLamps*.83;
    float fres=pow(1.-abs(dot(V,N)),3.);
    `+(room?`
-   outgoingLight=outgoingLight*(.84-.5*fres)+env*(.16+.63*fres);
+   outgoingLight=outgoingLight*(.84-.5*fres+streetLamps*.32)+env*(.16+.63*fres);
    `:`
    outgoingLight=outgoingLight*.39+env*(.32+.54*fres);
    `)+`

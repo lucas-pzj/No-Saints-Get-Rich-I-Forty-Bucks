@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.12
+## Premier soir à Miraluz · Prototype 0.13
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,16 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Jour, nuit et pluie · V0.13
+
+En exploration, une seconde réelle représente une minute de jeu. Une journée complète dure donc 24 minutes, hors pauses et sauts temporels. La partie à Miraluz commence à 18 h 32, au crépuscule.
+
+À pied ou en voiture à l’arrêt, hors poursuite, ouvre **Pause → Attendre** pour choisir l’aube, midi, le coucher du soleil, la nuit ou la prochaine averse. L’horloge avance jusqu’à la prochaine occurrence, y compris le lendemain. Les trajets en car et les interpellations font aussi évoluer la lumière et le temps.
+
+Les averses reviennent toutes les six heures de jeu. Le ciel se couvre, puis la pluie tombe et la chaussée sèche progressivement. En 3D, les lampadaires du front de mer et les phares de la voiture éclairent le sol. Active le son pour entendre la pluie à l’extérieur. Les intérieurs restent secs.
+
+La météo dépend de l’heure sauvegardée. Elle modifie la visibilité et le rendu de la route. L’adhérence et le freinage restent identiques par temps sec et sous la pluie.
 
 ## Police de Miraluz · V0.12
 

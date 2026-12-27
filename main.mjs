@@ -1,3 +1,4 @@
+import {clockRate,climate,nextTime} from './weather.mjs'
 import {privateCar,witnesses,report,patrol,restore,status as policeStatus} from './patrol.mjs'
 import {challenge,moveDuel} from './duel.mjs'
 import {bout,tick,input,record,warning,lessons} from './boxing.mjs'
@@ -28,6 +29,7 @@ function save(){
 }
 const set=(id,txt)=>{if($(id).textContent!==txt)$(id).textContent=txt}
 function showTitle(){
+ audio.rain(0)
  audio.motor(null);active=false;close();$('title').hidden=false;$('hud').hidden=true
  $('start').innerHTML=(slot?'Continuer':'Jouer à Miraluz')+icon('go')
  set('intro',slot?'Nouvelle partie':'Depuis le prologue')
@@ -79,7 +81,7 @@ function close(){
  $('modal').hidden=true;$('paper').replaceChildren();modalExit=null
 }
 function panel(title,content,options=[],type='',exit=null,caption=''){
- audio.motor(null);close();halt();$('tip').hidden=true
+ audio.rain(0);audio.motor(null);close();halt();$('tip').hidden=true
  const modal=$('modal'),p=$('paper')
  modal.className=type;modal.hidden=false;modalExit=exit
  p.innerHTML=(caption?'<small>'+caption+'</small>':'')+'<h2 id="heading">'+title+'</h2>'+content
@@ -151,7 +153,7 @@ function boxFrame(dt){
   drive.duelist=b.rival
   advanceDrive(drive,s,h)
   moveDuel(b,s,motor,h,right,front,drive.traffic)
-  s.mins+=h*.2
+  s.mins+=h*clockRate
  }else tick(b,Math.min(dt,.1))
  if(n!==b.number||k!==b.landed)audio.tone(b.hurt?68:104,.08,.105,'triangle')
  $('energy').value=b.energy;$('boxhp').value=b.hp;$('rival').value=b.foe
@@ -168,11 +170,22 @@ function boxFrame(dt){
  }
 }
 
+function waitMenu(){
+ const options=[['Aube',365],['Midi',720],['Coucher du soleil',1112],['Nuit',1320],['Prochaine averse','rain']].map(([label,mins])=>{
+  const target=nextTime(s.mins,mins)
+  const day=Math.floor(target/1440)>Math.floor(s.mins/1440)?' demain':''
+  return [label+' · '+stamp(target)+day,()=>{
+   s.mins=target;save();close();updateHUD();last=performance.now()
+   toast(stamp(target)+' · '+climate(target).label)
+  }]
+ })
+ panel('Attendre','<p>'+stamp(s.mins)+' · '+climate(s.mins).label+'</p><p>Choisis jusqu’à quelle heure attendre ici.</p>',[...options,['Retour',settings]],'',settings,'Santa Velora')
+}
 function settings(){
  if(fight)return pauseRing()
  save()
  panel('Pause','<p>'+(s.home?'Lake Aldercrest':'Miraluz')+' · '+stamp(s.mins)+' · '+money(s.money)+'</p><p class="muted">'+(storeOK?'Partie enregistrée dans ce navigateur.':'Sauvegarde temporaire, garde cet onglet ouvert.')+' '+(mode==='3D'?'Vue 3D':'Vue en plan')+'</p>',[
- ['Reprendre',close],...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
+ ['Reprendre',close],...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
 }
 $('menu').onclick=settings
 function help(){
@@ -180,7 +193,7 @@ function help(){
  panel('Commandes','<p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.12 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.13 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -487,7 +500,7 @@ function updateHUD(){
  $('car').disabled=!!(motor.airborne||motor.windup||drive.door)
  set('carText',drive.approach?'Annuler':'Conduire')
  if(car){
-  set('where',district(s.x,s.z))
+  set('where',district(s.x,s.z)+' · '+climate(s.mins).label)
   set('clock',stamp(s.mins));set('cash',money(s.money))
   const closeBy=p&&dist(s,p)<(id==='market'?26:p.bit?18:11.2)
   set('objective',closeBy?'Descends de voiture':p?task(s,id):'Balade libre')
@@ -498,7 +511,7 @@ function updateHUD(){
   $('viewCar').hidden=mode!=='3D';$('map').hidden=false;policeHUD()
   return
  }
- set('where',s.home?'Lake Aldercrest':district(s.x,s.z))
+ set('where',s.home?'Lake Aldercrest':district(s.x,s.z)+' · '+climate(s.mins).label)
  set('clock',stamp(s.mins));set('cash',money(s.money))
  set('objective',task(s,id))
  set('distance',p?(s.home?'':p.name+' · ')+Math.round(dist(s,p))+' m':'Miraluz')
@@ -723,8 +736,9 @@ function animate(now){
  if(!active||!$('modal').hidden||document.hidden){last=now;return}
  if(touch&&now-last<28)return
  let dt=Math.min(drive.seat?.25:1.3,Math.max(0,(now-last)/1000));last=now;t+=dt
+ audio.rain(s.home||s.inside||fight&&!fight.street?0:climate(s.mins).rain)
  if(fight)return boxFrame(dt)
- if(!s.home)s.mins+=dt*.2
+ if(!s.home)s.mins+=dt*clockRate
  // Lower the render resolution on slower touch devices without resizing the HUD.
  if(touch&&mode==='3D'&&!s.home&&qualityScale>.69){
   slowTime=Math.max(0,slowTime+(dt>.049&&dt<.5?dt:-dt*.74))
