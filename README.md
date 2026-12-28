@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.16
+## Premier soir à Miraluz · Prototype 0.17
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,14 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Lola et garde-robe · V0.17
+
+À Miraluz, ouvre **Pause → Ma garde-robe → Repérer Lola**. À Las Flores, approche-toi à pied de la vitrine à rayures et choisis **Essayer**.
+
+Tourne Jayley avec les flèches et combine les coloris des trois pièces. Le débardeur coûte 3 $, le jean 5 $ et les baskets 4 $ par nouveau coloris. Les coupes restent celles du modèle initial. Les 64 combinaisons incluent la tenue de départ. L’essayage 3D nécessite WebGL.
+
+**Acheter et porter** débite uniquement les nouveautés. Les 24 $ de la chambre restent réservés avant la première nuit. **Annuler** laisse ta tenue et ton argent intacts. Pour remettre une pièce depuis la rue, ouvre **Pause → Ma garde-robe**. Les achats et la tenue portée sont enregistrés avec ta partie.
 
 ## Petits boulots et banque · V0.16
 

@@ -226,3 +226,17 @@ h1 em{display:block;color:var(--gold);font:normal 16.8cqw/.88 Marker;letter-spac
  #carview{max-height:37dvh;object-fit:contain;background:#24414b}
  .tones,.angles{margin:5px 0 8px}
 }
+.fittingRoom #paper{max-width:620px}
+.fitting{display:grid;grid-template-columns:42% 1fr;gap:18px;align-items:center;font-size:14px}
+#look{width:100%;height:auto;max-height:42dvh;object-fit:contain;display:block;border-radius:10px;background:#193b43}
+.fitting .angles button{font-size:20px;padding:4px}
+.fitting .tones button{max-width:68px}
+.fitting .tones button[aria-pressed=true]{border-color:#f6bf66;outline:2px solid #163743;outline-offset:-5px}
+#budget{font-size:13px;line-height:1.35}
+.fittingRoom .choice:disabled{opacity:.52}
+@media(max-height:460px) and (orientation:landscape){
+ .fittingRoom #paper{max-width:690px}
+ .fittingRoom .choice{width:31%;font-size:13px}
+ .fitting .tones{margin:4px 0 7px}
+ .fitting .tones button{min-height:30px}
+}

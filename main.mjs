@@ -1,3 +1,4 @@
+import {racks,wearing,owned,quote,dress} from './wardrobe.mjs'
 import {atms,gigs,workTarget,balance,runs,instruction,baggage,takeJob,progress,bankMove} from './economy.mjs'
 import {paints,inventory,prices,available,owns} from './ownership.mjs'
 import {damage,repair,zones} from './mechanics.mjs'
@@ -198,7 +199,7 @@ function settings(){
  if(fight)return pauseRing()
  save()
  panel('Pause','<p>'+(s.home?'Lake Aldercrest':'Miraluz')+' · '+stamp(s.mins)+' · '+money(s.money)+'</p><p class="muted">'+(storeOK?'Partie enregistrée dans ce navigateur.':'Sauvegarde temporaire, garde cet onglet ouvert.')+' '+(mode==='3D'?'Vue 3D':'Vue en plan')+'</p>',[
- ['Reprendre',close],...(!s.home&&!s.inside?[['Petits boulots',jobBoard],['Compte et distributeurs',account],['Mon garage',collection]]:[]),...(drive.seat?[['Diagnostic et dépannage',diagnostics]]:[]),...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
+ ['Reprendre',close],...(!s.home&&!s.inside?[['Petits boulots',jobBoard],['Compte et distributeurs',account],['Ma garde-robe',()=>wardrobe()],['Mon garage',collection]]:[]),...(drive.seat?[['Diagnostic et dépannage',diagnostics]]:[]),...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
 }
 $('menu').onclick=settings
 function help(){
@@ -206,7 +207,7 @@ function help(){
  panel('Commandes','<p><b>Véhicules</b><br>La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.16 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.17 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -326,6 +327,43 @@ function configure(id){
  preview()
 }
 
+function wardrobe(shop=false){
+ if(s.pursuit)return toast('Sème la police avant de te changer.')
+ let look=wearing(s).slice(),angle=.27
+ const html='<div class="fitting"><div><canvas id="look" width="400" height="500" aria-label="Essayage de Jayley"></canvas><div class="angles"><button id="turnL" aria-label="Tourner à gauche">↶</button><button id="turnR" aria-label="Tourner à droite">↷</button></div></div><div>'+
+  racks.map((r,k)=>'<div>'+r.label+' · <b id="garment'+k+'"></b></div><div class="tones">'+r.items.map(([name,color],i)=>shop||owned(s,k,i)?'<button data-rack="'+k+'" data-item="'+i+'" style="background:'+color+'" aria-label="'+name+'"></button>':'').join('')+'</div>').join('')+
+  '<div id="budget"></div></div></div>'
+ const confirm=()=>{
+  const cost=quote(s,look)
+  if(!dress(s,look))return
+  if(shop)finish(cost?'Tenue équipée · −'+money(cost):'Tenue équipée')
+  else{close();save();audio.blip();toast('Tenue équipée')}
+ }
+ const buttons=[['Porter la tenue',confirm]]
+ if(!shop)buttons.push(['Repérer Lola',()=>pick('lola')])
+ buttons.push(['Annuler',close])
+ panel(shop?'Lola':'Ma garde-robe',html,buttons,'showroom fittingRoom',close,shop?'Las Flores · Essayage':'Jayley Parker · Mes vêtements')
+ const accept=$('paper').querySelector('.choice')
+ function preview(){
+  const price=quote(s,look),left=available(s)-price
+  for(const el of document.querySelectorAll('[data-rack]'))el.setAttribute('aria-pressed',String(look[el.dataset.rack]===+el.dataset.item))
+  racks.forEach((r,k)=>set('garment'+k,r.items[look[k]][0]+(owned(s,k,look[k])?'':' · '+money(r.price))))
+  set('budget',shop?(left<0?'Il manque '+money(-left):'Disponible après achat · '+money(left))+(s.room?'':' · 24 $ réservés au motel'):'Retrouve les autres coloris chez Lola.')
+  accept.disabled=left<0
+  accept.innerHTML=(price?'Acheter et porter · '+money(price):'Porter la tenue')+icon('go')
+  if(mode==='3D'){
+   try{engine.tryOn($('look'),look,angle);render(0,0);return}catch(err){console.warn('Essayage',err)}
+  }
+  $('look').parentElement.hidden=true
+  document.querySelector('.fitting').style.display='block'
+ }
+ for(const el of document.querySelectorAll('[data-rack]'))el.onclick=()=>{
+  look=look.slice();look[el.dataset.rack]=+el.dataset.item;preview()
+ }
+ $('turnL').onclick=()=>{angle-=Math.PI/4;preview()}
+ $('turnR').onclick=()=>{angle+=Math.PI/4;preview()}
+ preview()
+}
 function jobBoard(){
  if(s.pursuit)return panel('Petits boulots','<p>Sème la police avant de travailler.</p>',[['Retour',close]],'',close)
  if(s.shift){
@@ -390,6 +428,7 @@ function atmMenu(id,note=''){
 function interact(id){
  if(!s.inside&&s.shift&&id===workTarget(s))return jobAtStop()
  if(Object.hasOwn(atms,id))return atmMenu(id)
+ if(id==='lola')return wardrobe(true)
  if(id==='dealer')return dealership()
  if(!s.inside&&mode==='3D'&&Object.hasOwn(counters,id))return visit(id)
  if(s.home)return playHome()
@@ -864,7 +903,7 @@ function move(dt){
 function render(dt,speed){
  if(s.inside){
   $('label').hidden=true
-  engine.draw({...s.inside,step:s.room?0:2},dt,t,speed,desk,motor,drive)
+  engine.draw({...s.inside,outfit:s.outfit,step:s.room?0:2},dt,t,speed,desk,motor,drive)
   return
  }
  let p=drive.approach||goal(s,targetId()),a

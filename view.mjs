@@ -1,3 +1,5 @@
+import {fitting} from './fitting.mjs'
+import {tailor} from './wardrobe.mjs'
 import {showroom} from './showroom.mjs'
 import {climate,lighting,shower} from './weather.mjs'
 import {pose} from './duel.mjs'
@@ -140,6 +142,8 @@ export function view(r,surface,model,mobile=false,rooms=null){
   cam.lookAt(aim)
   return cam
  }
+ const style=tailor(jay.model)
+ let booth
  function draw(s,dt,t,speed,goal,m=motion(s),d=null,b=null){
   if(!d){defaults??=vehicleState(s);d=defaults}
   const riding=!!d.seat
@@ -156,6 +160,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   home.mom.visible=s.step>=2
   if(!s.home)city.tick(dt,t,s,d,b)
   blob.visible=!riding;contacts.forEach(o=>o.visible=!riding)
+  style(s.outfit)
   jay.anchor.visible=true
   if(riding){
    jay.sit(d.fleet[d.seat],dt)
@@ -181,5 +186,5 @@ export function view(r,surface,model,mobile=false,rooms=null){
   return [v.x,v.y,v.z]
  }
  let arena,studio
- return {preview:(...args)=>{studio??=showroom(city.pool);studio(r,...args)},box:b=>{arena??=ring();arena(r,b,cam.aspect)},draw,resize,jay,city,scene,cam,homeCam,look:(v)=>pitch=clamp(pitch+v,-.15,.85),zoom:(v)=>zoom=clamp(zoom+v,2.15,6.6)}
+ return {tryOn:(...args)=>{booth??=fitting(model);booth(r,...args)},preview:(...args)=>{studio??=showroom(city.pool);studio(r,...args)},box:b=>{arena??=ring();arena(r,b,cam.aspect)},draw,resize,jay,city,scene,cam,homeCam,look:(v)=>pitch=clamp(pitch+v,-.15,.85),zoom:(v)=>zoom=clamp(zoom+v,2.15,6.6)}
 }

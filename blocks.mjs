@@ -4,7 +4,7 @@ import {lots,avenues,trees,cross} from './east.mjs'
 const {PI,sin,cos}=Math
 const plaster=0xffe6bf,night=0x203546,teal=0x147b79,red=0xc84036,lemon=0xffd079
 const fronts={
- hotel:['HOTEL ROSA',0xe88e77,0x296255],salon:['Lola',0xffc777,0x9d3542],cafe:['CAFÉ NORTE',0x69b8ac,0x1f4565],
+ hotel:['HOTEL ROSA',0xe88e77,0x296255],salon:['Lola   •   MODA',0xffc777,0x9d3542],cafe:['CAFÉ NORTE',0x69b8ac,0x1f4565],
  florist:['FLORISTA',0xd88c76,0x217651],suites:['LOS ARCOS',0xefdfba,0xb05d43],market:['MERCADO  LAS  FLORES',0xf3b754,red],
  bakery:['PANADERÍA',0xf7cb84,0x225661],post:['CORREOS',0x94c3bf,0x124b70],
  gym:['SANTA LUZ   •   BOXING CLUB',0xb3563f,night],bank:['BANCO VELORA',0xdfd5bd,0x29696c],
@@ -127,7 +127,19 @@ export function extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,g
    }
    if(j!==front||!name)continue
    const span=Math.min(L-.61,Math.max(4,name.length*.63))
-   if(isMarket||isGym||key==='cafe'||key==='florist'||key==='bakery'){
+   if(key==='salon'){
+    for(const side of [-1,1]){
+     for(let i=0;i<3;i++){
+      const u=side*(2.15+i*1.12),c=[0xd54e33,0x15928c,0x30323b][i]
+      bar(q,[u,2.4,.33],[u-.36,2.15,.33],.022,lemon)
+      bar(q,[u,2.4,.33],[u+.36,2.15,.33],.022,lemon)
+      box(q,u,1.66,.35,.65,.82,.09,c)
+      for(const k of [-1,1])box(q,u+.237*k,2.09,.35,.16,.29,.09,c)
+     }
+     sign(q,side*5.96,1.7,.32,1.74,1.18,'$ 3 +','#a33438','#fff4d3')
+    }
+   }
+   if(isMarket||isGym||key==='salon'||key==='cafe'||key==='florist'||key==='bakery'){
     const n=Math.round(L/.6)
     for(let i=0;i<n;i++){
      let u=(i-(n-1)/2)*L/n,tone=i%2?plaster:trim
