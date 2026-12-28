@@ -1,3 +1,4 @@
+import {atms,gigs,workTarget,balance,runs,instruction,baggage,takeJob,progress,bankMove} from './economy.mjs'
 import {paints,inventory,prices,available,owns} from './ownership.mjs'
 import {damage,repair,zones} from './mechanics.mjs'
 import {clockRate,climate,nextTime} from './weather.mjs'
@@ -197,7 +198,7 @@ function settings(){
  if(fight)return pauseRing()
  save()
  panel('Pause','<p>'+(s.home?'Lake Aldercrest':'Miraluz')+' · '+stamp(s.mins)+' · '+money(s.money)+'</p><p class="muted">'+(storeOK?'Partie enregistrée dans ce navigateur.':'Sauvegarde temporaire, garde cet onglet ouvert.')+' '+(mode==='3D'?'Vue 3D':'Vue en plan')+'</p>',[
- ['Reprendre',close],...(!s.home&&!s.inside?[['Mon garage',collection]]:[]),...(drive.seat?[['Diagnostic et dépannage',diagnostics]]:[]),...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
+ ['Reprendre',close],...(!s.home&&!s.inside?[['Petits boulots',jobBoard],['Compte et distributeurs',account],['Mon garage',collection]]:[]),...(drive.seat?[['Diagnostic et dépannage',diagnostics]]:[]),...(!s.home&&!s.pursuit&&!drive.door&&!motor.airborne&&!motor.vault&&(!drive.seat||Math.abs(drive.fleet[drive.seat].speed)<.3)?[['Attendre · '+climate(s.mins).label,waitMenu]]:[]),...(drive?.seat&&!drive.door&&!s.pursuit?[['Replacer la voiture',recoverCar]]:[]),...(!s.home&&!s.inside&&mode==='3D'?[['Repérer la salle de boxe',()=>pick('gym')]]:[]),['Carnet et plan',journal],[audio.on()?'Couper le son':'Activer le son',()=>{toggle();settings()}],['Commandes',help],['Retour au titre',showTitle]],'',close,'Forty Bucks')
 }
 $('menu').onclick=settings
 function help(){
@@ -205,7 +206,7 @@ function help(){
  panel('Commandes','<p><b>Véhicules</b><br>La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.15 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.16 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -325,7 +326,70 @@ function configure(id){
  preview()
 }
 
+function jobBoard(){
+ if(s.pursuit)return panel('Petits boulots','<p>Sème la police avant de travailler.</p>',[['Retour',close]],'',close)
+ if(s.shift){
+  const job=gigs[s.shift.id]
+  const quit=()=>panel('Quitter le boulot ?','<p>Tu ne seras pas payé pour ce service. Ta progression dans l’histoire reste intacte.</p>',[
+   ['Continuer le boulot',()=>pick(null)],['Abandonner',()=>{delete s.shift;finish('Service annulé')}]
+  ],'',jobBoard)
+  return panel(job.title,'<p>'+job.brief+'</p><p><b>'+instruction(s)+' · '+poi[workTarget(s)].name+'</b></p>',[
+   ['Reprendre le boulot',()=>pick(null)],['Abandonner…',quit]
+  ],'',close,'Étape '+(s.shift.index+1)+' / '+job.route.length+' · '+money(job.pay))
+ }
+ const options=Object.entries(gigs).map(([id,j])=>[j.title+' · '+money(j.pay),()=>panel(j.title,
+  '<p>'+j.brief+'</p><p>Départ · '+poi[j.route[0]].name+'<br>Paie en espèces · '+money(j.pay)+'</p>',
+  [['Accepter',()=>{if(takeJob(s,id))finish(instruction(s))}],['Retour',jobBoard]],'',jobBoard,'Services terminés · '+runs(s,id))])
+ panel('Petits boulots','<p>Choisis un service. Une fois payé, tu retrouveras ton objectif précédent dans l’histoire.</p>',options,'',close,'Miraluz · Offres du jour')
+}
+function jobAtStop(error=false){
+ const step=s.shift,job=gigs[step.id],place=poi[workTarget(s)].name
+ function submit(answer){
+  if(!progress(s,poi,step,answer)){
+   if(s.shift===step&&step.id==='bags')return jobAtStop(true)
+   return close()
+  }
+  if(s.shift&&step.id==='bags'){save();audio.blip();return jobAtStop()}
+  if(s.shift)return finish(instruction(s)+' · '+poi[workTarget(s)].name)
+  finish()
+  panel(job.title,'<p>Service terminé. Tu as maintenant <b>'+money(s.money)+'</b> en poche.</p>',[
+   ['Reprendre ma route',close],['Autre boulot',jobBoard]
+  ],'',close,'Paie reçue · +'+money(job.pay))
+ }
+ if(step.id==='bags'){
+  const {board,city}=baggage(s)
+  return panel('Étiquette · '+city,'<p>'+board.map((name,i)=>'Quai '+(i+1)+' — '+name).join('<br>')+'</p>'+(error?'<p>Ce car ne va pas à '+city+'. Vérifie le tableau.</p>':''),
+   board.map((_,i)=>['Quai '+(i+1),()=>submit(i+1)]),'',close,'Gare · Valise '+(step.index+1)+' / 4')
+ }
+ panel(place,'<p>'+job.brief+'</p>',[[instruction(s),()=>submit()]],'',close,job.title+' · '+(step.index+1)+' / '+job.route.length)
+}
+function funds(){
+ return '<p>En poche · '+money(s.money)+'<br>En banque · <b>'+money(balance(s))+'</b></p>'+(s.room?'':'<p class="muted">24 $ restent en poche pour la chambre.</p>')
+}
+function account(){
+ const history=(s.statement||[]).map(r=>stamp(r.mins)+' · '+(gigs[r.title]?.title|| (r.title==='deposit'?'Dépôt':'Retrait'))+' · '+money(Math.abs(r.sum))).join('<br>')
+ const choices=Object.keys(atms).sort((a,b)=>dist(s,poi[a])-dist(s,poi[b])).map(id=>[poi[id].name+' · '+Math.round(dist(s,poi[id]))+' m',()=>pick(id)])
+ panel('Mon compte',funds()+'<p>Les achats se règlent en espèces. Choisis un distributeur pour t’y rendre.</p>'+(history?'<p class="muted">'+history+'</p>':''),choices,'',settings,'Jayley Parker · Dernières opérations')
+}
+function atmMenu(id,note=''){
+ const back=()=>atmMenu(id)
+ function amounts(deposit){
+  const limit=deposit?available(s):balance(s)
+  const options=[...new Set([1,5,10,limit])].filter(n=>n<=limit).map(n=>[(n===limit?'Tout · ':'')+money(n),()=>{
+   if(!bankMove(s,id,deposit?n:-n))return back()
+   save();updateHUD();audio.blip();atmMenu(id,(deposit?'Dépôt':'Retrait')+' confirmé · '+money(n))
+  }])
+  panel(deposit?'Déposer':'Retirer',funds(),options,'',back,poi[id].name)
+ }
+ const choices=[]
+ if(available(s)>0)choices.push(['Déposer',()=>amounts(true)])
+ if(balance(s)>0)choices.push(['Retirer',()=>amounts(false)])
+ choices.push(['Terminer',()=>finish()])
+ panel(poi[id].name,funds()+(note?'<p>'+note+'</p>':''),choices,'',()=>finish(),'Banco · Sans frais')
+}
 function interact(id){
+ if(!s.inside&&s.shift&&id===workTarget(s))return jobAtStop()
+ if(Object.hasOwn(atms,id))return atmMenu(id)
  if(id==='dealer')return dealership()
  if(!s.inside&&mode==='3D'&&Object.hasOwn(counters,id))return visit(id)
  if(s.home)return playHome()
@@ -439,9 +503,10 @@ function journal(island){
  let items=[s.film===1?'Consigne n° 36':s.film===2?'Pellicule de Tomás':s.film===4?'Photo de la jetée':s.film===3?'Reçu de Tomás':null,s.runTape===2?'Cassette du combat':s.runTape===3?'Reçu de Radio Sol':null,s.room?'Clé n° 12':'Sac de sport',s.ticket?'Pass Velora':null,s.meal?'Reçu du Bluebird':null,s.job==='carry'?'Colis de 45 tours':null].filter(Boolean).join(' · ')
  let id=targetId()
  let wide=typeof island==='boolean'?island:s.z< -48||!!stopsOutside[id]
- const tabs='<div class="regions"><button id="town" aria-pressed="'+!wide+'">Miraluz</button><button id="isle" aria-pressed="'+wide+'">Île · '+total(s)+'/4</button></div>'
+ const tabs='<div class="regions"><button id="town" aria-pressed="'+!wide+'">Miraluz</button><button id="isle" aria-pressed="'+wide+'">Île · '+total(s)+'/4</button><button id="extras">Boulots</button></div>'
  const canvas=wide?'<canvas id="island" width="968" height="868" aria-label="Santa Velora"></canvas>':'<canvas id="atlas" width="940" height="534" aria-label="Plan de Miraluz"></canvas>'
- panel(wide?'Santa Velora':'Miraluz',tabs+'<div class="spread">'+canvas+'<div><small>'+(id?'Prochaine étape':'Balade libre')+'</small><p><b>'+task(s,id)+'</b></p><div id="places"></div><p class="muted">Choisis une adresse pour déplacer le repère.</p></div></div><p>'+items+'<br>'+money(s.money)+' · '+stamp(s.mins)+'</p>'+(s.choice!==-1?'<p class="muted">'+(s.call?'Tu as appelé la maison. ':reasons[s.choice])+'</p>':''),[['Reprendre',close]],'plan',close,'Carnet de Jayley')
+ panel(wide?'Santa Velora':'Miraluz',tabs+'<div class="spread">'+canvas+'<div><small>'+(id?'Prochaine étape':'Balade libre')+'</small><p><b>'+task(s,id)+'</b></p><div id="places"></div><p class="muted">Choisis une adresse pour déplacer le repère.</p></div></div><p>'+items+'<br>'+money(s.money)+' · Banque '+money(balance(s))+' · '+stamp(s.mins)+'</p>'+(s.choice!==-1?'<p class="muted">'+(s.call?'Tu as appelé la maison. ':reasons[s.choice])+'</p>':''),[['Reprendre',close]],'plan',close,'Carnet de Jayley')
+ $('extras').onclick=jobBoard
  $('town').onclick=()=>journal(false)
  $('isle').onclick=()=>journal(true)
  for(let [name,p] of Object.entries(poi).filter(([name,p])=>wide?p.bit||name==='station':!p.bit).sort(([a],[b])=>Number(b===id)-Number(a===id))){
@@ -604,6 +669,7 @@ function updateHUD(){
  }else if(!walking&&near==='pier'&&s.runTape===3)label='Voir Tomás'
  else if(!walking&&near==='station'&&s.film===1)label='Voir le chauffeur'
  else if(mode==='3D'&&near&&Object.hasOwn(counters,near)&&!walking)label='Entrer'
+ if(!room&&!walking&&s.shift&&near===workTarget(s))label=s.shift.id==='bags'?'Trier':s.shift.index?'Livrer':'Récupérer'
  policeHUD()
  if(s.pursuit&&!walking)label='Poursuite'
  if($('act').dataset.label!==label){$('act').dataset.label=label;$('act').innerHTML=(!near&&!walking?icon('flag'):'')+label}

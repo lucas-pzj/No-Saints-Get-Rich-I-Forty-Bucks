@@ -345,6 +345,17 @@ export function world(scene,surface,mobile,rooms){
  for(let x of [-.465,.465]){box(phone,x,1.09,0,.055,2.18,.97,0x408696,glass);box(phone,x,1.1,.46,.085,2.2,.09,cream)}
  box(phone,0,1.32,-.24,.49,.81,.3,navy);box(phone,0,1.29,-.079,.25,.26,.06,0x969da4)
  bar(phone,[-.21,1.15,.06],[-.21,1.56,.06],.104,red)
+ for(const [x,z,a] of [[-12.65,27,pi/2],[111,8.38,0]]){
+  const atm=group(city,x,0,z,a)
+  box(atm,0,1.12,0,1.22,2.24,.62,0x123549,paint)
+  sign(atm,0,1.98,.33,1.17,.36,'BANCO  $','#06776f','#fff7cf')
+  box(atm,0,1.18,.32,1.06,1.11,.07,0xb7b9ac,paint)
+  box(atm,-.13,1.43,.37,.65,.44,.05,0x172b32)
+  box(atm,-.13,1.43,.40,.54,.34,.02,0x65e5aa,lit)
+  box(atm,.36,1.46,.37,.23,.06,.05,0x16252b)
+  box(atm,-.08,.78,.37,.64,.1,.05,0x102325)
+  for(let i=0;i<12;i++)box(atm,-.23+.11*(i%3),1.15-.065*Math.floor(i/3),.38,.085,.05,.05,0x283e45)
+ }
  const districts=extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,glass,surf,floor,roadMat,paving,palm,windows,random,bake})
  const leaves=[];city.traverse(o=>{if(o.keep){o.updateWorldMatrix(true,false);leaves.push(o.geometry.clone().applyMatrix4(o.matrixWorld))}})
  bake(city)

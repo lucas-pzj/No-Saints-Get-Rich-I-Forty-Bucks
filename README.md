@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.15
+## Premier soir à Miraluz · Prototype 0.16
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,18 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Petits boulots et banque · V0.16
+
+À Miraluz, ouvre **Pause → Petits boulots** ou **Carnet → Boulots**. Choisis un service et descends du véhicule pour interagir à chaque repère.
+
+- **Au bon quai** rapporte 4 $ pour quatre valises à la gare. Vérifie le tableau des départs à chaque service.
+- **Service du soir** rapporte 9 $ pour la livraison des repas du Bluebird au motel puis à la salle de boxe.
+- **Le dernier ferry** rapporte 15 $ pour transporter des pièces de Calle 8 Motor à Port Calderhook.
+
+Chaque service est rejouable. La progression se sauvegarde à chaque étape. Un abandon annule la paie de ce service et rétablit le guidage de l’histoire.
+
+**Pause → Compte et distributeurs** affiche les six dernières opérations de banque et de paie. Choisis la gare ou Santa Luz pour placer un repère. Les dépôts et les retraits sont gratuits. Les commerces prennent les espèces et Jayley garde 24 $ en poche pour sa première nuit.
 
 ## Calle 8 Motor et garage personnel · V0.15
 
