@@ -266,7 +266,7 @@ function physics(s,d,h,input,wet){
  if(d.leaving&&abs(c.speed)<.32)leave(s,d)
 }
 export function advanceDrive(d,s,dt,input={}){
- d.patrol=s.pursuit||null
+ d.patrol=s.pursuit?.call>0?null:s.pursuit||null
  if(s.home||dt<=0)return
  const wet=d.seat||d.door?climate(s.mins).wet:0
  let n=Math.ceil(dt*120),h=dt/n

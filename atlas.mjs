@@ -123,7 +123,7 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
   if(mini&&!home&&dist(s,target)>(d?.seat?26:19.8)){let m=(d?.seat?26:19.8)/dist(s,target);x=s.x+(x-s.x)*m;z=s.z+(z-s.z)*m}
   pin(x,z,r*1.24,target.icon,gold)
  }
- if(!home&&s.pursuit){
+ if(!home&&s.pursuit&&!(s.pursuit.call>0)){
   for(const cop of [s.pursuit,s.pursuit.officer]){
    if(!cop)continue
    const scale=mini?Math.min(1,(d?.seat?26:19)/Math.max(.1,dist(s,cop))):1

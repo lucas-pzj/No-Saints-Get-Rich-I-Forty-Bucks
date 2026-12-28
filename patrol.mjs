@@ -39,14 +39,14 @@ function dispatch(s,d){
  }
  return {...origins.find(o=>dist(o,s)>25),angle:0}
 }
-export function report(s,d,count){
+export function report(s,d,count,call=0){
  const old=s.pursuit
  if(!count&&!old?.seen)return false
  if(old){
   if(old.cool>0)return false
   old.cool=3;old.level=Math.min(3,old.level+1);old.lost=0;old.target={x:s.x,z:s.z}
  }else{
-  s.pursuit={...dispatch(s,d),level:1,seen:false,age:0,lost:0,stop:0,cool:2,target:{x:s.x,z:s.z}}
+  s.pursuit={...dispatch(s,d),call,level:1,seen:false,age:0,lost:0,stop:0,cool:2,target:{x:s.x,z:s.z}}
  }
  return true
 }
@@ -64,11 +64,16 @@ export function restore(s){
  const p=s.pursuit
  if(!p)return
  if(s.home||s.inside||![1,2,3].includes(p.level)||![p.x,p.z,p.angle,p.age,p.lost,p.cool,p.stop,p.target?.x,p.target?.z].every(Number.isFinite)||!node(p.target))delete s.pursuit
- else s.pursuit={...p,target:{...p.target},route:null,officer:p.officer&&pass(p.officer.x,p.officer.z)?{...p.officer,route:null}:null}
+ else s.pursuit={...p,call:Number.isFinite(p.call)?clamp(p.call,0,3):0,target:{...p.target},route:null,officer:p.officer&&pass(p.officer.x,p.officer.z)?{...p.officer,route:null}:null}
 }
 export function patrol(s,d,h){
  const p=s.pursuit
  if(!p)return
+ if(p.call>0){
+  p.call=Math.max(0,p.call-h)
+  if(!p.call)return 'dispatched'
+  return
+ }
  p.age+=h;p.cool=Math.max(0,p.cool-h)
  const gap=dist(s,p)
  if(d.seat)p.officer=null

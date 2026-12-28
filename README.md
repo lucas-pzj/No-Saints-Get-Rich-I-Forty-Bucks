@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.18
+## Premier soir à Miraluz · Prototype 0.19
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,14 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Dans les rues de Miraluz · V0.19
+
+Au début d’une partie en 3D, avance vers June et Mae devant la gare. Une dispute éclate sur le trottoir. Approche-toi, puis touche **Intervenir** ou appuie sur **T**. Tu peux calmer le jeu ou écouter la suite. Les dialogues sont sous-titrés. Les autres passants peuvent aussi se disputer quand leurs chemins se croisent.
+
+Après une collision ou un vol de voiture, les passants à moins de 18 m qui voient la scène peuvent donner l’alerte. Le nom du témoin apparaît pendant les 2,5 secondes qui précèdent le départ de la patrouille. Les automobilistes peuvent toujours signaler un incident directement. Un braquage déclenche l’alarme du commerce et fait fuir les passants proches.
+
+Le signalement en cours reste enregistré dans la sauvegarde. Les déplacements et les discussions de rue reprennent à leur position initiale au chargement.
 
 ## Braquages et poursuites · V0.18
 

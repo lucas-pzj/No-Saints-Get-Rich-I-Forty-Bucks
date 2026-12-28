@@ -1,4 +1,5 @@
-import {findPath} from './game.mjs'
+import {social,walkLane} from './crowd.mjs'
+import {findPath,pass} from './game.mjs'
 import {bystander} from './duel.mjs'
 import {landscape} from './scenery.mjs'
 import {streetEdge} from './motion.mjs'
@@ -640,9 +641,22 @@ export function world(scene,surface,mobile,rooms){
  }
  for(let i=0;i<10;i++)person((i%2===0?-1:1)*(7.9+random()*1.8),-43+i*9,(i%3?-1:1),i)
  for(let [i,x] of [45.4,58.4,89.3,102.6,148.4].entries())person(x,-28+i*13,i%2?1:-1,i+10)
+ // A pair meet near the station, away from the bench.
+ Object.assign(walkers[6],{x:-10.44,z:30.2,dir:1})
+ Object.assign(walkers[8],{x:-11.16,z:32.6,dir:-1})
+ const starts=walkers.map(({x,z,dir,phase})=>({x,z,dir,phase}))
+ function resetCrowd(){
+  walkers.forEach((w,i)=>{
+   Object.assign(w,starts[i],{lane:starts[i].x,rest:0,quiet:0,chats:0,path:null,pair:null,fear:null,dueling:false})
+   w.g.position.set(w.x,0,w.z)
+   w.g.rotation.y=w.dir>0?0:pi
+   for(const a of w.limbs)a.glove.visible=false
+  })
+ }
+ resetCrowd()
  const staff={}
  for(const [id,index] of [['vinyl',15],['motel',17],['diner',18]])staff[id]=person(0,-2.91,1,index)
- for(const [x,z,i] of [[-30,15.92,16],[73,2.65,21],[118,-24.5,20],[-11.6,31.9,22]])person(x,z,1,i)
+ for(const [x,z,i] of [[-30,15.92,16],[73,2.65,21],[118,-24.5,20],[-12.12,34.9,22]])person(x,z,1,i)
  function idle(w,pos,t,dt){
   const dx=pos.x-w.x,dz=pos.z-w.z
   w.g.rotation.y=turn(w.g.rotation.y,Math.hypot(dx,dz)<5?Math.atan2(dx,dz):0,1-Math.exp(-dt*5))
@@ -712,7 +726,8 @@ export function world(scene,surface,mobile,rooms){
   }
  }
  function tick(dt,t,pos,drive,b=null){
-  police(pos.pursuit,t)
+  police(pos.pursuit?.call>0?null:pos.pursuit,t)
+  social(walkers,pos,dt,b)
   outside.step(pos)
   districts[0].visible=pos.x<154
   districts[1].visible=pos.x>(mobile?0:-20)
@@ -725,6 +740,7 @@ export function world(scene,surface,mobile,rooms){
   }
   for(let w of residents)if(!Object.values(staff).includes(w))idle(w,pos,t,dt)
   for(let w of walkers){
+   for(const a of w.limbs)a.arm.rotation.z=0
    if(b&&w.index===b.rival.index){opponent(w,pos,b);continue}
    if(w.dueling){
     w.dueling=false
@@ -744,26 +760,36 @@ export function world(scene,surface,mobile,rooms){
     if(delta<.055)w.path.shift()
     continue
    }
-   const flee=bystander(w,pos,b,dt)
-   w.body.rotation.x=0
-   if(Math.abs(w.z)>46)w.dir=w.z>0?-1:1
-   const talking=!flee&&!drive.seat&&Math.hypot(w.x-pos.x,w.z-pos.z)<2.35
-   w.rest=clamp(w.rest+dt*(talking?5:-3),0,1)
-   if(!flee)w.z+=dt*w.dir*w.speed*(1-w.rest)
-   w.phase+=dt*4.86*(flee?2:w.speed)*(1-w.rest)
+   const dodgeFight=bystander(w,pos,b,dt)
+   const caller=w.fear?.call>0,flee=dodgeFight||!!w.fear&&!caller
+   const other=w.pair?.people.find(a=>a!==w)
+   const speaking=other&&w.pair.people[Math.floor(w.pair.time/2.5)%2]===w
+   const talking=!flee&&!caller&&!other&&!drive.seat&&dist(w,pos)<2.35
+   const face=caller?w.fear:other||(talking?pos:null)
+   w.body.rotation.x=flee?.17:0
+   w.rest=flee?0:clamp(w.rest+dt*(face?5:-3),0,1)
+   const pace=flee?3.15:w.speed
+   if(!dodgeFight&&!other&&!caller)walkLane(w,dt*pace*(1-w.rest))
+   w.phase+=dt*(flee?10.4:4.86*pace)*(1-w.rest)
    let step=w.phase,move=sin(step)*(1-w.rest)
    let rel=Math.abs(pos.z-w.z),dx=w.x-pos.x
    let dodge=Math.sign(dx||1)*Math.max(0,1-Math.max(0,rel-(drive.seat?3.5:1.6))/1.8)*Math.max(0,(drive.seat?2.16:1.26)-Math.abs(dx))
-   w.g.position.set(w.x+dodge,streetEdge(w.x,w.z)<0?-.105:0,w.z)
+   w.g.position.set(pass(w.x+dodge,w.z,false,.22)?w.x+dodge:w.x,streetEdge(w.x,w.z)<0?-.105:0,w.z)
    w.body.rotation.y=.097*move
    w.body.position.y=-.018+.016*cos(step*2)
    w.g.visible=(!mobile||rel<33)&&(rel>3.9||Math.abs(w.g.position.x-pos.x)>.84)
-   w.g.rotation.y=turn(w.g.rotation.y,talking?Math.atan2(pos.x-w.g.position.x,pos.z-w.z):w.dir>0?0:pi,1-Math.exp(-dt*6))
+   w.g.rotation.y=turn(w.g.rotation.y,face?Math.atan2(face.x-w.g.position.x,face.z-w.z):w.dir>0?0:pi,1-Math.exp(-dt*6))
    for(let a of w.limbs){
     a.elbow.rotation.x=0;a.arm.rotation.y=0
     let knee=.045+.56*Math.max(0,cos(step)*a.k)**1.68*(1-w.rest)
-    a.arm.rotation.x=move*a.k*.33-.074
-    a.leg.rotation.x=-move*a.k*.384-.48*knee
+    a.arm.rotation.x=move*a.k*(flee?.72:.33)-.074
+    if(flee)a.elbow.rotation.x=-1.24
+    if(caller||speaking){
+     a.arm.rotation.z=a.k*(caller?.58:.32)
+     a.arm.rotation.x=caller?(a.k>0?-2.29:-.62):-.7+.32*sin(t*7+a.k)
+     a.elbow.rotation.x=caller?-.5:-1.12+.3*sin(t*5)
+    }
+    a.leg.rotation.x=-move*a.k*(flee?.68:.384)-.48*knee
     a.shin.rotation.x=knee
    }
   }
@@ -775,5 +801,5 @@ export function world(scene,surface,mobile,rooms){
   if(car)u.carBeam.value.set(car.x,car.z,sin(car.angle),cos(car.angle))
   else u.carBeam.value.set(0,0,0,0)
  }
- return {root,tick,weather,staff,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
+ return {root,tick,resetCrowd,weather,staff,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
 }

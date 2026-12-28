@@ -1,3 +1,4 @@
+import {react,delayCall,crowdLine,breakUp,nameOf} from './crowd.mjs'
 import {atDesk,beginRaid,tills,pending,emptyFor} from './register.mjs'
 import {racks,wearing,owned,quote,dress} from './wardrobe.mjs'
 import {atms,gigs,workTarget,balance,runs,instruction,baggage,takeJob,progress,bankMove} from './economy.mjs'
@@ -208,7 +209,7 @@ function help(){
  panel('Commandes','<p><b>Véhicules</b><br>La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.18 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.19 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 $('trailer').onclick=()=>{
  panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
 }
@@ -217,6 +218,7 @@ async function start(initial){
  busy=true;close();$('loading').hidden=false;halt();s={...initial};restore(s);drive=vehicleState(s);motor=motion(s);chosen=!s.home&&Object.hasOwn(poi,s.pin)?s.pin:null;run=false;lastRadar=lastGuide=-10;$('sprint').setAttribute('aria-pressed','false')
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  await prepare()
+ if(mode==='3D')engine.city.resetCrowd()
  const room=s.inside
  if(room){
   if(mode==='3D'&&!drive.seat&&!s.home&&Object.hasOwn(counters,room.store)&&dist(s,poi[room.store])<1.8&&insideOK(room.x,room.z)&&Number.isFinite(room.angle))motor=motion(room)
@@ -284,6 +286,7 @@ function demand(){
 }
 function flee(){
  if(!alarm(s,drive))return
+ if(mode==='3D')react(engine.city.walkers,s,false)
  motor=motion(s);halt();redirect();save()
  audio.siren(.06)
  toast(pending(s)?'Butin · '+money(pending(s))+' · Sème la police':'Tu es sorti sans argent · Police alertée')
@@ -639,11 +642,13 @@ for(const button of document.querySelectorAll('[data-pad]')){
  button.onpointerup=button.onpointercancel=button.onlostpointercapture=release
 }
 function incident(theft){
- const people=mode==='3D'?engine.city.walkers.filter(w=>w.g.visible).map(w=>w.g.position):[]
- const count=witnesses(s,drive,people)
- if(report(s,drive,count)){
+ const {caller,count}=mode==='3D'?react(engine.city.walkers,s,!s.pursuit):{count:0}
+ const totalSeen=count+witnesses(s,drive)
+ if(report(s,drive,totalSeen,caller?delayCall:0)){
   $('tip').hidden=true
-  toast((count?count+' témoin'+(count>1?'s':''):'Patrouille')+' · '+(theft?'Vol signalé':'Collision signalée'))
+  if(caller)s.pursuit.caller=caller.index
+  toast(caller?nameOf(caller)+' · « Appelez la police ! »':(totalSeen?totalSeen+' témoin'+(totalSeen>1?'s':''):'Patrouille')+' · '+(theft?'Vol signalé':'Collision signalée'))
+  save()
  }else if(theft&&!s.pursuit)toast('Aucun témoin · Vol non signalé')
 }
 let sirenAt=0
@@ -651,6 +656,13 @@ function policeHUD(){
  const p=s.pursuit
  $('mission').classList.toggle('wanted',!!p)
  if(!p)return
+ if(p.call>0){
+  const caller=engine?.city.walkers[p.caller]
+  set('where',caller?nameOf(caller)+' donne l’alerte':'Témoin')
+  set('objective','Signalement en cours')
+  set('distance','Police alertée dans '+Math.ceil(p.call)+' s')
+  return
+ }
  set('where','Police · '+Math.round(dist(s,p.officer||p))+' m')
  set('objective',policeStatus(p)+(pending(s)?' · '+money(pending(s)):''))
  set('distance',p.stop>.05?'Éloigne-toi':p.lost>0?'Reste hors de vue':'Sème la patrouille')
@@ -682,6 +694,13 @@ function talk(){
  if(s.inside)return demand()
  const w=contact()
  if(!w||!active||!$('modal').hidden)return
+ if(w.pair){
+  const [a,b]=w.pair.people
+  return panel(nameOf(a)+' et '+nameOf(b),'<p>« '+w.pair.lines[0]+' »</p><p>« '+w.pair.lines[1]+' »</p>',[
+   ['Calmer le jeu',()=>{breakUp(w);close();toast(nameOf(b)+' · « OK, on en reparle demain. »');updateHUD()}],
+   ['Les laisser discuter',close]
+  ],'',close,'Dans la rue')
+ }
  const {name,id,text}=localInfo(w,s)
  s.met=(s.met||0)|(1<<w.index)
  s.angle=Math.atan2(w.g.position.x-s.x,w.z-s.z)
@@ -697,7 +716,10 @@ $('talk').onclick=talk
 function updateHUD(){
  const w=contact()
  $('talk').hidden=!w
- if(w)set('talk','Parler · '+localInfo(w,s).name)
+ if(w)set('talk',w.pair?'Intervenir':'Parler · '+localInfo(w,s).name)
+ const line=mode==='3D'&&!drive.seat&&$('toast').hidden?crowdLine(engine.city.walkers,s):''
+ $('streetLine').hidden=!line
+ if(line)set('streetLine',line)
  let id=targetId(),p=goal(s,id),near=nearby()
  const car=drive.fleet[drive.seat]
  $('hud').classList.toggle('riding',!!car)
@@ -975,6 +997,7 @@ function animate(now){
   if(!s.pursuit)continue
   const loot=pending(s)
   const outcome=patrol(s,drive,dt/n)
+  if(outcome==='dispatched'){toast('Patrouille en route');save();updateHUD()}
   if(outcome==='caught'){
    save();updateHUD()
    panel('Interpellation',(loot?'<p>La police a saisi les '+money(loot)+' du braquage.</p>':'')+'<p>Le contrôle a duré 30 minutes. Tu peux reprendre ton trajet. Ton argent et tes missions sont conservés.</p>',[['Reprendre',close]],'',close,'Police de Miraluz')
@@ -982,7 +1005,7 @@ function animate(now){
   }
   if(outcome==='escape'){save();toast(loot?'Recherche levée · +'+money(loot):'Recherche levée');updateHUD()}
  }
- if(s.pursuit&&t>=sirenAt){
+ if(s.pursuit&&!(s.pursuit.call>0)&&t>=sirenAt){
   const gain=.055*clamp(1-dist(s,s.pursuit)/55,0,1)
   if(gain>.001)audio.siren(gain)
   sirenAt=t+.86

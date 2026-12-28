@@ -19,7 +19,7 @@ export function closestLocal(walkers,pos){
  let nearest=null,best=2.25
  for(const w of walkers){
   const d=Math.hypot(w.g.position.x-pos.x,w.g.position.z-pos.z)
-  if(w.g.visible&&d<best){nearest=w;best=d}
+  if(!w.fear&&!w.path?.length&&w.g.visible&&d<best){nearest=w;best=d}
  }
  return nearest
 }
