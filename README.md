@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.19
+## Premier soir à Miraluz · Prototype 0.20
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,14 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Miraluz après la tombée du jour · V0.20
+
+Dans **Pause → Attendre**, sélectionne **Nuit** ou **Prochaine averse**. Observe les vitrines près de la gare, puis traverse Las Flores jusqu’à Santa Luz. La lumière des commerces et des lampadaires colore le trottoir, les murs et la tenue de Jayley. Les fenêtres des étages ont des stores, des rideaux et des éclairages différents.
+
+Les avenues ont désormais leurs propres traces de pneus, bordures et zones humides. Les passages piétons portent des marques d’usure. La carte d’éclairage de la ville occupe 448 Kio et se calcule au chargement.
+
+![Quatre vues du moteur 3D de Miraluz sans interface, avec les réglages mobiles](docs/miraluz-v020.jpg)
 
 ## Dans les rues de Miraluz · V0.19
 

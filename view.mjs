@@ -1,3 +1,4 @@
+import {streetTint} from './citylight.mjs'
 import {fitting} from './fitting.mjs'
 import {tailor} from './wardrobe.mjs'
 import {showroom} from './showroom.mjs'
@@ -148,6 +149,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   return cam
  }
  const style=tailor(jay.model)
+ const tint=streetTint(jay.model,city.glowMap)
  let booth
  function draw(s,dt,t,speed,goal,m=motion(s),d=null,b=null){
   if(!d){defaults??=vehicleState(s);d=defaults}
@@ -166,6 +168,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   if(!s.home)city.tick(dt,t,s,d,b)
   blob.visible=!riding;contacts.forEach(o=>o.visible=!riding)
   style(s.outfit)
+  tint(s.x,s.z,w&&!riding?w.lamps:0)
   jay.anchor.visible=true
   if(riding){
    jay.sit(d.fleet[d.seat],dt)

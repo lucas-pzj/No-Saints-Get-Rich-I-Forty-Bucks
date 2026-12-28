@@ -39,6 +39,7 @@ function terrain(m,kind,uniforms){
   shader.vertexShader='varying vec3 place;\n'+shader.vertexShader.replace('#include <project_vertex>',worldProject)
   shader.fragmentShader=`varying vec3 place;
   uniform sampler2D speck;
+  uniform sampler2D cityGlow;
   uniform sampler2D mirrorMap;
   uniform mat4 mirrorVP;
   uniform vec4 climate;
@@ -54,6 +55,8 @@ function terrain(m,kind,uniforms){
    float age=1.0-smoothstep(0.,.85,wall.y+.27*gr.g);
    outgoingLight*=.99+(gr.r-.5)*.24+(gr.b-.5)*.18+(gr.g-.5)*.25+(stain-.5)*.35-age*.5;
    outgoingLight+=vec3(.014,.007,.004)*gr.g;
+   vec3 wash=texture2D(cityGlow,(place.xz+vec2(48.,64.))/vec2(224.,128.)).rgb;
+   outgoingLight+=wash*lighting*diffuseColor.rgb*(1.-smoothstep(2.,6.,place.y));
   `:`
    vec2 p=place.xz;
    vec3 m0=texture2D(speck,p*vec2(.089,.078)).rgb;
@@ -61,7 +64,10 @@ function terrain(m,kind,uniforms){
    vec3 m2=texture2D(speck,p*.53).rgb;
    vec3 V=normalize(cameraPosition-place);
    float graze=pow(1.-clamp(V.y,.0,1.),3.);
-   float gutter=1.-smoothstep(.15,.83,abs(abs(p.x)-5.68));
+   float avenue=min(abs(p.x-52.),min(abs(p.x-96.),abs(p.x-142.)));
+   float lane=min(abs(p.x),avenue);
+   float curb=lane-(p.x>28.?5.:6.);
+   float gutter=1.-smoothstep(.15,.83,abs(curb+.32));
    float moist=m0.g*.63+m1.g*.31+m2.b*.06;
    float gloss=smoothstep(.525,.608,moist+gutter*.185+.084*climate.w)*(.25+.75*climate.w);
    vec4 q=mirrorVP*vec4(place,1.);
@@ -76,26 +82,24 @@ function terrain(m,kind,uniforms){
    float grain=m1.r*.4+m0.r*.6;
    float patina=(moist-.5)*.83+(grain-.5)*.67+(m2.b-.5)*.25;
    `+(kind==='tarmac'?`
-   float track=smoothstep(.0,.3,abs(abs(abs(p.x)-1.93)-.65));
-   float border=1.-smoothstep(.04,.23,abs(abs(p.x)-5.9));
+   float track=smoothstep(.0,.3,abs(abs(lane-1.93)-.65));
+   float border=1.-smoothstep(.04,.23,abs(curb+.1));
    outgoingLight*=clamp(.84+patina+track*.15-border*.42-gloss*.58,.22,1.37);
    float spec=.061+(.18+gloss*.43)*graze+gloss*.22;
    outgoingLight=mix(outgoingLight,refl,spec*.73);
    outgoingLight+=vec3(1.,.53,.18)*h*(.04+gloss*.69+.25*graze)*(.36+grain);
    `:`
-   float edge=(1.-smoothstep(0.,.53,abs(abs(p.x)-6.04)));
+   float edge=(1.-smoothstep(0.,.53,abs(curb-.04)));
    float base=1.-smoothstep(0.,2.55,abs(abs(p.x)-13.));
-   float band=1.-smoothstep(0.,1.4,abs(abs(p.x)-6.68));
+   float band=1.-smoothstep(0.,1.4,abs(curb-.68));
    gloss*=.3+.64*band;
    outgoingLight*=clamp(.97+patina*.86-.31*edge-.27*base-.49*gloss,.28,1.29);
    outgoingLight+=refl*(.037+graze*.082+gloss*.35);
    outgoingLight+=vec3(1.,.52,.23)*h*(.044+.24*gloss)*(.3+grain);
    `)
   if(kind!=='plaster')code+=`
-   float dz=min(min(abs(p.y-31.),abs(p.y+38.)),abs(abs(p.y)-7.));
-   vec2 street=vec2(abs(p.x)-4.17,dz);
-   float pool=exp(-dot(street,street)*.093);
-   outgoingLight+=lighting*vec3(.39,.21,.076)*pool*(.81+.38*gloss);
+   vec3 streetLight=texture2D(cityGlow,(p+vec2(48.,64.))/vec2(224.,128.)).rgb;
+   outgoingLight+=lighting*streetLight*(.59+.42*gloss)*(.82+.4*grain);
    vec2 carOffset=p-carBeam.xy;
    float ahead=dot(carOffset,carBeam.zw);
    float width=abs(dot(carOffset,vec2(carBeam.w,-carBeam.z)));

@@ -4,7 +4,14 @@ import {tailor} from './wardrobe.mjs'
 export function fitting(asset){
  const room=new T.Scene(),eye=new T.PerspectiveCamera(29,1,.05,30)
  room.background=new T.Color(0x193b43)
- const figure=clone(asset.scene),style=tailor(figure)
+ const figure=clone(asset.scene)
+ figure.traverse(o=>{
+  if(o.isMesh&&o.material.emissive){
+   o.material=o.material.clone()
+   o.material.emissive.set(0)
+  }
+ })
+ const style=tailor(figure)
  const mixer=new T.AnimationMixer(figure)
  mixer.clipAction(asset.animations[0]).play()
  mixer.update(.4)

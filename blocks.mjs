@@ -10,7 +10,7 @@ const fronts={
  gym:['SANTA LUZ   •   BOXING CLUB',0xb3563f,night],bank:['BANCO VELORA',0xdfd5bd,0x29696c],
  auto:['CALLE  8   MOTOR',0x75939c,0xa52d34],radio:['RADIO SOL   97.7 FM',0xf2ba95,teal],east:['',0x80a5a7,night]
 }
-export function extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,glass,surf,floor,roadMat,paving,palm,windows,random,bake}){
+export function extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,glass,surf,floor,roadMat,paving,stripes,palm,windows,random,bake}){
  const base=group(city.parent),districts=[group(city.parent),group(city.parent)]
  function island(l,r,t,b){
   const x=(l+r)/2,z=(t+b)/2,w=r-l,d=b-t
@@ -32,18 +32,18 @@ export function extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,g
  }
  for(let x of avenues){
   for(let z=-49;z<49;z+=3.5)if(cross.every(([v])=>Math.abs(v-z)>5.4)){
-   box(base,x,-.104,z,.125,.012,2,lemon)
-   for(let k of [-1,1])box(base,x+4.57*k,-.106,z,.08,.012,2.9,plaster)
+   box(base,x,-.104,z,.125,.012,2,lemon,stripes)
+   for(let k of [-1,1])box(base,x+4.57*k,-.106,z,.08,.012,2.9,plaster,stripes)
   }
   for(const [z] of cross){
    for(let i=-4;i<=4;i++)for(let k of [-1,1]){
     if(x===142&&k===1&&Math.abs(z)>30||x===52&&k===-1&&Math.abs(z)>30)continue
-    box(base,x+k*6.43,-.105,z+i*.87,1.96,.012,.46,plaster)
+    box(base,x+k*6.43,-.105,z+i*.87,1.96,.012,.46,plaster,stripes)
    }
   }
  }
  for(const [z] of cross)for(let x=Math.abs(z)>30?57.5:31;x<143;x+=3.8)
-  if(avenues.every(v=>Math.abs(x-v)>8))box(base,x,-.105,z,2.38,.011,.094,lemon)
+  if(avenues.every(v=>Math.abs(x-v)>8))box(base,x,-.105,z,2.38,.011,.094,lemon,stripes)
  for(let x=32;x<159;x+=3.76)for(const z of [-49.5,49.5]){
   if(z<0&&Math.abs(x-142)<10)continue
   box(base,x,.3,z,3.8,.89,.54,0xc0ad99)
@@ -126,6 +126,18 @@ export function extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,g
     }
    }
    if(j!==front||!name)continue
+   // Tile kickplates, shop shades and period window air conditioners.
+   for(let y of [.23,.47])box(q,0,y,.07,L-.06,.026,.032,plaster)
+   for(let i=0;i<n;i++){
+    const u=(i-(n-1)/2)*bay
+    box(q,u,3.012,.27,bay-.12,.056,.38,trim)
+    box(q,u,2.97,.41,bay-.26,.032,.069,lemon,lit)
+    if(i%3===0&&h>8){
+     box(q,u,4.76,.41,.92,.44,.49,0x948b7d)
+     box(q,u,4.75,.663,.78,.31,.028,0x3b4146)
+     for(let k=0;k<4;k++)box(q,u,4.64+.073*k,.689,.76,.026,.036,0xe2d6c1)
+    }
+   }
    const span=Math.min(L-.61,Math.max(4,name.length*.63))
    if(key==='salon'){
     for(const side of [-1,1]){

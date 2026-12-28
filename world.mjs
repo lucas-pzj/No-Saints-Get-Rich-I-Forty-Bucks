@@ -1,3 +1,4 @@
+import {lightMap,roadPaint,apartmentWindows,roomSeed} from './citylight.mjs'
 import {social,walkLane} from './crowd.mjs'
 import {findPath,pass} from './game.mjs'
 import {bystander} from './duel.mjs'
@@ -14,6 +15,7 @@ const pi=Math.PI,sin=Math.sin,cos=Math.cos,vec=(...p)=>new T.Vector3(...p),color
 const cream=0xffedcd,navy=0x203040,sea=0x1e7174,red=0xc94b38,pink=0xff8368,ice=0x88e9db
 export function world(scene,surface,mobile,rooms){
  const surf=surfaces(mobile)
+ surf.uniforms.cityGlow={value:lightMap()}
  let seed=8357,random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),choose=a=>a[Math.floor(random()*a.length)]
  function texture(w,h,draw,wrap=1){
   let c=surface(w,h);draw(c.getContext('2d'),w,h)
@@ -46,10 +48,11 @@ export function world(scene,surface,mobile,rooms){
    if(geo.index){if(!geoCache.has(geo))geoCache.set(geo,geo.toNonIndexed());geo=geoCache.get(geo)}
    let g=geo.clone();g.applyMatrix4(tmp.multiplyMatrices(inv,o.matrixWorld))
    let rgb=color(o.tint),n=g.attributes.position.count,clr=new Float32Array(n*3)
+   if(m===windows)g.setAttribute('roomKey',new T.BufferAttribute(new Float32Array(n).fill(roomSeed(o.matrixWorld)),1))
    for(let i=0;i<n;i++){
     const Y=g.attributes.position.getY(i)
     let factor=m.isMeshBasicMaterial?1:(.67+.33*clamp((Y+.05)/1.64,0,1))
-    if(m===paving||m===roadMat)factor=1
+    if(m===paving||m===roadMat||m===stripes)factor=1
     clr[i*3]=rgb.r*factor;clr[i*3+1]=rgb.g*factor;clr[i*3+2]=rgb.b*factor
    }
    g.setAttribute('color',new T.BufferAttribute(clr,3))
@@ -68,6 +71,7 @@ export function world(scene,surface,mobile,rooms){
    c.fillRect(random()*w,random()*h,random()*2+.4,random()*1.75+.3)
   }
  }
+ const stripes=roadPaint(surf.uniforms)
  const roadMat=new T.MeshStandardMaterial({map:texture(512,512,(c,w,h)=>{
  c.fillStyle='#48474c';c.fillRect(0,0,w,h);scatter(c,w,h,41500)
  for(let i=0;i<55;i++){c.fillStyle='rgba(6,23,30,.034)';c.fillRect(random()*w,0,random()*21+2,h)}
@@ -80,6 +84,20 @@ export function world(scene,surface,mobile,rooms){
  for(let x=0;x<512;x+=128)for(let y=0;y<512;y+=128){
  c.fillStyle=choose(['#b9a698','#bea99b','#c7b2a1','#c4b5aa','#c1ad9f']);c.fillRect(x+1,y+1,126.5,126.5)
  c.fillStyle='#36282925';c.fillRect(x+1,y+1,126,2);c.fillRect(x+1,y+1,2,126);c.fillStyle='#ffedde77';c.fillRect(x+1,y+126,126,1);c.fillRect(x+126,y+1,1,126)}
+ // Chipped paving joints, aggregate and repaired corners.
+ let grainSeed=76
+ const grit=()=>((grainSeed=Math.imul(grainSeed,1664525)+1013904223>>>0)/4294967296)
+ for(let i=0;i<420;i++){
+  const vertical=i%2,u=Math.floor(grit()*4)*128+(grit()-.5)*6,v=grit()*512
+  c.fillStyle=i%3?'#44373055':'#f8e9dd77'
+  c.fillRect(vertical?u:v,vertical?v:u,1+grit()*3,1+grit()*3)
+ }
+ for(const [x,y,dir] of [[128,46,1],[384,269,-1],[256,403,-1]]){
+  c.strokeStyle='#503e3255';c.lineWidth=1.15;c.beginPath();c.moveTo(x,y)
+  let a=x,b=y
+  for(let n=0;n<16;n++){a+=dir*grit()*5;b+=grit()*6-1;c.lineTo(a,b)}
+  c.stroke()
+ }
  scatter(c,w,h,24500)}),vertexColors:true})
  function floor(p,x,z,w,d,y,mat,sc=5.8){
  let g=new T.PlaneGeometry(w,d);let uv=g.attributes.uv
@@ -107,6 +125,7 @@ export function world(scene,surface,mobile,rooms){
   for(let y=0;y<52;y+=6)c.fillRect(0,y,w,2)
   c.fillStyle='#fff0c51f';c.beginPath();c.moveTo(122,0);c.lineTo(119,111);c.lineTo(28,192);c.lineTo(0,192);c.fill()
  })})
+ apartmentWindows(windows,surf.uniforms.lighting)
  function pane(p,x,y,z,w,h,a=cream,room=-1,variant=0){
   let show=room>=0&&interiors
   if(show){
@@ -151,16 +170,16 @@ export function world(scene,surface,mobile,rooms){
     if(link)box(city,side*30.645,-.05,z+a*d/2,2.71,.14,.17,0xe4c6a6)
    }
   }
-  box(city,side*.11,-.109,0,.074,.009,109,0xe3aa52)
+  box(city,side*.11,-.109,0,.074,.009,109,0xe3aa52,stripes)
   if(side<0)box(city,side*31.95,.26,0,.35,.68,100,cream)
   for(let k=-49;k<49;k+=4){
    if(side<0)box(city,side*31.9,.55,k,.51,1.3,.51,0xd3c0a3)
    if(side<0)box(city,side*31.9,1.23,k,.61,.09,.61,cream)
-   if(Math.abs(k-17)>4&&Math.abs(k+20)>4)box(city,side*3.71,-.107,k,.095,.01,2.4,0xdccbb3)
+   if(Math.abs(k-17)>4&&Math.abs(k+20)>4)box(city,side*3.71,-.107,k,.095,.01,2.4,0xdccbb3,stripes)
   }
   for(let z of [17,-19.75]){
-   for(let j=0;j<10;j++)box(city,-5.45+j*1.21,-.104,z+side*2.9,.66,.01,1.88,0xe9dcc9)
-   box(city,side*2,-.102,z+side*4.65,3.8,.01,.28,cream)
+   for(let j=0;j<10;j++)box(city,-5.45+j*1.21,-.104,z+side*2.9,.66,.01,1.88,0xe9dcc9,stripes)
+   box(city,side*2,-.102,z+side*4.65,3.8,.01,.28,cream,stripes)
   }
  }
  const frondMap=texture(512,256,(c,w,h)=>{
@@ -357,7 +376,7 @@ export function world(scene,surface,mobile,rooms){
   box(atm,-.08,.78,.37,.64,.1,.05,0x102325)
   for(let i=0;i<12;i++)box(atm,-.23+.11*(i%3),1.15-.065*Math.floor(i/3),.38,.085,.05,.05,0x283e45)
  }
- const districts=extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,glass,surf,floor,roadMat,paving,palm,windows,random,bake})
+ const districts=extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,glass,surf,floor,roadMat,paving,stripes,palm,windows,random,bake})
  const leaves=[];city.traverse(o=>{if(o.keep){o.updateWorldMatrix(true,false);leaves.push(o.geometry.clone().applyMatrix4(o.matrixWorld))}})
  bake(city)
  const fronds=new T.Mesh(mergeGeometries(leaves),leaf);fronds.castShadow=true;city.add(fronds)
@@ -801,5 +820,5 @@ export function world(scene,surface,mobile,rooms){
   if(car)u.carBeam.value.set(car.x,car.z,sin(car.angle),cos(car.angle))
   else u.carBeam.value.set(0,0,0,0)
  }
- return {root,tick,resetCrowd,weather,staff,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
+ return {root,glowMap:surf.uniforms.cityGlow.value,tick,resetCrowd,weather,staff,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
 }
