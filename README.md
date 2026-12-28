@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.17
+## Premier soir à Miraluz · Prototype 0.18
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,20 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Braquages et poursuites · V0.18
+
+En 3D, entre à pied dans un commerce et rejoins le comptoir. Appuie sur **Braquer…** ou sur **T**, puis confirme. Tu peux renoncer sans conséquence avant la confirmation.
+
+| Commerce | Employé | Ouverture de la caisse | Butin |
+|---|---|---:|---:|
+| Diner Bluebird | Dot | 3 s | 7 $ |
+| Disques Maréa | Inés | 4 s | 10 $ |
+| Motel Palmera | Raúl | 5 s | 14 $ |
+
+Pendant que le vendeur ouvre le tiroir, **Fuir sans butin** déclenche une recherche à une étoile. Si tu attends, Jayley sort automatiquement avec le butin et deux étoiles. Sème la police pour toucher l’argent. Une arrestation te coûte 30 minutes en jeu et le butin en cours. Tu gardes tes économies et tes missions.
+
+La caisse reste vide trois heures en jeu après chaque tentative confirmée. Les services habituels du commerce restent accessibles. La sauvegarde enregistre le compte à rebours, la poursuite et le délai de chaque caisse.
 
 ## Lola et garde-robe · V0.17
 

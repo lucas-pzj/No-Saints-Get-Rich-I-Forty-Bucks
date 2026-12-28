@@ -1,3 +1,4 @@
+import {exitRaid,secureLoot} from './register.mjs'
 import {dist,buildings,turn,clamp,pass,findPath} from './game.mjs'
 import {lots,roadPath} from './east.mjs'
 import {closest} from './island.mjs'
@@ -49,6 +50,16 @@ export function report(s,d,count){
  }
  return true
 }
+export function alarm(s,d){
+ const raid=exitRaid(s)
+ if(!raid)return false
+ report(s,d,1)
+ if(raid.full){
+  s.pursuit.loot=raid.id
+  s.pursuit.level=2
+ }
+ return true
+}
 export function restore(s){
  const p=s.pursuit
  if(!p)return
@@ -69,7 +80,7 @@ export function patrol(s,d,h){
   p.target={x:s.x,z:s.z};p.lost=0
  }else if(p.age>2)p.lost+=h
  if(p.lost>=delay(p)){
-  delete s.pursuit;s.escapes=(s.escapes||0)+1;return 'escape'
+  secureLoot(s);delete s.pursuit;s.escapes=(s.escapes||0)+1;return 'escape'
  }
  if(!p.route?.length||p.refresh<=0){
   p.route=road(p,p.target)

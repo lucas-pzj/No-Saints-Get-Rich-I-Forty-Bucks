@@ -3,7 +3,7 @@ export const counters={motel:'Prendre la chambre',vinyl:'Parler à Inés',diner:
 export const desk={x:0,z:-.85}
 export const insideOK=(x,z)=>Math.abs(x)<=4.94&&z>=-1.08&&z<=3.16&&(Math.abs(x)<2.57||Math.abs(z-.63)<.69)
 export function shops(surface){
- const root=new T.Group(),rooms={},mats=new Map(),cube=new T.BoxGeometry(),round=new T.CylinderGeometry(.5,.5,1,20)
+ const root=new T.Group(),drawers={},rooms={},mats=new Map(),cube=new T.BoxGeometry(),round=new T.CylinderGeometry(.5,.5,1,20)
  const cream=0xffe6b9,brass=0xc99758,wood=0x663832,ink=0x212433
  for(const [id,title,accent,trim] of [['motel','PALMERA',0x127774,0xf18d64],['vinyl','MARÉA',0x492c56,0xf19c32],['diner','BLUEBIRD',0x296780,0xd94743]]){
   const g=rooms[id]=new T.Group();root.add(g)
@@ -86,7 +86,13 @@ export function shops(surface){
    list.forEach((m,i)=>{m.updateMatrix();batch.setMatrixAt(i,m.matrix);g.remove(m)})
    batch.castShadow=list.some(m=>m.castShadow);batch.receiveShadow=true;g.add(batch)
   }
+  const drawer=drawers[id]=new T.Group()
+  drawer.position.set(1.63,1.22,-1.91)
+  g.add(drawer)
+  const tray=box(0,0,0,.7,.073,.51,ink)
+  drawer.add(tray)
+  for(let i=0;i<3;i++)drawer.add(box((i-1)*.21,.048,.11,.17,.03,.24,0x70a481))
   label(0,.015,2.98,2.2,.51,'SORTIE','#222639','#ffe5bb').rotation.x=-Math.PI/2
  }
- return {root,rooms,show(id){for(let key in rooms)rooms[key].visible=id===key}}
+ return {root,rooms,show(id,reaction=0){if(drawers[id])drawers[id].position.z=-1.91+.53*Math.max(0,Math.min(1,(reaction-.58)*4));for(let key in rooms)rooms[key].visible=id===key}}
 }

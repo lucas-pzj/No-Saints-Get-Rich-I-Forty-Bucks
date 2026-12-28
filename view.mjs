@@ -61,6 +61,11 @@ export function view(r,surface,model,mobile=false,rooms=null){
   Object.assign(homeCam,{left:-fw/2,right:fw/2,bottom:-fw/(2*a),top:fw/(2*a),near:.04,far:80});homeCam.position.set(.5,16,14);homeCam.lookAt(0,0,0);homeCam.updateProjectionMatrix()
  }
  function camera(s,dt,m){
+  if(s.reaction){
+   cam.position.set(-1.96,2.1,.68)
+   cam.lookAt(.53,1.28,-2.16)
+   return cam
+  }
   if(s.home)return homeCam
   let yaw=s.yaw
   aim.set(s.x,1.34+trackY+.36*(pitch-.136),s.z)
@@ -156,7 +161,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   sun.position.set(x+(s.home?23:10.8),s.home?31:15,z-(s.home?40:50));sun.target.position.set(x,0,z)
   const w=s.home?null:climate(s.mins)
   if(w)city.weather(w,lighting(sun,ambient,fog,w),t,d.fleet[d.seat])
-  stores.show(s.store);city.service(s.store,s,t,dt);home.root.visible=s.home===true
+  stores.show(s.store,s.reaction);city.service(s.store,s,t,dt);home.root.visible=s.home===true
   home.mom.visible=s.step>=2
   if(!s.home)city.tick(dt,t,s,d,b)
   blob.visible=!riding;contacts.forEach(o=>o.visible=!riding)

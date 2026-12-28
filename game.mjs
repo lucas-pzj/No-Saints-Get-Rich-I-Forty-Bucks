@@ -1,3 +1,4 @@
+import {validRegisters,proceeds} from './register.mjs'
 import {lola,validClothes,clothingCost} from './wardrobe.mjs'
 import {atms,validAccount,workTarget,earnings,balance,instruction} from './economy.mjs'
 import {validGarage,spent,available} from './ownership.mjs'
@@ -138,5 +139,5 @@ export const calls=[
  [['Maman','Je suis rentrée avec Ruth. Elle a pris deux rues de plus pour vérifier que personne ne nous suivait.'],['Jayley','Tu lui diras merci.'],['Maman','Je lui dirai quand elle aura fini de piquer dans ton gâteau. Tu as un toit, au moins ?'],['Jayley','Chambre douze. Et la mer, si je me penche beaucoup.']]
 ]
 export function valid(s){
- return s?.version===2&&validGarage(s)&&validAccount(s)&&validClothes(s)&&(s.film===undefined||s.runTape===3&&[1,2,3,4].includes(s.film))&&(s.stamps===undefined||Number.isInteger(s.stamps)&&s.stamps>=0&&s.stamps<=15)&&Number.isInteger(s.step)&&s.step>=0&&s.step<5&&Number.isInteger(s.choice)&&s.choice>=((s.home&&s.step>=4)||s.call?0:-1)&&s.choice<3&&[s.x,s.z,s.mins,s.yaw,s.angle,s.money].every(Number.isFinite)&&pass(s.x,s.z,s.home)&&['auto','carry','none','done'].includes(s.job)&&(!s.call||s.room)&&(!s.home||!s.room)&&(s.job==='none'||s.call)&&[undefined,0,1,2,3].includes(s.runTape)&&(!s.runTape||['done','auto'].includes(s.job))&&s.money+balance(s)===earnings(s)-spent(s)-clothingCost(s)+(s.film===3?5:0)+(s.runTape===3?15:0)+40-24*s.room-6*s.meal-10*s.ticket+(s.job==='auto'?8:s.job==='done'?12:0)
+ return s?.version===2&&validGarage(s)&&validAccount(s)&&validClothes(s)&&validRegisters(s)&&(s.film===undefined||s.runTape===3&&[1,2,3,4].includes(s.film))&&(s.stamps===undefined||Number.isInteger(s.stamps)&&s.stamps>=0&&s.stamps<=15)&&Number.isInteger(s.step)&&s.step>=0&&s.step<5&&Number.isInteger(s.choice)&&s.choice>=((s.home&&s.step>=4)||s.call?0:-1)&&s.choice<3&&[s.x,s.z,s.mins,s.yaw,s.angle,s.money].every(Number.isFinite)&&pass(s.x,s.z,s.home)&&['auto','carry','none','done'].includes(s.job)&&(!s.call||s.room)&&(!s.home||!s.room)&&(s.job==='none'||s.call)&&[undefined,0,1,2,3].includes(s.runTape)&&(!s.runTape||['done','auto'].includes(s.job))&&s.money+balance(s)===earnings(s)+proceeds(s)-spent(s)-clothingCost(s)+(s.film===3?5:0)+(s.runTape===3?15:0)+40-24*s.room-6*s.meal-10*s.ticket+(s.job==='auto'?8:s.job==='done'?12:0)
 }

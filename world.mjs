@@ -651,7 +651,20 @@ export function world(scene,surface,mobile,rooms){
   for(const a of w.limbs)a.arm.rotation.x=-.13+.078*sin(t*1.6+a.k+w.index)
  }
  function service(id,pos,t,dt){
-  if(staff[id])idle(staff[id],pos,t,dt)
+  const w=staff[id]
+  if(!w)return
+  idle(w,pos,t,dt)
+  const f=pos.reaction||0
+  const raised=Math.min(1,f*6),reach=Math.max(0,Math.min(1,(f-.28)*3))
+  w.g.position.x=reach*(id==='motel'?1.26:1.04)
+  w.body.rotation.x=reach*(id==='vinyl'?.18:.33)
+  w.body.position.y-=reach*.08
+  for(const a of w.limbs){
+   const extend=id==='diner'&&a.k<0?0:reach
+   a.arm.rotation.z=a.k*raised*(1-extend)*.72
+   a.arm.rotation.x+=(-1.37*raised+.4*extend)
+   a.elbow.rotation.x=-1.52*raised+1.29*extend
+  }
  }
  function opponent(w,p,b){
   w.dueling=true
