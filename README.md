@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.20
+## Premier soir à Miraluz · Prototype 0.21
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -12,8 +12,16 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 
 - **Jouer à Miraluz** commence à la gare. Lors du premier appel, un souvenir te permet de choisir ce que Jayley a raconté à sa mère.
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
-- **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les deux caméras du jeu, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
+- **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les vues extérieure et capot, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Au volant · V0.21
+
+Monte dans une voiture en 3D. Depuis la vue extérieure, touche deux fois l’icône caméra ou appuie deux fois sur **V** pour passer par le capot et t’installer derrière le volant. Une pression de plus rétablit la vue extérieure. En marche arrière, la caméra reprend du recul. Une sauvegarde dans la voiture conserve la vue choisie.
+
+Les huit véhicules jouables partagent un tableau de bord analogique. À gauche, le compteur indique la vitesse en km/h. À droite, le compte-tours indique les milliers de tours par minute. Les essuie-glaces s’activent sous la pluie. Les carrosseries ont reçu de nouvelles calandres et des détails de capot, de coffre et de pare-chocs.
+
+![Rendus 3D sans interface en format paysage, de jour, sous la pluie, de nuit et en vue extérieure](docs/conduite-v021.jpg)
 
 ## Miraluz après la tombée du jour · V0.20
 
@@ -185,7 +193,7 @@ Depuis la gare, choisis **Conduire**. Jayley rejoint la voiture garée la plus p
 | Braquer | Flèches de gauche et de droite | Q ou A, D ou ← et → |
 | Freiner puis reculer | Maintenir Frein après l’arrêt | Maintenir S ou ↓ |
 | Frein à main | Frein à main | Espace |
-| Vue extérieure ou capot | Icône caméra | V |
+| Vue extérieure, capot ou conducteur | Icône caméra | V |
 | Regarder autour du véhicule | Glisser sur la rue en vue extérieure | Glisser avec la souris |
 | Choisir une destination | Carnet | M |
 

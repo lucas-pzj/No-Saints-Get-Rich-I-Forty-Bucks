@@ -483,7 +483,7 @@ export function world(scene,surface,mobile,rooms){
   sh.rotation.x=-pi/2
  }
  // Bevelled outline at each height includes sloped bonnet and boot ends.
- function shell(g,rings,tint,material){
+ function shell(g,rings,tint,material,cap=true){
   let verts=[],uv=[]
   const contour=([y,w,f,b,r,tilt=0])=>[
    [-w+r,y-tilt,f],[w-r,y-tilt,f],[w,y,f-r],[w,y,b+r],
@@ -498,7 +498,7 @@ export function world(scene,surface,mobile,rooms){
    }
    a=b
   }
-  for(let j=1;j<7;j++){verts.push(...a[0],...a[j],...a[j+1]);uv.push(0,0,1,0,1,1)}
+  if(cap)for(let j=1;j<7;j++){verts.push(...a[0],...a[j],...a[j+1]);uv.push(0,0,1,0,1,1)}
   let geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
@@ -744,6 +744,7 @@ export function world(scene,surface,mobile,rooms){
    a.leg.rotation.x=-f*.57;a.shin.rotation.x=Math.max(0,f)*.91
   }
  }
+ let conditions
  function tick(dt,t,pos,drive,b=null){
   police(pos.pursuit?.call>0?null:pos.pursuit,t)
   social(walkers,pos,dt,b)
@@ -752,7 +753,7 @@ export function world(scene,surface,mobile,rooms){
   districts[1].visible=pos.x>(mobile?0:-20)
   sky.position.set(pos.x,0,pos.z)
   seaMotion(t);ocean.map.offset.set(t*.008,t*.003)
-  pool.step(drive)
+  pool.step(drive,conditions)
   for(let i=0;i<traffic.length;i++){
    const npc=drive.traffic[i]
    traffic[i].g.position.z=traffic[i].z=npc.z
@@ -814,6 +815,7 @@ export function world(scene,surface,mobile,rooms){
   }
  }
  function weather(w,dir,t,car){
+  conditions=w
   const u=surf.uniforms
   u.climate.value.set(w.daylight,w.noon,w.cloud,w.wet)
   u.solar.value.copy(dir);u.roadTime.value=t;u.lighting.value=w.lamps

@@ -98,6 +98,15 @@ export function view(r,surface,model,mobile=false,rooms=null){
  let mode=null,defaults=null,highPrev=3
  function chase(s,d,dt){
   const c=d.fleet[d.seat],v=Math.abs(c.speed),rev=d.look||c.gear<0&&v>.35
+  if(d.view===2&&!rev){
+   const body=city.pool.list[d.seat].body
+   body.localToWorld(cam.position.set(.406,1.173,-.111))
+   body.localToWorld(aim.set(.406,-.94,10))
+   cam.fov=cam.aspect<1?86:Math.max(66,Math.min(86,129/cam.aspect))
+   cam.updateProjectionMatrix();cam.lookAt(aim)
+   cam.rotateZ(-c.roll*.67)
+   return cam
+  }
   const hood=d.view===1&&!rev
   const aimYaw=hood?Math.PI-c.angle:s.yaw+(rev?Math.PI:0)
   const x=Math.sin(aimYaw),z=-Math.cos(aimYaw),height=c.y
@@ -172,7 +181,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   jay.anchor.visible=true
   if(riding){
    jay.sit(d.fleet[d.seat],dt)
-   jay.anchor.visible=d.view!==1||!!d.look||d.fleet[d.seat].gear<0
+   jay.anchor.visible=d.view===0||!!d.look||d.fleet[d.seat].gear<0&&Math.abs(d.fleet[d.seat].speed)>.35
   }else{
    jay.update(dt,s,m,t);if(b)jay.fightPose(pose(b));grounding(s,m,dt)
    if(d.door){

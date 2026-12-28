@@ -1,3 +1,4 @@
+import {cockpit} from './cockpit.mjs'
 import {paints as swatches,inventory} from './ownership.mjs'
 import {damage,deform} from './mechanics.mjs'
 import * as T from 'three'
@@ -10,6 +11,7 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
  const enamel=new T.MeshStandardMaterial({roughness:.27,metalness:.29,vertexColors:true,side:T.DoubleSide})
  clearcoat(enamel)
  const mirror=glazing(new T.MeshStandardMaterial({color:0x78949e,metalness:.25,roughness:.17,transparent:true,opacity:.48,depthWrite:false,vertexColors:true,side:T.DoubleSide}))
+ const windscreen=glazing(mirror.clone());windscreen.side=T.FrontSide
  const black=0x14141b,trim=0x23252b,silver=0xd7d3c7,amber=0xf08a23
  const pal=[0xad281a,0x309786,0x264967,0xba7a38,0xc34029,0x23615b]
  const paints=[0xffb358,0xeee7c9,0xc7a869,0xffe6cc,0xffecba,0xb6d0bc]
@@ -74,10 +76,10 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
   for(let k of [-1,1])for(let f of [-1,1])footprint(shade,k*.884,1.42*f,.84,1.12,.021)
   bake(shade)
   box(body,0,.382,0,1.55,.411,4.59,black)
-  box(body,0,.568,.021,1.721,.449,4.642,coat,paint)
-  shell(body,[[.68,.948,2.38,-2.36,.129],[.755,.967,2.37,-2.36,.136,.021],[.837,.923,2.22,-2.28,.116,.067],[.887,.851,1.13,-1.62,.145]],coat,enamel)
+  box(body,0,.508,.021,1.721,.342,4.642,coat,paint)
+  shell(body,[[.68,.948,2.38,-2.36,.129],[.755,.967,2.37,-2.36,.136,.021],[.837,.923,2.22,-2.28,.116,.067],[.887,.851,1.13,-1.62,.145]],coat,enamel,false)
   shell(body,[[roof-.04,.747,front+.066,end-.04,.093],[roof+.014,.721,front,end,.1],[roof+.034,.618,front-.182,end+.14,.12]],custom?stripe:type===3?0xffe0b0:coat,enamel)
-  plane(body,0x263345,mirror,[-.815,.885,1.095],[.815,.885,1.095],[.724,roof,front],[-.724,roof,front])
+  plane(body,0x263345,windscreen,[-.815,.885,1.095],[.815,.885,1.095],[.724,roof,front],[-.724,roof,front])
   plane(body,0x263440,mirror,[.818,.897,-1.679],[-.818,.897,-1.679],[-.701,roof,end],[.701,roof,end])
   box(body,0,.892,-1.691,1.626,.031,.042,black);box(body,0,.892,1.095,1.61,.024,.044,black)
   for(let k of [-1,1]){
@@ -136,10 +138,37 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
    box(body,X(.425),.447,-.21,.527,.133,.672,0x4c3430)
    box(body,X(.392),.765,-1.126,.648,.205,.28,0x29272b)
   }
-  box(body,0,.889,-.32,1.636,.017,2.638,0x231e21)
+  box(body,0,.686,-.32,1.636,.018,2.638,0x231e21)
+  box(body,0,.878,-1.45,1.62,.02,.46,0x29272b)
+  box(body,0,.878,.914,1.62,.02,.416,0x231e21)
+  box(body,0,.711,-.088,.224,.255,1.025,0x332725)
+  box(body,0,.846,.088,.173,.018,.247,trim)
+  bar(body,[0,.832,.098],[0,.94,.06],.025,silver,paint)
+  box(body,0,.952,.06,.073,.054,.064,black)
+  for(const k of [-1,1]){
+   box(body,k*.818,.731,-.2,.09,.306,1.802,0x312c29)
+   box(body,k*.778,.816,-.077,.063,.043,.417,0x54443b)
+   box(body,k*.777,.852,.253,.023,.024,.153,silver,paint)
+   box(body,k*.38,roof-.044,front-.118,.537,.033,.171,0x322c29)
+  }
+  box(body,0,roof-.023,(front+end)/2,1.42,.022,front-end,0x36302f)
   box(body,0,.722,.721,1.64,.282,.404,trim)
+  for(const k of [-1,1])box(body,k*.803,.887,.402,.055,.025,1.24,trim)
   box(body,0,.844,.487,1.577,.099,.151,0x322721)
-  add(body,rim,.406,.834,.271,.871,.871,.861,black).rotation.x=.268
+  // Stamped bonnet ridges and ventilation at the foot of the screen.
+  for(const k of [-1,1]){
+   bar(body,[k*.472,.894,1.14],[k*.549,.841,2.185],.014,classic?silver:coat,paint)
+   for(let j=0;j<7;j++)box(body,k*(.121+j*.041),.886,1.239,.019,.012,.137,trim).rotation.x=.054
+   box(body,k*.637,.81,-1.994,.385,.018,.023,trim)
+   box(body,k*.674,.309,2.428,.21,.057,.032,0xf4c888,lit)
+   box(body,k*.819,.302,-2.425,.111,.04,.019,0x9e2619,lit)
+   for(let j=0;j<4;j++)box(body,k*.425,.999+j*.022,-.686,.24,.007,.008,0x64493c)
+   box(body,k*.437,.934,-1.157,.316,.122,.151,0x46342e)
+  }
+  if(!classic){
+   shell(body,[[.867,.323,1.77,1.22,.04],[.914,.286,1.65,1.27,.047]],coat,enamel)
+   box(body,0,.891,1.719,.46,.029,.012,black).rotation.x=-.35
+  }
   for(let f of [-1,1]){
    const face=new T.Group();face.position.z=f*2.38;face.rotation.y=f<0?PI:0
    box(face,0,.325,0,1.813,.136,.074,trim)
@@ -148,7 +177,13 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
    box(face,0,.502,.087,1.853,.019,.02,silver,paint)
    box(face,0,.634,.012,1.847,.232,.033,black)
    if(f===1){
-    for(let i=0;i<6;i++)box(face,0,.563+.027*i,.039,.76,.011,.012,0xafaba6,paint)
+    if(classic){
+     for(let i=-9;i<=9;i++)box(face,i*.039,.64,.04,.013,.177,.024,silver,paint)
+    }else for(let i=0;i<6;i++)box(face,0,.563+.027*i,.039,.76,.011,.012,0xafaba6,paint)
+    for(let k of [-1,1]){
+     box(face,0,.64+k*.096,.045,.789,.013,.022,silver,paint)
+     box(face,k*.39,.64,.045,.013,.192,.022,silver,paint)
+    }
     box(face,0,.64,.041,.073,.12,.02,0xc49b54,paint)
    }
    for(let k of [-1,1]){
@@ -168,6 +203,8 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
     }
    }
    if(f<0){
+    for(const k of [-1,1])box(face,0,.64+.107*k,.06,1.802,.012,.018,classic?silver:trim,paint)
+    box(face,0,.77,.007,.112,.037,.036,silver,paint)
     const tag=texture(256,96,(ctx,w,h)=>{
      ctx.fillStyle='#ffedcd';ctx.fillRect(0,0,w,h);ctx.fillStyle='#a4412d';ctx.font='bold 17px sans-serif';ctx.textAlign='center'
      ctx.fillText('SANTA  VELORA',128,20);ctx.fillStyle='#192e49';ctx.font='bold 60px sans-serif'
@@ -276,8 +313,12 @@ export function garage({root,group,add,box,bar,bake,texture,footprint,shell,pain
     l.trail.material.opacity=c.brake?.825:.276
    }
   }
-  return {base,body,parked,colorize,update}
+  return {base,body,parked,colorize,update,roof,front}
  }
  const list=origins.map((o,i)=>i?build(i):null)
- return {list,step(d){for(let i=1;i<list.length;i++)list[i].update(d.fleet[i],d)}}
+ const cabin=cockpit({box,bar,group,add,bake,texture,lit})
+ return {list,cabin,step(d,weather){
+  for(let i=1;i<list.length;i++)list[i].update(d.fleet[i],d)
+  cabin.update(list[d.seat],d,weather)
+ }}
 }

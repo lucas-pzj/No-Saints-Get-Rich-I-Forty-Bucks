@@ -65,7 +65,7 @@ export function vehicleState(s){
   if(!restored.some(c=>c&&collision(c,{fleet:restored},false)))d.fleet=restored
   footprints(d)
   if(Number.isInteger(s.seat)&&d.fleet[s.seat]){
-   d.seat=s.seat;d.view=s.viewCar===1?1:0;d.trip=clamp(Number(s.trip)||0,0,1e6)
+   d.seat=s.seat;d.view=[1,2].includes(s.viewCar)?s.viewCar:0;d.trip=clamp(Number(s.trip)||0,0,1e6)
    const c=d.fleet[d.seat]
    if(c.z> -48&&abs(c.x)>3.72&&abs(c.x)<5.25&&abs(sin(c.angle))<.035&&cos(c.angle)*c.x>0)c.assist=1
    locate(s,c);s.yaw=PI-s.angle
