@@ -1,11 +1,11 @@
 {
   "name": "nsgr-forty-bucks",
   "private": true,
-  "version": "0.23.0",
+  "version": "0.24.0",
   "type": "module",
   "scripts": {
     "build": "esbuild main.mjs --minify --bundle --outfile=dist/app.js",
-    "test": "node tests.mjs && node locomotion.test.mjs && node driving.test.mjs && node east.test.mjs && node island.test.mjs && node shops.test.mjs && node locals.test.mjs && node boxing.test.mjs && node duel.test.mjs && node patrol.test.mjs && node weather.test.mjs && node mechanics.test.mjs && node dealer.test.mjs && node economy.test.mjs && node wardrobe.test.mjs && node register.test.mjs && node crowd.test.mjs && node citylight.test.mjs && node cockpit.test.mjs && node traffic.test.mjs && node interiors.test.mjs"
+    "test": "node tests.mjs && node locomotion.test.mjs && node driving.test.mjs && node east.test.mjs && node island.test.mjs && node shops.test.mjs && node locals.test.mjs && node boxing.test.mjs && node duel.test.mjs && node patrol.test.mjs && node weather.test.mjs && node mechanics.test.mjs && node dealer.test.mjs && node economy.test.mjs && node wardrobe.test.mjs && node register.test.mjs && node crowd.test.mjs && node citylight.test.mjs && node cockpit.test.mjs && node traffic.test.mjs && node interiors.test.mjs && node floors.test.mjs"
   },
   "dependencies": {"three": "0.160.0"},
   "devDependencies": {"esbuild": "0.28.2"}

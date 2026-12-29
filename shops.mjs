@@ -1,3 +1,6 @@
+import {makeAnnex} from './annex.mjs'
+import {annexes} from './floors.mjs'
+import {landing} from './doors.mjs'
 import * as T from 'three'
 export const counters={motel:'Prendre la chambre',vinyl:'Parler à Inés',diner:'Lire le menu'}
 import {makeVenue} from './venues.mjs'
@@ -109,24 +112,29 @@ export function shops(surface,pool){
  // The three original shops share their stock and materials. Load only one
  // additional interior, retaining it on exit for a quick return through the door.
  let current,active
+ const door=landing(surface)
  const back=new T.Group()
  root.add(back)
  for(const [x,y,z,w,h,d,c] of [[0,2.1,3.62,11.4,4.2,.19,wood],[0,4.28,0,11.4,.2,7.44,cream],[0,1.38,3.45,2.27,2.76,.18,ink],[0,1.49,3.34,2,2.32,.04,0x598992],[0,1.49,3.29,.07,2.38,.05,brass]]){
   const m=new T.Mesh(cube,mats.get(c)||new T.MeshStandardMaterial({color:c}))
   m.position.set(x,y,z);m.scale.set(w,h,d);back.add(m)
  }
- return {root,rooms,show(id,reaction=0,t=0,first=false){
+ return {root,rooms,show(id,reaction=0,t=0,first=false,actor){
   if(drawers[id])drawers[id].position.z=-1.91+.53*Math.max(0,Math.min(1,(reaction-.58)*4))
   back.visible=first&&Object.hasOwn(counters,id)
-  if(id!==current&&(Object.hasOwn(services,id)||Object.hasOwn(roomNames,id))){
+  if(id!==current&&(Object.hasOwn(services,id)||Object.hasOwn(roomNames,id)||Object.hasOwn(annexes,id))){
    if(active){
     root.remove(active.root);delete rooms[current];active.dispose()
    }
-   current=id;active=makeVenue(id,surface,pool)
+   current=id;active=annexes[id]?makeAnnex(id,surface,pool):makeVenue(id,surface,pool)
    rooms[id]=active.root;root.add(active.root)
   }
   for(const key in rooms)rooms[key].visible=id===key
-  if(active&&id===current){active.update(t,first);return active.host}
+  if(rooms[id]){
+   if(door.root.parent!==rooms[id])rooms[id].add(door.root)
+   door.update(id,actor?.opening||0)
+  }
+  if(active&&id===current){active.update(t,first,actor?.enabled,actor);return active.host}
   return false
  }}
 }

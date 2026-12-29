@@ -1,3 +1,4 @@
+import {annexes,homes,floorClear,floorPath} from './floors.mjs'
 // All street coordinates refer to the public side of the door.
 export const entrances=Object.fromEntries([
  ['club',-11.6,-35.7,'Casa del Sol','Club','♫'],
@@ -22,10 +23,11 @@ export const services={
  laundry:'Se changer',arcade:'Jouer',photo:'Voir les tirages',
  port:'Bureau du port',lake:'Accueil du lac',beach:'Accueil de la plage',farm:'Voir la halte'
 }
-export const roomNames={room12:'Chambre 12',suite:'Suite Rosa',flat:'Appartement témoin'}
+export const roomNames=Object.fromEntries(Object.entries(homes).map(([id,r])=>[id,r.title]))
 export const upstairs={motel:'room12',hotel:'suite',suites:'flat'}
 export const desk={x:0,z:-.85}
 export const spaceOf=q=>q.space||q.store
+export const pointOf=q=>annexes[q.space]?.focus||desk
 export function isUpstairs(q,paid){
  return !!q.space&&q.space===upstairs[q.store]&&(q.store!=='motel'||paid)
 }
@@ -39,6 +41,7 @@ export function limits(id){
  return {rear,front}
 }
 export function insideOK(x,z,id){
+ if(annexes[id])return floorClear(annexes[id],x,z)
  if(classic(id))return Math.abs(x)<=4.94&&z>=-1.08&&z<=3.16&&(Math.abs(x)<2.57||Math.abs(z-.63)<.69)
  if(!(Math.abs(x)<=6.02&&z>=-1.08&&z<=3.85))return false
  const {rear,front}=limits(id)
@@ -48,10 +51,11 @@ export function insideOK(x,z,id){
 // between wings, then head down the destination aisle.
 export function roomPath(q,p){
  const id=spaceOf(q)
+ if(annexes[id])return floorPath(annexes[id],q,p)
  if(!insideOK(p.x,p.z,id))return []
  const span=classic(id)?2.56:Math.min(limits(id).rear,limits(id).front)
  if(Math.max(Math.abs(q.x),Math.abs(p.x))<=span||q.x===p.x)return [p]
  return [...(Math.abs(q.z-.63)>.01?[{x:q.x,z:.63}]:[]),
          ...(Math.abs(p.z-.63)>.01?[{x:p.x,z:.63}]:[]),p]
 }
-export const toDesk=q=>roomPath(q,desk)
+export const toDesk=q=>roomPath(q,pointOf(q))

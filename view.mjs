@@ -186,7 +186,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   sun.position.set(x+(s.home?23:10.8),s.home?31:15,z-(s.home?40:50));sun.target.position.set(x,0,z)
   const w=s.home?null:climate(s.mins)
   if(w)city.weather(w,lighting(sun,ambient,fog,w),t,d.fleet[d.seat])
-  const staffed=stores.show(s.store,s.reaction,t,s.view===1)
+  const staffed=stores.show(s.store,s.reaction,t,s.view===1,s)
   city.service(s.store,s,t,dt,staffed);home.root.visible=s.home===true
   home.mom.visible=s.step>=2
   if(!s.home)city.tick(dt,t,s,d,b)

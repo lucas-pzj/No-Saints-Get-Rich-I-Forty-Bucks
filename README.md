@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.23
+## Premier soir à Miraluz · Prototype 0.24
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -12,8 +12,34 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 
 - **Jouer à Miraluz** commence à la gare. Lors du premier appel, un souvenir te permet de choisir ce que Jayley a raconté à sa mère.
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
-- **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les vues extérieure et capot, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
+- **Voir la 3D** lance une visite vidéo de sept pièces, sans son. **Voir la conduite** passe à la séquence de 17,5 secondes avec les vues extérieure et capot.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Étages et arrière-salles · V0.24
+
+Les 26 bâtiments de la zone jouable ont chacun une salle principale et une annexe au rez-de-chaussée. Les 46 étages repérés sur les façades ont chacun une pièce visitable. Ce décompte inclut les trois logements de la V0.23 et porte le total à **98 pièces**. La maison du prologue et le ring restent à part.
+
+### Essai rapide depuis la gare
+
+1. Dans **Carnet → Intérieurs**, choisis la gare routière et rejoins la porte à pied.
+2. Appuie sur **Entrer**, puis **Pièces** ou **R**. Sélectionne **Tri des bagages**. Jayley marche jusqu’à la porte latérale, qui coulisse avant le changement de salle.
+3. Utilise **Y aller** ou déplace-toi jusqu’au repère, puis actionne le convoyeur. **Vue** ou **V** change la caméra. En vue subjective, glisse sur l’écran pour regarder autour de toi.
+4. Retourne à la salle principale avec **Pièces**, ou va directement dans la rue avec **Sortir** ou **F**. Tu peux interrompre le trajet avant de franchir la porte.
+
+| Adresse | Niveau | À découvrir |
+| --- | --- | --- |
+| Bluebird | RDC | La cuisine et les plaques de cuisson |
+| Calle 8 Motor | RDC | Le pont élévateur et sa voiture |
+| Santa Luz | 1 | Le sac de frappe de la salle de préparation |
+| Ciné Miramar | 2 | Les deux bobines du projecteur |
+| Florista | 2 | La brumisation dans la serre |
+| Banco Velora | 6 | Le télescope de l’observatoire |
+
+Le carnet compte les pièces explorées par adresse. La sauvegarde retient aussi la pièce actuelle et les appareils laissés en marche. Les anciennes sauvegardes conservent leurs adresses visitées. Une clé est toujours nécessaire pour accéder à la chambre 12 du motel.
+
+Les annexes se chargent une à une. Le guidage utilise les dimensions des meubles pour contourner les obstacles. Les plans et le mobilier sont modulaires. La porte déclenche un changement de scène, sans cage d’escalier continue. Les décors au-delà des routes et des haltes restent hors de la zone jouable. La 3D interactive exige WebGL. En mode plan, les services restent accessibles depuis la rue.
+
+[Douze captures du jeu](docs/etages-v024.jpg) · [Visite vidéo de 15,75 s](dist/art/etages.mp4)
 
 ## Les intérieurs de Santa Velora · V0.23
 
@@ -33,7 +59,7 @@ Dans le carnet, ouvre **Intérieurs** pour retrouver les 26 adresses par distanc
 
 Le guichet de la banque et les distributeurs utilisent le même compte. La salle de boxe donne accès au ring, le cinéma diffuse le court extrait de conduite du jeu et la salle d’arcade propose un jeu de mémoire. À la gare et dans les quatre haltes, rejoins le guichet pour prendre le car.
 
-Ce premier aménagement couvre les 26 bâtiments accessibles à pied et trois logements, soit 29 espaces. La maison du prologue et le ring restent des scènes séparées. Les étages supplémentaires, les arrière-boutiques et les immeubles éloignés du décor ne sont pas visitables. Les entrées et les changements d’étage passent par une transition. Les pièces utilisent des modules de mobilier et des plans communs. Les nouvelles scènes 3D se chargent à la demande. Le mode plan de secours conserve les services à la porte.
+Ce premier aménagement couvre les 26 bâtiments accessibles à pied et trois logements, soit 29 espaces. La maison du prologue et le ring restent des scènes séparées. La V0.24 complète cette première série en ouvrant les étages et les arrière-salles. Les entrées et les changements d’étage passent par une transition. Les pièces utilisent des modules de mobilier et des plans communs. Les nouvelles scènes 3D se chargent à la demande. Le mode plan de secours conserve les services à la porte.
 
 [Voir les 29 espaces et trois vues à hauteur des yeux](docs/interieurs-v023.jpg)
 

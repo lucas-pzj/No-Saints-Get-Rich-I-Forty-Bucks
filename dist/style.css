@@ -243,12 +243,20 @@ h1 em{display:block;color:var(--gold);font:normal 16.8cqw/.88 Marker;letter-spac
 #streetLine{position:absolute;left:50%;transform:translateX(-50%);bottom:31%;max-width:48vw;width:max-content;background:#071e2be6;color:#ffefc9;padding:7px 13px;border-radius:6px;font-size:clamp(12px,1.9vh,16px);text-align:center;line-height:1.32}
 @media(orientation:portrait){#streetLine{bottom:auto;top:24%;max-width:84vw}}
 
-#roomView{position:absolute;left:var(--l);bottom:calc(var(--b) + 10px);min-height:44px;padding:8px 19px;font-size:15px;border:1.5px solid #fff1cf8c;border-radius:28px;color:var(--teal);background:#102732ec;box-shadow:0 4px 12px #10212c30}
-#roomView:active{color:#102332;background:var(--gold)}
-@media(pointer:coarse){#roomView{bottom:calc(var(--b) + 132px)}}
-@media(pointer:coarse) and (max-height:450px){#roomView{bottom:calc(var(--b) + 105px)}}
+#rooms,#roomView{position:absolute;left:var(--l);bottom:calc(var(--b) + 10px);min-height:44px;padding:8px 19px;font-size:15px;border:1.5px solid #fff1cf8c;border-radius:28px;color:var(--teal);background:#102732ec;box-shadow:0 4px 12px #10212c30}
+#rooms:active,#roomView:active{color:#102332;background:var(--gold)}
+@media(pointer:coarse){#rooms,#roomView{bottom:calc(var(--b) + 132px)}}
+@media(pointer:coarse) and (max-height:450px){#rooms,#roomView{bottom:calc(var(--b) + 105px)}}
 .pattern{font-size:clamp(20px,4.2vw,34px);color:var(--gold);letter-spacing:.07em}
 
 .regions{flex-wrap:wrap}
 #directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 20px;margin-bottom:16px}
 #paper #directory small{display:block;color:#ffefccac;font:normal 13px Body,sans-serif;letter-spacing:0;text-transform:none}
+
+#rooms{left:calc(var(--l) + 82px);color:var(--gold);border-color:#ffcc77}
+#paper #floorlist small{display:block;color:#ffefccbd;font:normal 13px Body,sans-serif;letter-spacing:0;text-transform:none}
+#paper #floorlist b{font-size:13px;width:40px;height:36px;border-radius:6px;flex-shrink:0}
+#paper #floorlist .line{min-height:60px}
+#paper #floorlist .current{opacity:1}
+#modal.floors #paper{max-width:640px}
+@media (min-width:660px) and (max-height:560px){#floorlist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}

@@ -11,7 +11,8 @@ import {challenge,moveDuel} from './duel.mjs'
 import {bout,tick,input,record,warning,lessons} from './boxing.mjs'
 import {closestLocal,localInfo,staff} from './locals.mjs'
 import {stores as counters} from './shops.mjs'
-import {insideOK,desk,spaceOf,toDesk,roomPath,upstairs,isUpstairs,roomNames,entrances} from './places.mjs'
+import {allSpaces,annexes,levels,allowedRoom,sideDoor,levelLabel} from './floors.mjs'
+import {insideOK,pointOf,spaceOf,toDesk,roomPath,upstairs,roomNames,entrances} from './places.mjs'
 import {hubs,stopsOutside,total,transfer} from './island.mjs'
 import {chart} from './chart.mjs'
 import * as T from 'three'
@@ -83,7 +84,8 @@ function resetInput(){
  pads={};for(const b of document.querySelectorAll('[data-pad]'))b.classList.remove('down')
  keys={};drag=null;joyId=null;stick=[0,0];$('joy').firstElementChild.style.transform=''
 }
-function halt(){if(drive)drive.approach=null;walking=false;route=[];faceTo=null;if(motor)interrupt(motor);resetInput()}
+let passage=null
+function halt(){passage=null;if(drive)drive.approach=null;walking=false;route=[];faceTo=null;if(motor)interrupt(motor);resetInput()}
 function close(){
  if(!$('modal').hidden){let v=$('paper').querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}}
  $('modal').hidden=true;$('paper').replaceChildren();modalExit=null
@@ -208,13 +210,17 @@ function settings(){
 $('menu').onclick=settings
 function help(){
  let back=active?settings:close
- panel('Commandes','<p><b>Intérieurs 3D</b><br>Choisis une adresse sur le plan, puis Entrer à la porte. Déplace-toi au stick, touche le sol ou choisis Y aller. Vue ou V alterne entre la caméra derrière Jayley, ses yeux et la vue du dessus. En vue subjective, glisse à droite de l’écran pour regarder autour de toi. Sortir ou F te ramène dans la rue.</p><p><b>Véhicules</b><br>Touche la caméra ou appuie sur V pour passer de la vue extérieure au capot puis au poste de conduite. La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
+ panel('Commandes','<p><b>Intérieurs 3D</b><br>Choisis une adresse sur le plan, puis Entrer à la porte. Déplace-toi au stick, touche le sol ou choisis Y aller. Pièces ou R ouvre le plan des étages. Choisis une salle et Jayley rejoint la porte latérale. Dans les ateliers, active les objets au repère. Vue ou V alterne entre la caméra derrière Jayley, ses yeux et la vue du dessus. En vue subjective, glisse à droite de l’écran pour regarder autour de toi. Sortir ou F te ramène dans la rue.</p><p><b>Véhicules</b><br>Touche la caméra ou appuie sur V pour passer de la vue extérieure au capot puis au poste de conduite. La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.23 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
-$('trailer').onclick=()=>{
- panel('Au volant à Miraluz','<video autoplay muted loop playsinline controls src="art/arrivee.mp4" aria-label="Parcours en trois dimensions à Miraluz"></video><p class="muted">V0.5 · Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.</p>',[],'cinema',close,'Miraluz  •  1984')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.24 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+function trailer(rooms){
+ const title=rooms?'Les intérieurs':'Au volant à Miraluz'
+ const note=rooms?'Sept pièces filmées dans le moteur du jeu, sans son. En 3D, entre dans un bâtiment puis choisis Pièces pour les explorer.':'Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.'
+ const video='<video autoplay muted loop playsinline controls src="art/'+(rooms?'etages':'arrivee')+'.mp4" aria-label="'+title+'"></video>'
+ panel(title,video+'<p class="muted">'+note+'</p>',[[rooms?'Voir la conduite':'Voir les intérieurs',()=>trailer(!rooms)],['Retour au titre',close]],'cinema',close,'Miraluz  •  1984')
 }
+$('trailer').onclick=()=>trailer(true)
 async function start(initial){
  if(busy)return
  busy=true;close();$('loading').hidden=false;halt();s={...initial};restore(s);drive=vehicleState(s);motor=motion(s);chosen=!s.home&&Object.hasOwn(poi,s.pin)?s.pin:null;run=false;lastRadar=lastGuide=-10;$('sprint').setAttribute('aria-pressed','false')
@@ -222,10 +228,13 @@ async function start(initial){
  await prepare()
  if(mode==='3D')engine.city.resetCrowd()
  s.visits=[...new Set((Array.isArray(s.visits)?s.visits:[]).filter(id=>Object.hasOwn(counters,id)))]
+ const knownSpaces=(list,source)=>[...new Set((Array.isArray(list)?list:[]).filter(id=>typeof id==='string'&&Object.hasOwn(source,id)&&(id!=='room12'||s.room)))]
+ s.explored=knownSpaces(s.explored,allSpaces)
+ s.devices=knownSpaces(s.devices,annexes)
  const room=s.inside
  if(room){
-  if(mode==='3D'&&!drive.seat&&!s.home&&Object.hasOwn(counters,room.store)&&dist(s,poi[room.store])<1.8&&room.home==='shop'&&(!room.space||isUpstairs(room,s.room))&&insideOK(room.x,room.z,spaceOf(room))&&Number.isFinite(room.angle)){
-   if(!s.visits.includes(room.store))s.visits.push(room.store)
+  if(mode==='3D'&&!drive.seat&&!s.home&&Object.hasOwn(counters,room.store)&&dist(s,poi[room.store])<1.8&&room.home==='shop'&&(!room.space||allowedRoom(room.store,room.space,s.room))&&insideOK(room.x,room.z,spaceOf(room))&&Number.isFinite(room.angle)){
+   noteVisit(room.store,room.space)
    if(![0,1,2].includes(room.view))room.view=0
    if(!Number.isFinite(room.yaw))room.yaw=0
    if(!Number.isFinite(room.tilt))room.tilt=0
@@ -273,13 +282,16 @@ function playHome(){
   advance()
  })
 }
-function visit(id,space){
- if(space&&!isUpstairs({store:id,space},s.room))return
- close();halt()
+function noteVisit(id,space){
  if(!s.visits?.includes(id))s.visits=[...(s.visits||[]),id]
+ if(space&&!s.explored?.includes(space))s.explored=[...(s.explored||[]),space]
+}
+function visit(id,space){
+ if(space&&!allowedRoom(id,space,s.room))return
+ close();halt();noteVisit(id,space)
  s.inside={home:'shop',store:id,space,x:0,z:2.55,angle:Math.PI,yaw:0,tilt:0,view:s.inside?.view||0}
  motor=motion(s.inside);updateHUD();save()
- tip('Explore ou touche « Y aller ». '+(touch?'Vue pour changer de caméra.':'V pour la caméra · F pour sortir.'),3500)
+ tip(space?'« Y aller » pour rejoindre le repère · Pièces pour changer de salle.':(touch?'Pièces pour explorer les étages · Vue pour la caméra.':'R pour les pièces · V pour la caméra · F pour sortir.'),3400)
 }
 function changeView(){
  const q=s.inside
@@ -290,6 +302,56 @@ function changeView(){
  save()
 }
 $('roomView').onclick=changeView
+$('rooms').onclick=floorPanel
+const nearDoor=q=>dist(q,sideDoor(spaceOf(q)))<.76
+const activated=id=>!!s.devices?.includes(id)
+function deviceLabel(q){
+ const kind=annexes[q.space].kind,on=activated(q.space)
+ if(kind==='locker')return on?'Fermer':'Ouvrir'
+ if(['mist','flowers'].includes(kind))return on?'Arrêter':'Arroser'
+ if(['mirror','tv','drums','grill','slides','console','oven','mic','computer','enlarge'].includes(kind))return on?'Éteindre':'Allumer'
+ if(on)return 'Arrêter'
+ if(kind==='bag')return 'Balancer'
+ if(kind==='lift')return 'Lever'
+ if(kind==='scope')return 'Orienter'
+ if(kind==='projector')return 'Projeter'
+ return 'Activer'
+}
+function useDevice(q){
+ const device=annexes[q.space]
+ if(!device||dist(q,device.focus)>=.9)return
+ const wasOn=activated(q.space)
+ s.devices=wasOn?s.devices.filter(id=>id!==q.space):[...(s.devices||[]),q.space]
+ audio.blip();save();updateHUD();$('tip').hidden=true
+ toast(device.action+(device.kind==='locker'?(wasOn?' fermé':' ouvert'):wasOn?' · Arrêt':' · En marche'))
+}
+function chooseSpace(q,id){
+ if(q!==s.inside||q.raid!==undefined||id===q.space)return
+ if(id&&!allowedRoom(q.store,id,s.room))return toast('Récupère la clé à la réception.')
+ close();halt()
+ const door=sideDoor(spaceOf(q))
+ route=nearDoor(q)?[]:roomPath(q,door)
+ if(!route.length&&!nearDoor(q))return toast('Rapproche-toi de la porte latérale.')
+ passage={id,door,opening:0}
+ walking=true;updateHUD()
+}
+function floorPanel(){
+ const q=s.inside
+ if(!q||q.raid!==undefined)return
+ const building=poi[q.store],spaces=levels[q.store]
+ const seen=1+spaces.filter(id=>s.explored?.includes(id)).length
+ panel(building.name,'<div id="floorlist"></div><p class="muted">Choisis une pièce. Jayley rejoint la porte de droite. Le bouton Sortir ramène dans la rue.</p>',[['Rester ici',close]],'plan floors',close,seen+' / '+(spaces.length+1)+' pièces visitées')
+ for(const id of [undefined,...spaces]){
+  const item=allSpaces[id],current=id===q.space,locked=id&&!allowedRoom(q.store,id,s.room)
+  const visited=!id||s.explored?.includes(id)
+  const b=document.createElement('button')
+  b.className='line'+(current?' current':'')
+  b.innerHTML='<b>'+(item?.level||'RDC')+'</b><div>'+(item?.title||'Salle principale')+'<small>'+(current?'Tu es ici':locked?'Clé disponible à la réception · 24 $':item?.action||(!id?counters[q.store]:levelLabel(item.level)))+'</small></div><span>'+(current?'●':locked?'Clé requise':visited?'✓':'→')+'</span>'
+  b.disabled=!!(current||locked)
+  b.onclick=()=>chooseSpace(q,id)
+  $('floorlist').append(b)
+ }
+}
 function privateRoom(q){
  const actions=[['Se changer',()=>wardrobe()]]
  if(q.space==='room12')actions.unshift(['Dormir',waitMenu])
@@ -633,11 +695,13 @@ function pick(id){
 function directory(){
  const rows=Object.keys(counters).sort((a,b)=>dist(s,poi[a])-dist(s,poi[b]))
  const count=rows.filter(id=>s.visits?.includes(id)).length
- panel('Intérieurs','<p>Choisis une adresse pour rejoindre sa porte à pied ou en voiture.</p><div id="directory"></div>',[['Retour au plan',()=>journal()]],'plan',()=>journal(),'Santa Velora · '+count+' / '+rows.length+' visités')
+ const pieces=count+(s.explored?.length||0)
+ panel('Intérieurs','<p>'+pieces+' / '+(rows.length+Object.keys(allSpaces).length)+' pièces visitées. Choisis une adresse pour rejoindre sa porte.</p><div id="directory"></div>',[['Retour au plan',()=>journal()]],'plan',()=>journal(),'Santa Velora · '+count+' / '+rows.length+' visités')
  for(const id of rows){
   const p=poi[id],b=document.createElement('button')
   b.className='line'+(id===targetId()?' current':'')
-  const note=upstairs[id]?roomNames[upstairs[id]]:counters[id]
+  const done=Number(!!s.visits?.includes(id))+levels[id].filter(room=>s.explored?.includes(room)).length
+  const note=done+' / '+(levels[id].length+1)+' pièces · '+(upstairs[id]?roomNames[upstairs[id]]:counters[id])
   const seen=s.visits?.includes(id)
   b.innerHTML='<b>'+(seen?'✓':p.icon)+'</b><div>'+p.name+'<small>'+note+'</small></div><span>'+Math.round(dist(s,p))+' m</span>'
   b.onclick=()=>pick(id)
@@ -645,7 +709,8 @@ function directory(){
  }
 }
 function journal(island){
- if(s.inside)return panel(roomNames[s.inside.space]||poi[s.inside.store].name,'<p>'+task(s,targetId())+'</p>',[['Retour',close],['Intérieurs',directory],['Sortir',()=>{close();outside()}]],'',close)
+ if(s.inside?.raid!==undefined)return
+ if(s.inside)return panel(allSpaces[s.inside.space]?.title||poi[s.inside.store].name,'<p>'+task(s,targetId())+'</p>',[['Retour',close],['Pièces du bâtiment',floorPanel],['Intérieurs',directory],['Sortir',()=>{close();outside()}]],'',close)
  if(s.home)return panel('Le carnet bleu','<p>'+(s.step>0?'Au dos de la photo, ta sœur a noté « Pour que tu te rappelles qui a pris la photo. »':'Le carnet bleu t’attend sur la table près du lit.')+'</p><p><b>'+task(s,'home')+'</b></p>',[['Reprendre',close]],'',close,'Lake Aldercrest')
  let items=[s.film===1?'Consigne n° 36':s.film===2?'Pellicule de Tomás':s.film===4?'Photo de la jetée':s.film===3?'Reçu de Tomás':null,s.runTape===2?'Cassette du combat':s.runTape===3?'Reçu de Radio Sol':null,s.room?'Clé n° 12':'Sac de sport',s.ticket?'Pass Velora':null,s.meal?'Reçu du Bluebird':null,s.job==='carry'?'Colis de 45 tours':null].filter(Boolean).join(' · ')
  let id=targetId()
@@ -831,15 +896,17 @@ function updateHUD(){
  set('objective',task(s,id))
  set('distance',p?(s.home?'':p.name+' · ')+Math.round(dist(s,p))+' m':'Miraluz')
  const room=s.inside
- $('roomView').hidden=$('outside').hidden=!room||room.raid!==undefined
+ $('rooms').hidden=$('roomView').hidden=$('outside').hidden=!room||room.raid!==undefined
  let label=walking?'Arrêter':near?(near==='motel'&&s.job==='carry'?'Livrer le colis':goal(s,near).act):p?'Y aller':'Choisir un lieu'
  if(room){
   const job=s.shift&&room.store===workTarget(s)&&!room.space
-  const name=room.space?roomNames[room.space]:poi[room.store].name
-  const objective=job?instruction(s):room.space?(room.space==='room12'?'Dormir ou se changer':'Visiter le logement'):room.store==='motel'&&s.room?(s.job==='carry'?'Livrer le colis':'Chambre 12'):counters[room.store]
+  const item=allSpaces[room.space],device=annexes[room.space]
+  const target=passage?.door||pointOf(room),distance=dist(room,target)
+  const name=item?levelLabel(item.level)+' · '+poi[room.store].short:poi[room.store].name
+  const objective=passage?'Rejoindre la porte':device?item.title:job?instruction(s):room.space?(room.space==='room12'?'Dormir ou se changer':'Visiter le logement'):room.store==='motel'&&s.room?(s.job==='carry'?'Livrer le colis':'Chambre 12'):counters[room.store]
   set('where',name);set('objective',objective)
-  set('distance','Repère · '+Math.round(dist(room,desk))+' m')
-  label=walking?'Arrêter':dist(room,desk)>=.9?'Y aller':job?'Travailler':room.space?'Options':staff[room.store]?'Voir '+staff[room.store]:'Interagir'
+  set('distance',(passage?'Porte':device?.action||'Repère')+' · '+Math.round(distance)+' m')
+  label=walking?'Arrêter':nearDoor(room)?'Pièces':distance>=.9?'Y aller':device?deviceLabel(room):job?'Travailler':room.space?'Options':staff[room.store]?'Voir '+staff[room.store]:'Interagir'
   if(room.raid!==undefined){
    label='Fuir sans butin'
    set('objective',staff[room.store]+' ouvre la caisse')
@@ -882,7 +949,8 @@ function act(){
  if(s.inside){
   const q=s.inside
   if(q.raid!==undefined)return flee()
-  if(dist(q,desk)<.9)return q.space?privateRoom(q):interact(q.store)
+  if(nearDoor(q))return floorPanel()
+  if(dist(q,pointOf(q))<.9)return annexes[q.space]?useDevice(q):q.space?privateRoom(q):interact(q.store)
   route=toDesk(q);walking=true;return
  }
  let near=nearby(),p=goal(s,targetId())
@@ -942,8 +1010,10 @@ function pointer(e){
    ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},q.view===2?engine.homeCam:engine.cam)
    const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
    if(hit){
-    const path=roomPath(q,dist(hit,desk)<.74?desk:{x:hit.x,z:hit.z})
-    if(path.length){route=path;walking=true;$('tip').hidden=true}
+    const focus=pointOf(q)
+    if(dist(hit,sideDoor(spaceOf(q)))<.72){drag=null;return floorPanel()}
+    const path=roomPath(q,dist(hit,focus)<.74?focus:{x:hit.x,z:hit.z})
+    if(path.length){passage=null;route=path;walking=true;$('tip').hidden=true}
    }
   }
   if(!s.inside&&!drive.seat&&!drive.door&&tap){
@@ -983,6 +1053,7 @@ function keypress(e){
  if(k==='escape'||k==='p'){e.preventDefault();return settings()}
  if(k==='t'){e.preventDefault();return talk()}
  if(k==='m'||k==='c'){e.preventDefault();return journal()}
+ if(k==='r'&&s.inside){e.preventDefault();return floorPanel()}
  if(k==='v'&&s.inside){e.preventDefault();return changeView()}
  if(k==='f'&&!s.home){e.preventDefault();return carAction()}
  if(drive.seat){
@@ -1022,14 +1093,25 @@ function move(dt){
    if(q.raid>=seconds)flee()
    return 0
   }
-  if(Math.hypot(right,front)>.14){walking=false;route=[]}
+  if(Math.hypot(right,front)>.14){walking=false;route=[];passage=null}
+  if(passage&&!route.length){
+   passage.opening=Math.min(1,passage.opening+dt*2.35)
+   q.angle=Math.PI/2
+   if(q.view===1)q.yaw=turn(q.yaw,Math.PI/2,1-Math.exp(-dt*12))
+   if(passage.opening>=1)visit(q.store,passage.id)
+   return 0
+  }
   let point=walking?route[0]:null
   if(q.view===1&&point)q.yaw=turn(q.yaw,Math.atan2(point.x-q.x,q.z-point.z),1-Math.exp(-dt*5.2))
   const y=q.view===1?q.yaw:0
   const speed=simulate(motor,q,dt,{x:right*Math.cos(y)+front*Math.sin(y),z:-front*Math.cos(y)+right*Math.sin(y),point,final:route.length===1})
   if(point&&dist(q,point)<.015){
    route.shift()
-   if(!route.length){walking=false;interrupt(motor);q.angle=Math.PI;save()}
+   if(!route.length){
+    walking=!!passage;interrupt(motor);q.angle=passage?Math.PI/2:Math.PI
+    if(q.view===1&&dist(q,pointOf(q))<.08){q.yaw=0;q.tilt=-.22}
+    save()
+   }
   }
   return speed
  }
@@ -1071,7 +1153,8 @@ function render(dt,speed){
  if(s.inside){
   $('label').hidden=true
   const q=s.inside,reacting=q.raid!==undefined
-  engine.draw({...q,store:spaceOf(q),reaction:reacting?Math.max(.001,q.raid/tills[q.store].seconds):0,outfit:s.outfit,step:s.room?0:2},dt,t,speed,reacting||dist(q,desk)<.9?null:desk,motor,drive)
+  const focus=passage?.door||pointOf(q)
+  engine.draw({...q,store:spaceOf(q),opening:passage?.opening||0,enabled:activated(q.space),reaction:reacting?Math.max(.001,q.raid/tills[q.store].seconds):0,outfit:s.outfit,step:s.room?0:2},dt,t,speed,reacting||dist(q,focus)<.9?null:focus,motor,drive)
   return
  }
  let p=drive.approach||goal(s,targetId()),a
