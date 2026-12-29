@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.21
+## Premier soir à Miraluz · Prototype 0.22
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,14 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les vues extérieure et capot, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Les carrefours de Miraluz · V0.22
+
+Depuis la gare, suis l’avenue en direction du motel. Au premier passage piéton, observe les voitures qui traversent la rue devant toi. Six carrefours du front de mer, de Las Flores et de Santa Luz utilisent des feux décalés. Chaque cycle dure 24 secondes. Après l’orange, les deux axes restent au rouge pendant deux secondes pour laisser le carrefour se dégager.
+
+Les seize voitures de circulation suivent des voies fixes dans les deux sens. Elles freinent à l’approche d’un feu ou d’une file et laissent passer Jayley à pied. Leurs feux stop s’allument au freinage. Jayley garde le contrôle de sa voiture aux intersections. Les feux reprennent leur cycle au chargement, tandis que les voitures de circulation sont replacées sur leurs voies.
+
+![Quatre vues en jeu des feux du front de mer, de Las Flores et de Santa Luz](docs/circulation-v022.jpg)
 
 ## Au volant · V0.21
 

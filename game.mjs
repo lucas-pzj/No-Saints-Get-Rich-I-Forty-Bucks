@@ -1,3 +1,4 @@
+import {junctions,cornerPosts,utilityPoles} from './traffic.mjs'
 import {validRegisters,proceeds} from './register.mjs'
 import {lola,validClothes,clothingCost} from './wardrobe.mjs'
 import {atms,validAccount,workTarget,earnings,balance,instruction} from './economy.mjs'
@@ -28,7 +29,7 @@ for(let s of [-1,1]){
  for(let z of [-45,-39,-28,-12,-4,6,25,35,44])palms.push([s*(Math.abs(z)<14?30.9:28.7),z+.5*s])
 }
 export const benches=[[-8.3,29],[-8.3,-10.9],[8.3,37],[8.3,-30],[-29.7,5],[-29.7,-8]]
-export const obstacles=[[-12.65,27,.62,1.22],[111,8.38,1.22,.62],...pads,...buildings,...lots,...fixtures,...trees.map(([x,z])=>[x,z,.56,.56]),...parked,...palms.map(([x,z])=>[x,z,.56,.56]),...poles.map(([x,z])=>[x,z,.29,.29]),...benches.map(([x,z])=>[x,z,.68,2.05]),[11.15,-10.52,1,1.1],[12.35,1,1.25,1.55],[12.35,8.5,1.25,1.55],[-11.65,5.6,.4,.4],[-11.65,-.9,.4,.4],[-11.65,-10.9,.4,.4],...Array.from({length:6},(_,i)=>[11.3,-49+i*17,.22,.22])]
+export const obstacles=[[-12.65,27,.62,1.22],[111,8.38,1.22,.62],...pads,...buildings,...lots,...fixtures,...trees.map(([x,z])=>[x,z,.56,.56]),...parked,...palms.map(([x,z])=>[x,z,.56,.56]),...poles.map(([x,z])=>[x,z,.29,.29]),...benches.map(([x,z])=>[x,z,.68,2.05]),[11.15,-10.52,1,1.1],[12.35,1,1.25,1.55],[12.35,8.5,1.25,1.55],[-11.65,5.6,.4,.4],[-11.65,-.9,.4,.4],[-11.65,-10.9,.4,.4],...utilityPoles.map(z=>[11.3,z,.22,.22]),...junctions.flatMap(cornerPosts)]
 export const rooms=[[-1,-1.98,.16,3.05],[-1,2.6,.16,1.96],[-4.75,-1.45,1.95,3.03],[-2.78,-2.42,1.6,1],[-5,1.6,1.25,.76],[2.46,-2.6,6.1,1.25],[2,-.5,2.25,1.25],[5.3,-1.36,1.2,1.2],[-1.72,-1.7,.42,.42]]
 export const morning=[[-2.75,-1.05,'Ouvrir le carnet bleu','Lire'],[-3.88,1.45,'Fermer le sac de sport','Fermer le sac'],[2,.82,'Prendre le café avec maman','S’asseoir'],[4.28,-.48,'Décrocher le téléphone rouge','Décrocher'],[5,1.75,'Dire au revoir et partir','Ouvrir la porte']].map(([x,z,task,act])=>({x,z,task,act,icon:'✦',name:task}))
 export const clamp=(a,l,h)=>Math.max(l,Math.min(h,a))

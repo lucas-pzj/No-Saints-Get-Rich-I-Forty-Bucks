@@ -30,7 +30,19 @@ function grain(){
 }
 const worldProject=`
 #include <project_vertex>
+#ifdef USE_INSTANCING
+place=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+#else
 place=(modelMatrix*vec4(transformed,1.)).xyz;
+#endif
+
+`
+const instanceNormal=`
+#ifdef USE_INSTANCING
+outside=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);
+#else
+outside=normalize(mat3(modelMatrix)*normal);
+#endif
 `
 function terrain(m,kind,uniforms){
  m.customProgramCacheKey=()=>kind
@@ -186,7 +198,7 @@ export function glazing(base,room=false,level={value:0}){
  base.customProgramCacheKey=()=>room?'storefront':'glazing'
  base.onBeforeCompile=shader=>{
   shader.uniforms.streetLamps=level
-  shader.vertexShader='varying vec3 place;varying vec3 outside;\n'+shader.vertexShader.replace('#include <project_vertex>',worldProject+'outside=normalize(mat3(modelMatrix)*normal);')
+  shader.vertexShader='varying vec3 place;varying vec3 outside;\n'+shader.vertexShader.replace('#include <project_vertex>',worldProject+instanceNormal)
   shader.fragmentShader='uniform float streetLamps; varying vec3 place;varying vec3 outside;\n'+shader.fragmentShader
   if(room)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
    vec3 vu=normalize(cameraPosition-place);
@@ -225,7 +237,7 @@ export function glazing(base,room=false,level={value:0}){
 export function clearcoat(paint){
  paint.customProgramCacheKey=()=> 'polished'
  paint.onBeforeCompile=shader=>{
-  shader.vertexShader='varying vec3 place;varying vec3 outside;\n'+shader.vertexShader.replace('#include <project_vertex>',worldProject+'outside=normalize(mat3(modelMatrix)*normal);')
+  shader.vertexShader='varying vec3 place;varying vec3 outside;\n'+shader.vertexShader.replace('#include <project_vertex>',worldProject+instanceNormal)
   shader.fragmentShader='varying vec3 place; varying vec3 outside;\n'+shader.fragmentShader
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
    vec3 N=normalize(outside);

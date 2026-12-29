@@ -1,3 +1,5 @@
+import {signals,fleetRenderer} from './signals.mjs'
+import {utilityPoles} from './traffic.mjs'
 import {lightMap,roadPaint,apartmentWindows,roomSeed} from './citylight.mjs'
 import {social,walkLane} from './crowd.mjs'
 import {findPath,pass} from './game.mjs'
@@ -263,10 +265,10 @@ export function world(scene,surface,mobile,rooms){
   bar(city,[x,6.5,z],[x-s*2.1,7.2,z],.085,0x433e41)
   box(city,x-s*2.25,7.17,z,.92,.19,.38,navy);box(city,x-s*2.25,7.06,z,.83,.08,.32,0xffdb94,lit)
  }
- for(let z=-49;z<53;z+=17){
+ for(const [n,z] of utilityPoles.entries()){
   rod(city,11.3,4.76,z,.21,9.52,.21,0x563e32);box(city,11.3,8.94,z,2.29,.17,.14,0x3a3031)
   for(let x of [10.5,11.56,12.05])for(let i=0;i<9;i++){
-   let pt=j=>[x,9.08-.65*sin(j*pi/9),z+j*17/9]
+   let pt=j=>[x,9.08-.65*sin(j*pi/9),z+j*((utilityPoles[n+1]??53)-z)/9]
    bar(city,pt(i),pt(i+1),.023,0x29212a)
   }
  }
@@ -378,6 +380,7 @@ export function world(scene,surface,mobile,rooms){
  }
  const districts=extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,glass,surf,floor,roadMat,paving,stripes,palm,windows,random,bake})
  const leaves=[];city.traverse(o=>{if(o.keep){o.updateWorldMatrix(true,false);leaves.push(o.geometry.clone().applyMatrix4(o.matrixWorld))}})
+ const signalStep=signals({root,city,box,rod,bar,group,stripes})
  bake(city)
  const fronds=new T.Mesh(mergeGeometries(leaves),leaf);fronds.castShadow=true;city.add(fronds)
  let horizon=group(root)
@@ -577,7 +580,8 @@ export function world(scene,surface,mobile,rooms){
  }
  vehicle(origins[0][0],origins[0][1],'bus',-1,false)
  const pool=garage({root,group,add,box,bar,oval,bake,texture,footprint,shell,paint,lit,sign,mobile})
- for(let i=0;i<8;i++)vehicle((i%2?-1.85:1.85)+(i<4?0:i<6?52:96),-42+i%4*26,i%6,i%2?-1:1,true)
+ for(let i=0;i<6;i++)vehicle(0,0,i,1,true)
+ const showFleet=fleetRenderer(root,traffic,mobile)
  // Pedestrians have a separate, inexpensive rig.
  let walkers=[],residents=[]
  const tapered=new T.CylinderGeometry(.49,.39,1,8)
@@ -754,10 +758,8 @@ export function world(scene,surface,mobile,rooms){
   sky.position.set(pos.x,0,pos.z)
   seaMotion(t);ocean.map.offset.set(t*.008,t*.003)
   pool.step(drive,conditions)
-  for(let i=0;i<traffic.length;i++){
-   const npc=drive.traffic[i]
-   traffic[i].g.position.z=traffic[i].z=npc.z
-  }
+  signalStep(drive.clock)
+  showFleet(drive.traffic,pos)
   for(let w of residents)if(!Object.values(staff).includes(w))idle(w,pos,t,dt)
   for(let w of walkers){
    for(const a of w.limbs)a.arm.rotation.z=0

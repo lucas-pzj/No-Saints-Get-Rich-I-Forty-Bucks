@@ -1,3 +1,4 @@
+import {lanes,makeTraffic,safeGap,blocksFoot} from './traffic.mjs'
 import {purchase,inventory,owns} from './ownership.mjs'
 import {climate} from './weather.mjs'
 import {damage,readDamage,dent,impactZone} from './mechanics.mjs'
@@ -80,9 +81,12 @@ export function vehicleState(s){
   }
   Object.assign(s,p||{x:-9.45,z:36.4})
  }
- for(let i=0;i<8;i++){
-  const dir=i%2?-1:1,a={x:dir*1.85+(i<4?0:i<6?52:96),z:-42+(i%4)*26,dir,v:0,angle:dir===1?0:PI,cruise:5.72+i*.55}
-  for(let j=0;j<90&&(d.fleet.some(c=>c&&overlaps(c,a,1,2.48,.5))||d.traffic.some(b=>overlaps(a,b,1,2.48,1))||dist(s,a)<4);j++)a.z=((a.z+49)%94)-47
+ d.clock=Number.isFinite(s.signalTime)&&s.signalTime>=0?s.signalTime%24:0
+ for(let i=0;i<lanes.length;i++){
+  const a=makeTraffic(i),axis=a.east?'x':'z'
+  for(let j=0;j<90&&(d.fleet.some(c=>c&&overlaps(c,a,1,2.48,.5))||d.traffic.some(b=>overlaps(a,b,1,2.48,1))||dist(s,a)<4);j++){
+   a[axis]=a.east?((a.x+35)%158)-26:((a.z+49)%94)-47
+  }
   d.traffic.push(a)
  }
  return d
@@ -94,10 +98,10 @@ export function snapshot(s,d){
  if(d.door)return null
  if(s.home)return valid(s)?{...s}:null
  if(!d.seat&&!valid(s)||!resumable(s))return null
- return {...s,dents:d.fleet.slice(1).map(c=>c.dents.slice()),pursuit:s.pursuit?JSON.parse(JSON.stringify(s.pursuit)):undefined,seat:d.seat,trip:d.trip,viewCar:d.view,cars:d.fleet.slice(1).map(c=>[c.x,c.z,c.angle%TAU])}
+ return {...s,signalTime:d.clock%24,dents:d.fleet.slice(1).map(c=>c.dents.slice()),pursuit:s.pursuit?JSON.parse(JSON.stringify(s.pursuit)):undefined,seat:d.seat,trip:d.trip,viewCar:d.view,cars:d.fleet.slice(1).map(c=>[c.x,c.z,c.angle%TAU])}
 }
 function locate(s,c){s.x=c.x;s.z=c.z;s.angle=c.angle}
-function nearTraffic(p,d){return d.traffic.some(t=>abs(p.x-t.x)<1.36&&abs(p.z-t.z)<3.15)}
+function nearTraffic(p,d){return d.traffic.some(t=>blocksFoot(t,p.x,p.z,1.36,3.15))}
 function doors(c,d,exiting){
  const pts=[]
  for(let side of [1,-1])for(let x of [1.64,1.94,2.41,2.92,3.44])for(let z of [.21,-.57,.79]){
@@ -161,18 +165,23 @@ function animateDoor(s,d,h){
 }
 function trafficTick(d,s,h){
  for(let a of d.traffic){
-  const gap=(s.z-a.z)*a.dir
-  let stop=!d.seat&&abs(s.x-a.x)<1.77&&gap>-.35&&gap<7
-  if(d.duelist&&abs(d.duelist.x-a.x)<1.8&&(d.duelist.z-a.z)*a.dir>-.35&&(d.duelist.z-a.z)*a.dir<8)stop=true
-  if(d.door){let p=d.door.point;if(abs(p.x-a.x)<1.6&&(p.z-a.z)*a.dir>0&&(p.z-a.z)*a.dir<8)stop=true}
-  for(let b of d.traffic)if(b!==a&&abs(a.x-b.x)<3&&a.dir===b.dir&&(b.z-a.z)*a.dir>0&&(b.z-a.z)*a.dir<8.5)stop=true
-  for(let c of d.fleet)if(c&&abs(c.x-a.x)<4.4&&(c.z-a.z)*a.dir>0&&overlaps(c,{x:a.x,z:a.z+a.dir*3.35},1.23,5.55,.18))stop=true
-  a.v=toward(a.v,stop?0:a.cruise,h*(stop?16:4.7))
-  const z=a.z+a.dir*a.v*h,w=z*a.dir>48
-  let next={x:a.x,z:w?-47*a.dir:z}
-  if(d.fleet.some(c=>c&&overlaps(c,next,1,2.49,.045))||w&&(dist(s,next)<5||d.traffic.some(b=>b!==a&&overlaps(b,next,1,3)))){a.v=0;continue}
-  if(!d.seat&&abs(s.x-a.x)<1.42&&gap>0&&gap<2.8){a.v=0;continue}
-  a.z=next.z
+  const gap=safeGap(a,d,s)
+  const target=min(a.cruise,Math.sqrt(12*gap))
+  a.braking=target<a.v-.04||gap<.15
+  a.v=toward(a.v,target,h*(a.braking?7:3.8))
+  const step=min(a.v*h,gap)
+  if(step<1e-8){a.v=0;continue}
+  const axis=a.east?'x':'z',lo=a.east?-27:-47,hi=a.east?134:48
+  const value=a[axis]+a.dir*step,wrap=value>hi||value<lo
+  const next={x:a.x,z:a.z,angle:a.angle}
+  next[axis]=wrap?(a.dir>0?lo:hi):value
+  if(wrap&&(dist(s,next)<6||d.duelist&&dist(d.duelist,next)<5)||
+     d.fleet.some(c=>c&&overlaps(c,next,1,2.49,.045))||
+     d.traffic.some(b=>b!==a&&abs(next.x-b.x)<6&&abs(next.z-b.z)<6&&overlaps(b,next,1,2.49,.05))||
+     d.patrol&&overlaps(d.patrol,next,1,2.49,.05)){
+   a.v=0;a.braking=true;continue
+  }
+  a[axis]=next[axis]
  }
 }
 // Kinematic bicycle with speed-dependent steering, rear slip and braking load.

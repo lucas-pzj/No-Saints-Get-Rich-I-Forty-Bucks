@@ -1,3 +1,4 @@
+import {blocksFoot} from './traffic.mjs'
 import {edge} from './east.mjs'
 import {pass,benches,clamp,dist,ease,turn,obstacles} from './game.mjs'
 const {abs,min,max,sin,cos,hypot,sqrt,PI,exp}=Math
@@ -65,8 +66,7 @@ export function jump(m,s){
 function canMove(x,z,s,cars){
  if(!pass(x,z,s.home))return false
  if(!s.home&&cars)for(let car of cars){
-  if(abs(x-car.x)<1.238&&abs(z-car.z)<2.732&&
-    (abs(s.x-car.x)>=1.238||abs(s.z-car.z)>=2.732))return false
+  if(blocksFoot(car,x,z)&&!blocksFoot(car,s.x,s.z))return false
  }
  return true
 }

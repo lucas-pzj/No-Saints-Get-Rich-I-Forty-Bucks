@@ -1,3 +1,4 @@
+import {blocksFoot} from './traffic.mjs'
 import {dist,pass,clamp} from './game.mjs'
 import {bout,tick,warning} from './boxing.mjs'
 import {simulate} from './motion.mjs'
@@ -18,7 +19,7 @@ function follow(b,s,h,cars){
  for(const a of [0,.62,-.62,1.27,-1.27]){
   const step=Math.min(d-.91,h*(d>1.55?1.38:1.04))
   const x=r.x+sin(dir+a)*step,z=r.z+cos(dir+a)*step
-  if(dist({x,z},b.origin)>4||!pass(x,z)||cars.some(c=>Math.abs(x-c.x)<1.25&&Math.abs(z-c.z)<2.74))continue
+  if(dist({x,z},b.origin)>4||!pass(x,z)||cars.some(c=>blocksFoot(c,x,z,1.25,2.74)))continue
   r.x=x;r.z=z;r.phase+=step*6;r.walk=1;break
  }
 }

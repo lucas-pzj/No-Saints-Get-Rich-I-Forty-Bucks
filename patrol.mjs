@@ -1,3 +1,4 @@
+import {lateral} from './traffic.mjs'
 import {exitRaid,secureLoot} from './register.mjs'
 import {dist,buildings,turn,clamp,pass,findPath} from './game.mjs'
 import {lots,roadPath} from './east.mjs'
@@ -99,7 +100,12 @@ export function patrol(s,d,h){
   p.angle=turn(p.angle,a,1-Math.exp(-7*h))
   const step=Math.min(dist(goal,p),h*(8+3*p.level))
   const next={x:p.x+step*Math.sin(a),z:p.z+step*Math.cos(a)}
-  if(![...d.traffic,...d.fleet].some(c=>c&&dist(c,next)<(c===d.fleet[d.seat]?5.35:3.15)&&dist(c,next)<dist(c,p))){
+  // Leave the central corridor open to a patrol travelling between parallel lanes.
+  const blocked=d.traffic.some(c=>{
+   if(Math.abs(Math.sin(c.angle-p.angle))<.1&&lateral(c,next)>2.08)return false
+   return dist(c,next)<4.4&&dist(c,next)<dist(c,p)
+  })
+  if(!blocked&&!d.fleet.some(c=>c&&dist(c,next)<(c===d.fleet[d.seat]?5.35:3.15)&&dist(c,next)<dist(c,p))){
    p.x=next.x;p.z=next.z
   }
  }
