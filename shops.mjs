@@ -1,8 +1,10 @@
 import * as T from 'three'
 export const counters={motel:'Prendre la chambre',vinyl:'Parler à Inés',diner:'Lire le menu'}
-export const desk={x:0,z:-.85}
-export const insideOK=(x,z)=>Math.abs(x)<=4.94&&z>=-1.08&&z<=3.16&&(Math.abs(x)<2.57||Math.abs(z-.63)<.69)
-export function shops(surface){
+import {makeVenue} from './venues.mjs'
+import {services,roomNames} from './places.mjs'
+export {desk,insideOK} from './places.mjs'
+export const stores={...counters,...services}
+export function shops(surface,pool){
  const root=new T.Group(),drawers={},rooms={},mats=new Map(),cube=new T.BoxGeometry(),round=new T.CylinderGeometry(.5,.5,1,20)
  const cream=0xffe6b9,brass=0xc99758,wood=0x663832,ink=0x212433
  for(const [id,title,accent,trim] of [['motel','PALMERA',0x127774,0xf18d64],['vinyl','MARÉA',0x492c56,0xf19c32],['diner','BLUEBIRD',0x296780,0xd94743]]){
@@ -20,9 +22,19 @@ export function shops(surface){
   box(0,-.12,0,11.4,.22,7.4,wood)
   for(let i=0;i<16;i++)for(let j=0;j<10;j++)
    box((i-7.5)*.7,-.02,(j-4.5)*.72,.694,.04,.714,id==='diner'?((i+j)%2?cream:ink):((i+j)%2?0xb87752:0xc78760))
-  box(0,1.66,-3.62,11.4,3.32,.19,accent)
+  box(0,2.1,-3.62,11.4,4.2,.19,accent)
+  for(let y of [3.29,3.54,4.07])box(0,y,-3.49,11.17,.071,.085,y===3.54?cream:brass)
   for(let a of [-1,1]){
-   box(a*5.61,1.16,0,.18,2.32,7.22,accent)
+   box(a*5.61,2.1,0,.18,4.2,7.22,accent)
+   for(let z of [-2.46,.21,2.88]){
+    box(a*5.473,3.18,z,.09,1.23,2.28,wood)
+    for(let i=0;i<5;i++)box(a*5.393,2.775+i*.21,z,.066,.148,2.11,i%2?trim:cream)
+   }
+   for(let x of [a*2.35,a*4.74]){
+    box(x,3.79,-1.62,.052,.82,.052,wood)
+    box(x,3.41,-1.62,.53,.26,.53,brass,round)
+    box(x,3.27,-1.62,.49,.06,.49,cream,round)
+   }
    for(let y of [.15,1.7,2.24])box(a*5.49,y,0,.09,.09,7.2,brass)
    box(a*3.71,.19,3.55,3.75,.38,.16,accent)
    for(let z of [-1.0,2.24]){
@@ -94,5 +106,27 @@ export function shops(surface){
   for(let i=0;i<3;i++)drawer.add(box((i-1)*.21,.048,.11,.17,.03,.24,0x70a481))
   label(0,.015,2.98,2.2,.51,'SORTIE','#222639','#ffe5bb').rotation.x=-Math.PI/2
  }
- return {root,rooms,show(id,reaction=0){if(drawers[id])drawers[id].position.z=-1.91+.53*Math.max(0,Math.min(1,(reaction-.58)*4));for(let key in rooms)rooms[key].visible=id===key}}
+ // The three original shops share their stock and materials. Load only one
+ // additional interior, retaining it on exit for a quick return through the door.
+ let current,active
+ const back=new T.Group()
+ root.add(back)
+ for(const [x,y,z,w,h,d,c] of [[0,2.1,3.62,11.4,4.2,.19,wood],[0,4.28,0,11.4,.2,7.44,cream],[0,1.38,3.45,2.27,2.76,.18,ink],[0,1.49,3.34,2,2.32,.04,0x598992],[0,1.49,3.29,.07,2.38,.05,brass]]){
+  const m=new T.Mesh(cube,mats.get(c)||new T.MeshStandardMaterial({color:c}))
+  m.position.set(x,y,z);m.scale.set(w,h,d);back.add(m)
+ }
+ return {root,rooms,show(id,reaction=0,t=0,first=false){
+  if(drawers[id])drawers[id].position.z=-1.91+.53*Math.max(0,Math.min(1,(reaction-.58)*4))
+  back.visible=first&&Object.hasOwn(counters,id)
+  if(id!==current&&(Object.hasOwn(services,id)||Object.hasOwn(roomNames,id))){
+   if(active){
+    root.remove(active.root);delete rooms[current];active.dispose()
+   }
+   current=id;active=makeVenue(id,surface,pool)
+   rooms[id]=active.root;root.add(active.root)
+  }
+  for(const key in rooms)rooms[key].visible=id===key
+  if(active&&id===current){active.update(t,first);return active.host}
+  return false
+ }}
 }

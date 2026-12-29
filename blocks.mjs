@@ -71,7 +71,7 @@ export function extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,g
  for(const [x,z,w,d,h,key] of lots){
   if(key==='fountain')continue
   const p=group(districts[+(x>96)],x,0,z)
-  const [name,wall,trim]=fronts[key],isMarket=key==='market',isGym=key==='gym'
+  const [name,wall,trim]=key==='east'?[z< -10?'LAVANDERÍA  24':z>10?'FOTO  SOL':'SALÓN  ESTRELLA',0x80a5a7,z>10?red:night]:fronts[key],isMarket=key==='market',isGym=key==='gym'
   box(p,0,h/2,0,w,h,d,wall,surf.plaster)
   box(p,0,h-.23,0,w+.55,.39,d+.55,trim)
   box(p,0,h+.075,0,w+.75,.22,d+.75,plaster)
@@ -126,6 +126,15 @@ export function extension({city,group,add,box,bar,rod,oval,sign,pane,paint,lit,g
     }
    }
    if(j!==front||!name)continue
+   // Leave the ATM in its own bay, three metres east of the bank door.
+   const entry=key==='bank'?-3.1:0
+   box(q,entry,1.34,.4,2.31,2.68,.17,trim)
+   for(let side of [-1,1]){
+    box(q,entry+side*.51,1.33,.508,.96,2.51,.06,night)
+    box(q,entry+side*.51,1.51,.559,.81,1.91,.05,0x65949a,glass)
+    box(q,entry+side*.16,1.23,.631,.044,.51,.07,lemon)
+   }
+   sign(q,entry,2.69,.537,1.62,.31,'ENTRADA','#193a49','#ffe6ab')
    // Tile kickplates, shop shades and period window air conditioners.
    for(let y of [.23,.47])box(q,0,y,.07,L-.06,.026,.032,plaster)
    for(let i=0;i<n;i++){

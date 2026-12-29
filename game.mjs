@@ -3,11 +3,11 @@ import {validRegisters,proceeds} from './register.mjs'
 import {lola,validClothes,clothingCost} from './wardrobe.mjs'
 import {atms,validAccount,workTarget,earnings,balance,instruction} from './economy.mjs'
 import {validGarage,spent,available} from './ownership.mjs'
-import {insideOK} from './shops.mjs'
+import {insideOK,entrances} from './places.mjs'
 import {rim,travelPath,stopsOutside,pads} from './island.mjs'
 import {lots,trees,fixtures,east,stops} from './east.mjs'
 export const poi={
- ...atms,lola,
+ ...atms,lola,...entrances,
  motel:{x:-11.65,z:-1.6,name:'Motel Palmera',short:'Motel',icon:'M',task:'Trouver une chambre',act:'Entrer au motel',price:24},
  phone:{x:10,z:-10.5,name:'Cabine téléphonique',short:'Cabine',icon:'T',task:'Appeler la maison',act:'Décrocher'},
  vinyl:{x:11.55,z:-34,name:'Disques Maréa',short:'Disquaire',icon:'D',task:'Chercher du travail',act:'Parler à Inés'},

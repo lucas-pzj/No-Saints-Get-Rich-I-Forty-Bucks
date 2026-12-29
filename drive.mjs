@@ -1,3 +1,4 @@
+import {atService} from './places.mjs'
 import {lanes,makeTraffic,safeGap,blocksFoot} from './traffic.mjs'
 import {purchase,inventory,owns} from './ownership.mjs'
 import {climate} from './weather.mjs'
@@ -301,7 +302,7 @@ export function rescue(d,s){
 
 // The curb outside Calle 8 has three spaces. Validate before taking payment.
 export function deliverCar(s,d,id,paint,accent){
- if(!inventory.includes(id)||s.home||s.inside||d.seat||d.door||s.pursuit||dist(s,poi.dealer)>1.8)return false
+ if(!inventory.includes(id)||s.home||s.inside&&!atService(s,'dealer')||d.seat||d.door||s.pursuit||dist(s,poi.dealer)>1.8)return false
  const c=d.fleet[id]
  const q={...carAt(id),x:138.8,angle:Math.PI}
  const places=[6,-1,-8],slot=inventory.indexOf(id)

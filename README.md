@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.22
+## Premier soir à Miraluz · Prototype 0.23
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,28 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une vidéo de 17,5 secondes rendue avec les vues extérieure et capot, sans interface. Active le son dans le lecteur pour entendre le moteur et les portières.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Les intérieurs de Santa Velora · V0.23
+
+Dans le carnet, ouvre **Intérieurs** pour retrouver les 26 adresses par distance. Une coche indique celles que tu as déjà visitées. Rejoins le repère à pied et touche **Entrer**. Le jeu garde ta position dans la rue pour le retour.
+
+- **Déplacement** — utilise le stick, ZQSD ou les flèches. Dans les vues extérieures au personnage, tu peux aussi toucher le sol. **Y aller** te guide au comptoir. Appuie de nouveau sur le bouton d’action ou sur **E** une fois sur place.
+- **Caméra** — **Vue** ou **V** alterne entre la caméra derrière Jayley, la vue à la première personne et la vue du dessus. En vue subjective, glisse sur la droite de l’écran pour regarder autour de toi.
+- **Logements** — au Palmera, prends la chambre pour 24 $ et monte avec la clé n° 12. Le bureau permet de dormir, de se changer ou de retourner à la réception. La suite 305 de l’Hotel Rosa et l’appartement témoin de Los Arcos se visitent depuis leurs réceptions.
+- **Retour** — **Sortir** ou **F** ramène Jayley dans la rue. La partie enregistre la pièce, la position, la caméra et les bâtiments visités. Les anciennes sauvegardes commencent avec un carnet de visites vide, sauf si Jayley se trouvait déjà dans un commerce.
+
+| Secteur | Adresses ouvertes |
+| --- | --- |
+| Front de mer | Gare routière, Palmera, Maréa, Bluebird, La Perla, Casa del Sol, Ciné Miramar |
+| Las Flores | Hotel Rosa, Lola, Café Norte, marché, Florista, Los Arcos, Panadería, Correos |
+| Santa Luz | Boxe, Radio Sol, Banco Velora, Calle 8 Motor, Lavandería 24, Salón Estrella, Foto Sol |
+| Routes de l’île | Port Calderhook, Copperhay, Lake Aldercrest, Doraluna Beach |
+
+Le guichet de la banque et les distributeurs utilisent le même compte. La salle de boxe donne accès au ring, le cinéma diffuse le court extrait de conduite du jeu et la salle d’arcade propose un jeu de mémoire. À la gare et dans les quatre haltes, rejoins le guichet pour prendre le car.
+
+Ce premier aménagement couvre les 26 bâtiments accessibles à pied et trois logements, soit 29 espaces. La maison du prologue et le ring restent des scènes séparées. Les étages supplémentaires, les arrière-boutiques et les immeubles éloignés du décor ne sont pas visitables. Les entrées et les changements d’étage passent par une transition. Les pièces utilisent des modules de mobilier et des plans communs. Les nouvelles scènes 3D se chargent à la demande. Le mode plan de secours conserve les services à la porte.
+
+[Voir les 29 espaces et trois vues à hauteur des yeux](docs/interieurs-v023.jpg)
 
 ## Les carrefours de Miraluz · V0.22
 
@@ -164,9 +186,9 @@ Après « Avant le direct », retrouve Tomás au quai des Pélicans. Si la missi
 
 ## Les premiers intérieurs · V0.8
 
-En 3D, approche-toi à pied du motel Palmera, du Bluebird ou de Disques Maréa, puis choisis **Entrer**. La caméra passe en vue plongeante. Déplace Jayley au joystick ou avec les flèches. **Y aller** le guide au comptoir. Appuie de nouveau sur **E** ou sur le bouton du comptoir pour lancer le dialogue. **Sortir** ou **F** ramène Jayley devant la porte.
+En 3D, approche-toi à pied du motel Palmera, du Bluebird ou de Disques Maréa, puis choisis **Entrer**. La vue plongeante reste disponible avec **Vue** ou **V**. Déplace Jayley au joystick ou avec les flèches. **Y aller** le guide au comptoir. Appuie de nouveau sur **E** ou sur le bouton du comptoir pour lancer le dialogue. **Sortir** ou **F** ramène Jayley devant la porte.
 
-La sauvegarde inclut la position dans chaque commerce. En mode plan, les services restent accessibles depuis la rue. Seule la réception du motel est ouverte dans cette version.
+La sauvegarde inclut la position dans chaque commerce. En mode plan, les services restent accessibles depuis la rue. Depuis la V0.23, la chambre 12 se visite aussi après le paiement à la réception.
 
 ## Les routes de Santa Velora · V0.7
 
@@ -188,7 +210,7 @@ Les deux rues transversales du front de mer continuent vers l’est. La zone s�
 
 Une fois payé chez Inés, ouvre le carnet et choisis **Marché Las Flores**. Rosa te propose une course à 15 $. Récupère une cassette à la salle de boxe de Santa Luz et livre-la au studio de Radio Sol. Les étapes sont sauvegardées dans ton navigateur. La course est facultative et peut être terminée après chacune des deux variantes du travail chez Inés.
 
-Les dialogues se jouent au seuil des bâtiments. Les combats et l’accès à l’intérieur de la salle viendront plus tard. Le bouton **Voir la 3D** conserve le film de conduite de la V0.5.
+En V0.6, les dialogues se jouaient au seuil des bâtiments. Depuis la V0.23, le coach accueille Jayley dans la salle. Le bouton **Voir la 3D** conserve le film de conduite de la V0.5.
 
 ## Première sortie en voiture
 

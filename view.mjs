@@ -26,7 +26,8 @@ export function view(r,surface,model,mobile=false,rooms=null){
  let fog=new T.FogExp2(0xf3b695,.0091);scene.fog=fog
  let city=world(scene,surface,mobile,rooms),home=house(),jay=actor(model)
  const rain=shower(mobile);scene.add(rain.lines)
- const stores=shops(surface);scene.add(stores.root,home.root,jay.anchor)
+ const stores=shops(surface,city.pool);scene.add(stores.root,home.root,jay.anchor)
+ for(const host of city.hosts)stores.root.add(host.g)
  for(const [id,w] of Object.entries(city.staff))stores.rooms[id].add(w.g)
  let fade=surface(128,128),drawing=fade.getContext('2d'),shadowGrad=drawing.createRadialGradient(64,64,2,64,64,62)
  shadowGrad.addColorStop(0,'rgba(24,16,24,.82)');shadowGrad.addColorStop(.52,'rgba(20,12,20,.43)');shadowGrad.addColorStop(1,'rgba(0,0,0,0)')
@@ -65,6 +66,19 @@ export function view(r,surface,model,mobile=false,rooms=null){
   if(s.reaction){
    cam.position.set(-1.96,2.1,.68)
    cam.lookAt(.53,1.28,-2.16)
+   return cam
+  }
+  if(s.store&&s.view!==2){
+   if(s.view===1){
+    jay.anchor.visible=false;blob.visible=false
+    contacts.forEach(o=>o.visible=false)
+    cam.position.set(s.x,1.63+Math.sin(m.phase||0)*.014*m.pace,s.z)
+    cam.rotation.set(s.tilt||0,-s.yaw,0,'YXZ')
+   }else{
+    const distance=cam.aspect<.82?5.4:3.85
+    cam.position.set(s.x*.82,3.07,Math.max(3.35,s.z+distance))
+    cam.lookAt(s.x*.84,1.17,s.z-1.88)
+   }
    return cam
   }
   if(s.home)return homeCam
@@ -172,7 +186,8 @@ export function view(r,surface,model,mobile=false,rooms=null){
   sun.position.set(x+(s.home?23:10.8),s.home?31:15,z-(s.home?40:50));sun.target.position.set(x,0,z)
   const w=s.home?null:climate(s.mins)
   if(w)city.weather(w,lighting(sun,ambient,fog,w),t,d.fleet[d.seat])
-  stores.show(s.store,s.reaction);city.service(s.store,s,t,dt);home.root.visible=s.home===true
+  const staffed=stores.show(s.store,s.reaction,t,s.view===1)
+  city.service(s.store,s,t,dt,staffed);home.root.visible=s.home===true
   home.mom.visible=s.step>=2
   if(!s.home)city.tick(dt,t,s,d,b)
   blob.visible=!riding;contacts.forEach(o=>o.visible=!riding)
@@ -191,7 +206,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
     jay.body.rotation.x=.39*u
    }else jay.body.rotation.x=0
   }
-  mark.visible=!!goal
+  mark.visible=!!goal;jewel.visible=!(s.store&&s.view===1)
   if(goal){mark.position.set(goal.x,.055,goal.z);jewel.position.y=2.19+Math.sin(t*3)*.088;jewel.rotation.y=t*1.72}
   if(!riding&&cam.fov!==(cam.aspect<.83?61:54)){cam.fov=cam.aspect<.83?61:54;cam.updateProjectionMatrix()}
   let c=b?duelCamera(s,b):riding?chase(s,d,dt):camera(s,dt,m)

@@ -1,3 +1,4 @@
+import {insideOK,spaceOf} from './places.mjs'
 import {blocksFoot} from './traffic.mjs'
 import {edge} from './east.mjs'
 import {pass,benches,clamp,dist,ease,turn,obstacles} from './game.mjs'
@@ -64,7 +65,7 @@ export function jump(m,s){
 // Collision padding matches the saved-game and pathfinding clearance.
 // A stopped car can be skirted by hand. The guide uses the existing safe crossings.
 function canMove(x,z,s,cars){
- if(!pass(x,z,s.home))return false
+ if(s.home==='shop'?!insideOK(x,z,spaceOf(s)):!pass(x,z,s.home))return false
  if(!s.home&&cars)for(let car of cars){
   if(blocksFoot(car,x,z)&&!blocksFoot(car,s.x,s.z))return false
  }

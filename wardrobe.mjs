@@ -1,3 +1,4 @@
+import {atService,isUpstairs} from './places.mjs'
 import {available} from './ownership.mjs'
 export const lola={x:32.55,z:-2,name:'Lola · Vêtements',short:'Lola',icon:'L',task:'Rejoindre la boutique Lola',act:'Essayer',face:Math.PI/2}
 export const racks=[
@@ -16,9 +17,10 @@ export function validClothes(s){
 export const clothingCost=s=>(s.closet||[]).reduce((sum,v)=>sum+racks[Math.floor(v/4)].price,0)
 export const quote=(s,look)=>look.reduce((sum,i,k)=>sum+(owned(s,k,i)?0:racks[k].price),0)
 export function dress(s,look){
- if(!outfitOK(look)||s.home||s.pursuit||s.inside)return false
+ if(!outfitOK(look)||s.home||s.pursuit)return false
+ if(s.inside&&!atService(s,'lola')&&!atService(s,'laundry')&&!isUpstairs(s.inside,s.room))return false
  const price=quote(s,look)
- if(price&&(price>available(s)||Math.hypot(s.x-lola.x,s.z-lola.z)>1.75))return false
+ if(price&&(s.inside&&!atService(s,'lola')||price>available(s)||Math.hypot(s.x-lola.x,s.z-lola.z)>1.75))return false
  s.closet=[...(s.closet||[]),...look.flatMap((i,k)=>owned(s,k,i)?[]:[4*k+i])]
  s.outfit=look.slice()
  s.money-=price

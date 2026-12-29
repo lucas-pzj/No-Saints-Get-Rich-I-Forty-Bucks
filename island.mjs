@@ -4,7 +4,7 @@ export const stopsOutside=Object.fromEntries([
  ['farm','Copperhay','C',-324,-425,-16,0,21],
  ['lake','Lake Aldercrest','A',-305,-728,-16,0,34],
  ['beach','Doraluna Beach','L',412,-284,16,0,16]
-].map(([id,name,icon,cx,cz,dx,dz,time],i)=>[id,{id,name,short:name,icon,cx,cz,dx,dz,time,x:cx+dx,z:cz+dz,face:Math.atan2(dx,dz),bit:1<<i,task:'Explorer '+name,act:'Voir la halte'}]))
+].map(([id,name,icon,cx,cz,dx,dz,time],i)=>[id,{id,name,short:name,icon,cx,cz,dx,dz,time,x:cx+dx*1.075,z:cz+dz*1.075,face:Math.atan2(dx,dz),bit:1<<i,task:'Explorer '+name,act:'Voir la halte'}]))
 export const hubs=Object.values(stopsOutside)
 export const pads=hubs.map(h=>[h.cx+h.dx*1.45,h.cz+h.dz*1.45,h.dx?9:18,h.dx?18:9,8,'station'])
 export const routes=[

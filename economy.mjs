@@ -1,3 +1,4 @@
+import {atService,entrances} from './places.mjs'
 import {available} from './ownership.mjs'
 export const atms={
  cashWest:{x:-11.3,z:27,name:'DAB · Gare routière',short:'DAB',icon:'$',task:'Rejoindre le distributeur',act:'Utiliser le DAB',face:-Math.PI/2},
@@ -25,20 +26,21 @@ function receipt(s,title,sum){
  s.statement=[{title,sum,mins:Math.floor(s.mins)},...(s.statement||[])].slice(0,6)
 }
 export function bankMove(s,id,delta){
- if(!Object.hasOwn(atms,id)||s.pursuit||s.home||s.inside||!Number.isSafeInteger(delta)||!delta)return false
- const p=atms[id]
+ const teller=id==='bank',p=teller?entrances.bank:atms[id]
+ if(!teller&&!Object.hasOwn(atms,id)||s.pursuit||s.home||!Number.isSafeInteger(delta)||!delta)return false
+ if(s.inside&&(!teller||!atService(s,'bank')))return false
  if(Math.hypot(s.x-p.x,s.z-p.z)>1.75||delta>available(s)||-delta>balance(s))return false
  s.money-=delta;s.bank=balance(s)+delta
  receipt(s,delta>0?'deposit':'withdraw',delta)
  return true
 }
 export function takeJob(s,id){
- if(!Object.hasOwn(gigs,id)||s.home||s.inside||s.shift||s.pursuit)return false
+ if(!Object.hasOwn(gigs,id)||s.home||s.inside&&!atService(s,'post')||s.shift||s.pursuit)return false
  s.shift={id,index:0}
  return true
 }
 export function progress(s,poi,step,answer){
- if(!step||s.shift!==step||s.pursuit||s.home||s.inside)return false
+ if(!step||s.shift!==step||s.pursuit||s.home||s.inside&&!atService(s,workTarget(s)))return false
  const {id,index}=step,job=gigs[id],p=poi[workTarget(s)]
  if(Math.hypot(s.x-p.x,s.z-p.z)>1.75)return false
  if(id==='bags'&&answer!==baggage(s).quay)return false

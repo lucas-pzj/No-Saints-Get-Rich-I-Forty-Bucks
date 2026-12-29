@@ -117,9 +117,21 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
   g.strokeStyle=gold;g.lineWidth=mini?5:3.9;g.stroke()
  }
  let r=mini?11:panel?17:Math.max(14,k*.67)
- if(!home)for(let [n,o] of Object.entries(poi))if(id!==n&&(!panel||!o.bit))pin(o.x,o.z,r,o.icon,dark,light)
+ // Separate the icons of adjoining doors and ATMs on the paper map.
+ // Picking uses the displaced icons, navigation still uses the real entrances.
+ const labels=panel?{bar:[19,-7],phone:[9,-11],bank:[106.8,5.1],cashEast:[114.9,10.9],station:[-16,35.9],cashWest:[-11,26]}:{}
+ const pos=n=>labels[n]?{x:labels[n][0],z:labels[n][1]}:poi[n]
+ if(panel)for(const n of Object.keys(labels)){
+  const a=pos(n),b=poi[n]
+  g.beginPath();g.moveTo(...f(b.x,b.z));g.lineTo(...f(a.x,a.z));g.strokeStyle=dark;g.lineWidth=2;g.stroke()
+  dot(b.x,b.z,3,dark)
+ }
+ if(!home)for(let [n,o] of Object.entries(poi))if(id!==n&&(!panel||!o.bit)){
+  const a=pos(n)
+  pin(a.x,a.z,r,o.icon,dark,light)
+ }
  if(target){
-  let x=target.x,z=target.z
+  let {x,z}=panel&&!home?pos(id):target
   if(mini&&!home&&dist(s,target)>(d?.seat?26:19.8)){let m=(d?.seat?26:19.8)/dist(s,target);x=s.x+(x-s.x)*m;z=s.z+(z-s.z)*m}
   pin(x,z,r*1.24,target.icon,gold)
  }
@@ -154,5 +166,13 @@ export function mapDraw(el,s,id,route,mode='map',t=0,motor=null,d=null){
  g.fillStyle=mini?'white':mint;g.lineWidth=mini?4:3;g.strokeStyle=dark;g.fill();g.stroke();g.restore()
  }
  if(mini){g.fillStyle=dark;g.beginPath();g.arc(w/2,17,14,0,tau);g.fill();g.font='bold 17px sans-serif';g.fillStyle=light;g.fillText('N',w/2,18)}
- return {screen:(x,y)=>({x:(x*w-w/2)/k+X,z:(y*h-h/2)/k+Z}),scale:k}
+ function nearest(pt){
+  let name=null,delta=7
+  for(const key of Object.keys(poi)){
+   const d=dist(pos(key),pt)
+   if(d<delta){delta=d;name=key}
+  }
+  return name
+ }
+ return {nearest,screen:(x,y)=>({x:(x*w-w/2)/k+X,z:(y*h-h/2)/k+Z}),scale:k}
 }

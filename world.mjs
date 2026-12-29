@@ -322,7 +322,7 @@ export function world(scene,surface,mobile,rooms){
     let k=group(p,sign*d/2,0,-1.7-j*2.94,sign*pi/2);pane(k,0,f,0,1.65,1.69)
    }
   }
-  const ent=poi[key],off=ent?(ent.z-z)*s:0
+  const ent=poi[({shop:'vinyl',depot:'station'})[key]||key],off=ent?(ent.z-z)*s:0
   let room=({shop:1,diner:0,bar:0,motel:2,depot:3})[key]??-1
   let cnt=Math.floor(d/2.31)
   for(let i=0;i<cnt;i++){
@@ -687,8 +687,13 @@ export function world(scene,surface,mobile,rooms){
   w.body.rotation.y=.055*cos(t+w.index)
   for(const a of w.limbs)a.arm.rotation.x=-.13+.078*sin(t*1.6+a.k+w.index)
  }
- function service(id,pos,t,dt){
-  const w=staff[id]
+ const hosts=[19,20,21,22].map(index=>{
+  const w=person(0,-2.93,1,index);residents.pop();return w
+ })
+ function service(id,pos,t,dt,staffed){
+  const n=staffed?({market:2,gym:1,station:3}[id]??id.charCodeAt(0)%hosts.length):-1
+  hosts.forEach((v,i)=>{v.g.visible=i===n})
+  const w=staff[id]||hosts[n]
   if(!w)return
   idle(w,pos,t,dt)
   const f=pos.reaction||0
@@ -824,5 +829,5 @@ export function world(scene,surface,mobile,rooms){
   if(car)u.carBeam.value.set(car.x,car.z,sin(car.angle),cos(car.angle))
   else u.carBeam.value.set(0,0,0,0)
  }
- return {root,glowMap:surf.uniforms.cityGlow.value,tick,resetCrowd,weather,staff,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
+ return {root,glowMap:surf.uniforms.cityGlow.value,tick,resetCrowd,weather,staff,hosts,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
 }
