@@ -39,7 +39,7 @@ export function makeVenue(id,surface,pool){
  const [title,wall,accent,floor]=venues[id]
  const bedroom=Object.hasOwn(roomNames,id),night=['club','arcade','cinema','radio','photo'].includes(id)
  const {rear,front}=limits(id)
- const {root,pieces,resources,ticks,box,cyl,oval,disc,hoop,bar,sign,spin,batch}=interiorKit(id,surface)
+ const {tile:floorTile,root,pieces,resources,ticks,box,cyl,oval,disc,hoop,bar,sign,spin,batch}=interiorKit(id,surface)
  // A framed seascape with mountains, sunset and several layers of water.
  function picture(x,y,z,w,h,kind=0){
   box(x,y,z,w+.14,h+.14,.12,brass)
@@ -107,12 +107,12 @@ export function makeVenue(id,surface,pool){
  }
  // Walls and floor. Only the near wall and ceiling drop out for the high views.
  const tile=['station','bank','laundry','dealer','post','gym','market'].includes(id)
- box(0,-.12,0,13,.22,9,ink)
+ box(0,-.12,0,13,.22,9,ink);batch(pieces.splice(0),root);root.userData.base=root.children.at(-1)
  for(let row=0;row<(tile?10:18);row++)for(let i=0;i<(tile?14:7);i++){
   let n=tile?14:7,d=tile?.9:.5,w=13/n
   let c=new T.Color(floor).multiplyScalar(.82+.16*Math.cos(row*34+i*27))
   if(id==='club')c=new T.Color([0x713355,0x3e4563,0x5c346b,0x263953][(row+i*3)%4])
-  box((i-(n-1)/2)*w,-.03,-4.5+d*(row+.5),w-.009,.06,d-.009,c)
+  floorTile(!tile&&id!=='club',(i-(n-1)/2)*w,-.03,-4.5+d*(row+.5),w-.009,.06,d-.009,c)
  }
  box(0,2.14,-4.48,13,4.3,.14,wall)
  for(let s of [-1,1]){

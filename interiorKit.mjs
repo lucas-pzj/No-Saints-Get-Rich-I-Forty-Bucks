@@ -1,3 +1,4 @@
+import {flooring} from './flooring.mjs'
 import * as T from 'three'
 const PI=Math.PI,ink=0x172334,ivory=0xffedc6
 const hex=c=>'#'+c.toString(16).padStart(6,'0')
@@ -13,6 +14,10 @@ export function interiorKit(id,surface){
   return o
  }
  const box=(...args)=>add(cube,...args),cyl=(...args)=>add(drum,...args),oval=(...args)=>add(egg,...args)
+ function tile(wood,...args){
+  box(...args)
+  pieces.at(-1).finish=wood?'wood':'stone'
+ }
  const disc=(x,y,z,w,d,c,glow=false)=>{const o=cyl(x,y,z,w,d,w,c,glow);o.rotation.x=PI/2;return o}
  const hoop=(x,y,z,w,c,lit=false)=>add(ring,x,y,z,w,w,w,c,lit)
  function bar(a,b,width,c,lit=false){
@@ -37,15 +42,18 @@ export function interiorKit(id,surface){
  function batch(parts,target){
   const groups=new Map()
   for(let p of parts){
-   const key=p.geo.id+'-'+p.lit
+   const key=p.finish||p.geo.id+'-'+p.lit
    if(!groups.has(key))groups.set(key,[])
    groups.get(key).push(p)
   }
   for(const list of groups.values()){
-   const {geo,lit}=list[0],mesh=own(new T.InstancedMesh(geo,lit?light:matte,list.length))
+   const {geo,lit,finish}=list[0]
+   const mat=finish?flooring(finish==='wood',own):lit?light:matte
+   const mesh=own(new T.InstancedMesh(geo,mat,list.length))
+   if(finish)root.userData.floorMesh=mesh
    list.forEach(({o,c},i)=>{o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(c))})
    mesh.castShadow=!lit&&target===root;mesh.receiveShadow=!lit;target.add(mesh)
   }
  }
- return {root,pieces,resources,ticks,own,cube,drum,egg,ring,matte,light,add,box,cyl,oval,disc,hoop,bar,sign,spin,batch}
+ return {root,tile,pieces,resources,ticks,own,cube,drum,egg,ring,matte,light,add,box,cyl,oval,disc,hoop,bar,sign,spin,batch}
 }

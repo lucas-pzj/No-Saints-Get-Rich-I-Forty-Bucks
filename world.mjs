@@ -829,5 +829,5 @@ export function world(scene,surface,mobile,rooms){
   if(car)u.carBeam.value.set(car.x,car.z,sin(car.angle),cos(car.angle))
   else u.carBeam.value.set(0,0,0,0)
  }
- return {root,glowMap:surf.uniforms.cityGlow.value,tick,resetCrowd,weather,staff,hosts,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
+ return {root,mirror:surf.uniforms,glowMap:surf.uniforms.cityGlow.value,tick,resetCrowd,weather,staff,hosts,service,walkers,pool,traffic,excluded,reflect:surf.reflect,resize:surf.resize}
 }

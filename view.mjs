@@ -1,3 +1,4 @@
+import {optics,promenade} from './optics.mjs'
 import {streetTint} from './citylight.mjs'
 import {fitting} from './fitting.mjs'
 import {tailor} from './wardrobe.mjs'
@@ -25,6 +26,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:.12,far:115});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.037;sun.shadow.bias=-.00032
  let fog=new T.FogExp2(0xf3b695,.0091);scene.fog=fog
  let city=world(scene,surface,mobile,rooms),home=house(),jay=actor(model)
+ const finish=optics(r,mobile),avenue=promenade(city.root)
  const rain=shower(mobile);scene.add(rain.lines)
  const stores=shops(surface,city.pool);scene.add(stores.root,home.root,jay.anchor)
  for(const host of city.hosts)stores.root.add(host.g)
@@ -185,6 +187,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   let x=s.home?0:Math.round(s.x/2)*2,z=s.home?0:Math.round((s.z-6)/2)*2
   sun.position.set(x+(s.home?23:10.8),s.home?31:15,z-(s.home?40:50));sun.target.position.set(x,0,z)
   const w=s.home?null:climate(s.mins)
+  if(w)avenue(w)
   if(w)city.weather(w,lighting(sun,ambient,fog,w),t,d.fleet[d.seat])
   const staffed=stores.show(s.store,s.reaction,t,s.view===1,s)
   city.service(s.store,s,t,dt,staffed);home.root.visible=s.home===true
@@ -212,7 +215,20 @@ export function view(r,surface,model,mobile=false,rooms=null){
   let c=b?duelCamera(s,b):riding?chase(s,d,dt):camera(s,dt,m)
   rain.update(c,t,w)
   if(!s.home)city.reflect(r,scene,c,[rain.lines,mark,jay.anchor,blob,...contacts,...city.excluded])
-  r.render(scene,c)
+  else if(s.store){
+   const room=stores.rooms[s.store]?.userData
+   const floor=room?.floorMesh
+   if(floor){
+    const u=floor.material.userData.mirror
+    u.amount.value=c.isPerspectiveCamera?u.polish:0
+    if(u.amount.value){
+     city.reflect(r,scene,c,[floor,room.base,mark,blob,...contacts],floor.uuid)
+     u.reflection.value=city.mirror.mirrorMap.value
+     u.vp.value.copy(city.mirror.mirrorVP.value)
+    }
+   }
+  }
+  finish(scene,c,w)
   if(!goal)return null
   let v=vec(goal.x,2.47,goal.z).project(c)
   return [v.x,v.y,v.z]

@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.24
+## Premier soir à Miraluz · Prototype 0.25
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,23 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une visite vidéo de sept pièces, sans son. **Voir la conduite** passe à la séquence de 17,5 secondes avec les vues extérieure et capot.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Lumières de Miraluz · V0.25
+
+[Comparatif en jeu, V0.24 à gauche et V0.25 à droite](docs/miraluz-v025.jpg). Les vues montrent la même rue sous la pluie et de nuit, puis Banco Velora, La Perla et la salle d’arcade. Les vidéos du menu montrent toujours les versions précédentes.
+
+1. Les guirlandes de l’avenue réutilisent les mêmes maillages. Au motel, chez Maréa et au diner, les 160 dalles de chaque pièce sont dessinées en un seul appel.
+2. Les 98 pièces utilisent des textures procédurales de relief et de rugosité pour le bois ou la pierre.
+3. Les sols reflètent la scène en perspective. La vue en plan désactive ces reflets. La chaussée reflète davantage les feux quand la pluie s’intensifie.
+4. Un halo extrait les zones lumineuses à résolution réduite.
+5. Les lampadaires de l’avenue simulent la diffusion dans la brume avec des cônes translucides qui réagissent à la météo.
+6. L’étalonnage refroidit les ombres et réchauffe les hautes lumières.
+
+Sur écran tactile, les reflets peuvent être réutilisés une image sur deux quand la caméra bouge peu. Le mode plan de secours reste disponible sans WebGL.
+
+### Suite des travaux sur les intérieurs
+
+Conserver les 26 entrées et les 98 pièces existantes. Relier ensuite les étages par des escaliers praticables, diversifier les plans et le mobilier, apporter des matériaux aux murs et aux objets, retravailler les éclairages locaux, animer les occupants, puis étendre les rues accessibles. Contrôler les collisions, les sauvegardes et la fluidité sur téléphone à chaque étape.
 
 ## Étages et arrière-salles · V0.24
 

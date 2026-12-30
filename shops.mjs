@@ -1,3 +1,4 @@
+import {flooring} from './flooring.mjs'
 import {makeAnnex} from './annex.mjs'
 import {annexes} from './floors.mjs'
 import {landing} from './doors.mjs'
@@ -22,9 +23,16 @@ export function shops(surface,pool){
    let map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace
    let m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));m.position.set(x,y,z);g.add(m);return m
   }
-  box(0,-.12,0,11.4,.22,7.4,wood)
-  for(let i=0;i<16;i++)for(let j=0;j<10;j++)
-   box((i-7.5)*.7,-.02,(j-4.5)*.72,.694,.04,.714,id==='diner'?((i+j)%2?cream:ink):((i+j)%2?0xb87752:0xc78760))
+  g.userData.base=box(0,-.12,0,11.4,.22,7.4,wood)
+  const tiles=new T.InstancedMesh(cube,flooring(id!=='diner',o=>o),160)
+  const tile=new T.Object3D()
+  tile.scale.set(.694,.04,.714)
+  for(let i=0;i<16;i++)for(let j=0;j<10;j++){
+   tile.position.set((i-7.5)*.7,-.02,(j-4.5)*.72);tile.updateMatrix()
+   tiles.setMatrixAt(i*10+j,tile.matrix)
+   tiles.setColorAt(i*10+j,new T.Color(id==='diner'?((i+j)%2?cream:ink):((i+j)%2?0xb87752:0xc78760)))
+  }
+  tiles.receiveShadow=true;g.add(tiles);g.userData.floorMesh=tiles
   box(0,2.1,-3.62,11.4,4.2,.19,accent)
   for(let y of [3.29,3.54,4.07])box(0,y,-3.49,11.17,.071,.085,y===3.54?cream:brass)
   for(let a of [-1,1]){

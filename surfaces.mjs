@@ -81,7 +81,7 @@ function terrain(m,kind,uniforms){
    float curb=lane-(p.x>28.?5.:6.);
    float gutter=1.-smoothstep(.15,.83,abs(curb+.32));
    float moist=m0.g*.63+m1.g*.31+m2.b*.06;
-   float gloss=smoothstep(.525,.608,moist+gutter*.185+.084*climate.w)*(.25+.75*climate.w);
+   float gloss=smoothstep(.525,.608,moist+gutter*.185+.115*climate.w)*(.25+.75*climate.w);
    vec4 q=mirrorVP*vec4(place,1.);
    vec2 uvR=q.xy/q.w*.5+.5;
    vec2 rough=vec2(m2.b-.5,m1.b-.5)*vec2(.055,.105)+vec2(m1.r-.5,m0.r-.5)*.075;
@@ -98,7 +98,7 @@ function terrain(m,kind,uniforms){
    float border=1.-smoothstep(.04,.23,abs(curb+.1));
    outgoingLight*=clamp(.84+patina+track*.15-border*.42-gloss*.58,.22,1.37);
    float spec=.061+(.18+gloss*.43)*graze+gloss*.22;
-   outgoingLight=mix(outgoingLight,refl,spec*.73);
+   outgoingLight=mix(outgoingLight,refl,min(.87,spec*(.73+.26*climate.w)+climate.w*.12));
    outgoingLight+=vec3(1.,.53,.18)*h*(.04+gloss*.69+.25*graze)*(.36+grain);
    `:`
    float edge=(1.-smoothstep(0.,.53,abs(curb-.04)));
@@ -129,16 +129,17 @@ export function surfaces(mobile){
  const uniforms={climate:{value:new T.Vector4(1,0,0,0)},solar:{value:new T.Vector3()},roadTime:{value:0},lighting:{value:0},carBeam:{value:new T.Vector4()},speck:{value:map},mirrorMap:{value:target.texture},mirrorVP:{value:new T.Matrix4()}}
  const bind=(material,type)=>terrain(material,type,uniforms)
  const plaster=bind(new T.MeshStandardMaterial({roughness:.93,vertexColors:true}),'plaster')
- let frame=0,first=true,prev=new T.Vector3(),prevLook=new T.Quaternion()
+ let lastRoom=null,frame=0,first=true,prev=new T.Vector3(),prevLook=new T.Quaternion()
  function resize(w,h){
   let k=Math.min(mobile?.34:.46,(mobile?432:768)/Math.max(w,h))
   target.setSize(Math.max(32,Math.round(w*k)),Math.max(32,Math.round(h*k)));first=true
  }
- function reflect(renderer,scene,camera,hidden){
+ function reflect(renderer,scene,camera,hidden,room=null){
   // On touchscreens alternate frames. Projection always follows the captured frame.
+  if(room!==lastRoom){first=true;lastRoom=room}
   if(mobile&&!first&&frame++%2===1&&prev.distanceToSquared(camera.position)<.4&&prevLook.angleTo(camera.quaternion)<.085)return
   first=false;prev.copy(camera.position);prevLook.copy(camera.quaternion)
-  eye.copy(camera.position);eye.y=-eye.y-.23
+  eye.copy(camera.position);eye.y=-eye.y-(room?0:.23)
   camera.getWorldDirection(forward);forward.y*=-1
   cam.position.copy(eye);cam.up.set(0,-1,0);cam.lookAt(forward.add(eye))
   cam.projectionMatrix.copy(camera.projectionMatrix);cam.updateMatrixWorld()

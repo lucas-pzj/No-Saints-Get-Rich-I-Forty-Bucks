@@ -37,14 +37,14 @@ export function makeAnnex(id,surface,pool){
  batch(pieces.splice(0),shell)
  const exit=sign(0,3.04,4.28,1.45,.42,'SORTIE',0x116c61)
  exit.rotation.y=PI;shell.add(exit)
- box(0,-.106,0,12.95,.18,9,ink)
+ box(0,-.106,0,12.95,.18,9,ink);batch(pieces.splice(0),root);root.userData.base=root.children.at(-1)
  const rows=coastal||theme==='oak'?22:12
  for(let i=0;i<rows;i++)for(let j=0;j<12;j++){
   const n=rows===22?6:12
   if(j>=n)break
   let c=new T.Color(floor).multiplyScalar(.82+.15*Math.cos(i*13+j*31))
   if(['grill','oven','mixer'].includes(kind))c=(i+j)%2?ivory:0x435969
-  box((j-(n-1)*.5)*12.9/n,-.031,9*((i+.5)/rows-.5),12.9/n-.012,.062,9/rows-.012,c)
+  kit.tile(rows===22,(j-(n-1)*.5)*12.9/n,-.031,9*((i+.5)/rows-.5),12.9/n-.012,.062,9/rows-.012,c)
  }
  box(0,2.1,-4.51,13,4.3,.16,wall)
  box(0,.61,-4.382,12.91,1.21,.11,ink)
