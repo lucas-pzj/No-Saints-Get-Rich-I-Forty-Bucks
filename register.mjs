@@ -10,7 +10,7 @@ export const proceeds=s=>Object.keys(tills).reduce((n,k)=>n+(s.registers?.[k]?.w
 export const pending=s=>tills[s.pursuit?.loot]?.cash||0
 export function atDesk(s){
  const q=s.inside
- return !!q&&!q.space&&known(q.store)&&Math.hypot(q.x-desk.x,q.z-desk.z)<.9
+ return !!q&&!q.stairs&&!q.space&&known(q.store)&&Math.hypot(q.x-desk.x,q.z-desk.z)<.9
 }
 export function beginRaid(s){
  if(s.home||s.pursuit||!atDesk(s)||s.inside.raid!==undefined||emptyFor(s,s.inside.store))return false

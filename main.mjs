@@ -1,3 +1,4 @@
+import {stairEntry,validStair,landing,besideExit,stairPath,top} from './stairs.mjs'
 import {cameraNames,nextCamera} from './cockpit.mjs'
 import {react,delayCall,crowdLine,breakUp,nameOf} from './crowd.mjs'
 import {atDesk,beginRaid,tills,pending,emptyFor} from './register.mjs'
@@ -210,10 +211,10 @@ function settings(){
 $('menu').onclick=settings
 function help(){
  let back=active?settings:close
- panel('Commandes','<p><b>Intérieurs 3D</b><br>Choisis une adresse sur le plan, puis Entrer à la porte. Déplace-toi au stick, touche le sol ou choisis Y aller. Pièces ou R ouvre le plan des étages. Choisis une salle et Jayley rejoint la porte latérale. Dans les ateliers, active les objets au repère. Vue ou V alterne entre la caméra derrière Jayley, ses yeux et la vue du dessus. En vue subjective, glisse à droite de l’écran pour regarder autour de toi. Sortir ou F te ramène dans la rue.</p><p><b>Véhicules</b><br>Touche la caméra ou appuie sur V pour passer de la vue extérieure au capot puis au poste de conduite. La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
+ panel('Commandes','<p><b>Intérieurs 3D</b><br>Choisis une adresse sur le plan, puis Entrer à la porte. Pour monter à pied, ouvre Pièces puis Escalier. Dans les marches, Pièces guide Jayley vers un étage. Déplace-toi au stick, touche le sol ou choisis Y aller. Pièces ou R ouvre le plan des étages. Choisis une salle et Jayley rejoint la porte latérale. Dans les ateliers, active les objets au repère. Vue ou V alterne entre la caméra derrière Jayley, ses yeux et la vue du dessus. En vue subjective, glisse à droite de l’écran pour regarder autour de toi. Sortir ou F te ramène dans la rue.</p><p><b>Véhicules</b><br>Touche la caméra ou appuie sur V pour passer de la vue extérieure au capot puis au poste de conduite. La chaussée humide allonge les freinages. Les dégâts limitent la puissance. À l’arrêt, hors poursuite, choisis Pause puis Diagnostic et dépannage.</p><p><b>Police</b><br>Un vol ou un choc violent devant témoins déclenche une poursuite. Éloigne-toi de la patrouille et reste hors de vue pendant le décompte. À proximité, trois secondes à l’arrêt entraînent une interpellation.</p><p><b>Défi amical</b><br>À pied en 3D, approche un passant, touche Parler puis Défi amical. Utilise le stick ou les flèches pour régler ta distance. Deux directs puis un crochet enchaînent trois frappes.</p><p><b>Au volant</b><br>Choisis Conduire ou appuie sur F pour rejoindre une voiture garée. Utilise les flèches ou ZQSD. Maintiens Frein ou S pour reculer après l’arrêt. Espace actionne le frein à main. V change de vue. Sortir ou F arrête la voiture et fait descendre Jayley.</p><p><b>Écran tactile</b><br>Déplace le stick à gauche. Glisse sur la rue pour tourner la caméra et touche le coureur pour changer d’allure. Dehors, touche <b>Sauter</b> pour bondir. Face à un banc, attends que <b>Franchir</b> apparaisse.</p><p><b>Clavier et souris</b><br>ZQSD, WASD ou flèches pour marcher. Maj pour courir. Espace pour sauter ou franchir un banc de face. Glisse avec la souris pour regarder autour de toi. Molette pour zoomer.</p><p><b>Y aller</b> te guide jusqu’au repère. Une fois sur place, utilise le même bouton ou E pour agir. Le carnet permet de choisir une autre adresse. Les deux rues transversales mènent à Las Flores et Santa Luz, à l’est. Après ton premier salaire, retrouve Rosa au marché.</p><p class="muted">M ouvre le plan. Échap met en pause. Sans WebGL, le quartier se joue en vue de dessus, avec le nord en haut.</p>',[['Retour',back]],'',back,'No Saints Get Rich I')
 }
 $('guide').onclick=help
-$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.25 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
+$('credits').onclick=()=>panel('Crédits','<p>Prototype 0.26 · Une création de Lucas Pouzin.<br>Santa Velora, été 1984.</p><p>Modèle de Jayley réalisé avec Blender et des éléments de MakeHuman Community. Vêtements adaptés de Mindfront et punkduck. Visuels de référence et fonds des vitrines créés avec OpenAI. Rendu 3D par Three.js.</p><p>Polices Bebas Neue, DM Sans et Caveat. Musique synthétisée en temps réel.</p><p class="muted">Cet extrait couvre la maison des Parker et le front de mer, Las Flores et Santa Luz. Deux routes relient Miraluz aux quatre haltes de Santa Velora.</p><a href="Credits.txt" target="_blank" rel="noopener">Sources et licences</a>',[['Retour',close]],'',close,'Forty Bucks')
 function trailer(rooms){
  const title=rooms?'Les intérieurs':'Au volant à Miraluz'
  const note=rooms?'Sept pièces filmées dans le moteur du jeu, sans son. En 3D, entre dans un bâtiment puis choisis Pièces pour les explorer.':'Du trottoir de la gare au quai, avec les deux caméras du jeu. Active le son pour entendre le moteur.'
@@ -233,8 +234,8 @@ async function start(initial){
  s.devices=knownSpaces(s.devices,annexes)
  const room=s.inside
  if(room){
-  if(mode==='3D'&&!drive.seat&&!s.home&&Object.hasOwn(counters,room.store)&&dist(s,poi[room.store])<1.8&&room.home==='shop'&&(!room.space||allowedRoom(room.store,room.space,s.room))&&insideOK(room.x,room.z,spaceOf(room))&&Number.isFinite(room.angle)){
-   noteVisit(room.store,room.space)
+  if(mode==='3D'&&!drive.seat&&!s.home&&Object.hasOwn(counters,room.store)&&dist(s,poi[room.store])<1.8&&room.home==='shop'&&(!room.space||allowedRoom(room.store,room.space,s.room))&&(room.stairs?validStair(room):insideOK(room.x,room.z,spaceOf(room)))&&Number.isFinite(room.angle)){
+   if(!room.stairs)noteVisit(room.store,room.space)
    if(![0,1,2].includes(room.view))room.view=0
    if(!Number.isFinite(room.yaw))room.yaw=0
    if(!Number.isFinite(room.tilt))room.tilt=0
@@ -298,7 +299,7 @@ function changeView(){
  if(!q||q.raid!==undefined)return
  q.view=((q.view||0)+1)%3;q.yaw=0;q.tilt=0
  $('tip').hidden=true
- toast(['Derrière Jayley','Vue subjective · Glisse pour regarder autour de toi','Vue du dessus'][q.view])
+ toast([q.stairs?'Vue de côté':'Derrière Jayley','Vue subjective · Glisse pour regarder autour de toi','Vue du dessus'][q.view])
  save()
 }
 $('roomView').onclick=changeView
@@ -325,14 +326,29 @@ function useDevice(q){
  audio.blip();save();updateHUD();$('tip').hidden=true
  toast(device.action+(device.kind==='locker'?(wasOn?' fermé':' ouvert'):wasOn?' · Arrêt':' · En marche'))
 }
-function chooseSpace(q,id){
- if(q!==s.inside||q.raid!==undefined||id===q.space)return
+function enterStairs(q){
+ halt();s.inside=stairEntry(q);motor=motion(s.inside);updateHUD();save()
+ tip('Avance au joystick ou choisis ta destination dans Pièces.',4200)
+}
+function chooseSpace(q,id,stairs=false){
+ if(q!==s.inside||q.raid!==undefined)return
+ if(q.stairs){
+  if(id&&!allowedRoom(q.store,id,s.room))return toast('Clé requise à la réception.')
+  close();halt()
+  const level=allSpaces[id]?.level||0
+  if(besideExit(q)&&landing(q)===level)return visit(q.store,id)
+  route=stairPath(q,level)
+  if(!route.length)return
+  passage={id,level,opening:0};walking=true;updateHUD()
+  return
+ }
+ if(!stairs&&id===q.space)return
  if(id&&!allowedRoom(q.store,id,s.room))return toast('Récupère la clé à la réception.')
  close();halt()
  const door=sideDoor(spaceOf(q))
  route=nearDoor(q)?[]:roomPath(q,door)
  if(!route.length&&!nearDoor(q))return toast('Rapproche-toi de la porte latérale.')
- passage={id,door,opening:0}
+ passage={id,door,stairs,opening:0}
  walking=true;updateHUD()
 }
 function floorPanel(){
@@ -340,9 +356,16 @@ function floorPanel(){
  if(!q||q.raid!==undefined)return
  const building=poi[q.store],spaces=levels[q.store]
  const seen=1+spaces.filter(id=>s.explored?.includes(id)).length
- panel(building.name,'<div id="floorlist"></div><p class="muted">Choisis une pièce. Jayley rejoint la porte de droite. Le bouton Sortir ramène dans la rue.</p>',[['Rester ici',close]],'plan floors',close,seen+' / '+(spaces.length+1)+' pièces visitées')
+ panel(building.name,'<div id="floorlist"></div><p class="muted">'+(q.stairs?'Choisis un étage pour le rejoindre à pied. Le joystick interrompt le guidage.':'Choisis une pièce pour un accès rapide. Sortir ramène dans la rue.')+'</p>',[['Rester ici',close]],'plan floors',close,seen+' / '+(spaces.length+1)+' pièces visitées')
+ if(!q.stairs&&top(q.store)>0){
+  const b=document.createElement('button')
+  b.className='line'
+  b.innerHTML='<b>↗</b><div>Escalier<small>Monter et descendre à pied</small></div><span>→</span>'
+  b.onclick=()=>chooseSpace(q,undefined,true)
+  $('floorlist').append(b)
+ }
  for(const id of [undefined,...spaces]){
-  const item=allSpaces[id],current=id===q.space,locked=id&&!allowedRoom(q.store,id,s.room)
+  const item=allSpaces[id],current=!q.stairs&&id===q.space,locked=id&&!allowedRoom(q.store,id,s.room)
   const visited=!id||s.explored?.includes(id)
   const b=document.createElement('button')
   b.className='line'+(current?' current':'')
@@ -898,7 +921,13 @@ function updateHUD(){
  const room=s.inside
  $('rooms').hidden=$('roomView').hidden=$('outside').hidden=!room||room.raid!==undefined
  let label=walking?'Arrêter':near?(near==='motel'&&s.job==='carry'?'Livrer le colis':goal(s,near).act):p?'Y aller':'Choisir un lieu'
- if(room){
+ if(room?.stairs){
+  const here=landing(room),floor=here===null?'Escalier':levelLabel(here)
+  set('where',poi[room.store].short+' · '+floor)
+  set('objective',passage?'Vers '+(allSpaces[passage.id]?.title||'la salle principale'):'Pièces pour choisir un étage')
+  set('distance',passage?levelLabel(passage.level):'RDC — '+top(room.store))
+  label=walking?'Arrêter':besideExit(room)?'Entrer':'Pièces'
+ }else if(room){
   const job=s.shift&&room.store===workTarget(s)&&!room.space
   const item=allSpaces[room.space],device=annexes[room.space]
   const target=passage?.door||pointOf(room),distance=dist(room,target)
@@ -949,6 +978,10 @@ function act(){
  if(s.inside){
   const q=s.inside
   if(q.raid!==undefined)return flee()
+  if(q.stairs){
+   if(!besideExit(q))return floorPanel()
+   return chooseSpace(q,landing(q)?levels[q.store][landing(q)]:undefined)
+  }
   if(nearDoor(q))return floorPanel()
   if(dist(q,pointOf(q))<.9)return annexes[q.space]?useDevice(q):q.space?privateRoom(q):interact(q.store)
   route=toDesk(q);walking=true;return
@@ -1006,6 +1039,7 @@ function pointer(e){
   if(e.pointerId===joyId){joyId=null;placeStick(0,0)}
   const tap=drag?.id===e.pointerId&&e.type==='pointerup'&&drag.d<8
   if(s.inside&&tap&&s.inside.view!==1&&s.inside.raid===undefined){
+   if(s.inside.stairs){drag=null;return floorPanel()}
    const q=s.inside,ray=new T.Raycaster()
    ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},q.view===2?engine.homeCam:engine.cam)
    const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
@@ -1096,9 +1130,13 @@ function move(dt){
   if(Math.hypot(right,front)>.14){walking=false;route=[];passage=null}
   if(passage&&!route.length){
    passage.opening=Math.min(1,passage.opening+dt*2.35)
-   q.angle=Math.PI/2
-   if(q.view===1)q.yaw=turn(q.yaw,Math.PI/2,1-Math.exp(-dt*12))
-   if(passage.opening>=1)visit(q.store,passage.id)
+   q.angle=q.stairs?Math.PI:Math.PI/2
+   if(q.view===1)q.yaw=turn(q.yaw,q.stairs?0:Math.PI/2,1-Math.exp(-dt*12))
+   if(passage.opening>=1){
+    if(passage.stairs)enterStairs(q)
+    else if(!q.stairs||besideExit(q)&&landing(q)===passage.level)visit(q.store,passage.id)
+    else halt()
+   }
    return 0
   }
   let point=walking?route[0]:null
@@ -1153,8 +1191,8 @@ function render(dt,speed){
  if(s.inside){
   $('label').hidden=true
   const q=s.inside,reacting=q.raid!==undefined
-  const focus=passage?.door||pointOf(q)
-  engine.draw({...q,store:spaceOf(q),opening:passage?.opening||0,enabled:activated(q.space),reaction:reacting?Math.max(.001,q.raid/tills[q.store].seconds):0,outfit:s.outfit,step:s.room?0:2},dt,t,speed,reacting||dist(q,focus)<.9?null:focus,motor,drive)
+  const focus=q.stairs?null:passage?.door||pointOf(q)
+  engine.draw({...q,store:spaceOf(q),opening:passage?.opening||0,enabled:activated(q.space),reaction:reacting?Math.max(.001,q.raid/tills[q.store].seconds):0,outfit:s.outfit,step:s.room?0:2},dt,t,speed,!focus||reacting||dist(q,focus)<.9?null:focus,motor,drive)
   return
  }
  let p=drive.approach||goal(s,targetId()),a

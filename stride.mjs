@@ -1,3 +1,4 @@
+import {elevation} from './stairs.mjs'
 import * as T from 'three'
 import {clamp,ease} from './game.mjs'
 import {floorHeight,landingLoad,smooth} from './motion.mjs'
@@ -80,7 +81,7 @@ function sample(leg,s,m){
  const rollZ=.109*sin(pitch)+(pitch>0?.184:-.024)*(1-cos(pitch))
  z+=rollZ
  const direction=side*m.leg
- let ground=floorHeight(s.x+x*c+z*a,s.z-x*a+z*c,s.home)
+ let ground=s.stairs?elevation(s,s.x+x*c+z*a,s.z-x*a+z*c,true):floorHeight(s.x+x*c+z*a,s.z-x*a+z*c,s.home)
  if(!s.home){
   for(let edge of [-.045,.115,.194]){
    const at=z+edge

@@ -1,3 +1,4 @@
+import {section,elevation} from './stairs.mjs'
 import {insideOK,spaceOf} from './places.mjs'
 import {blocksFoot} from './traffic.mjs'
 import {edge} from './east.mjs'
@@ -20,6 +21,7 @@ export function floorHeight(x,z,home=false){
  return edge<.118?.027:0
 }
 function support(s){
+ if(s.stairs)return elevation(s)
  if(s.home)return 0
  const edge=streetEdge(s.x,s.z)
  return -.115+.115*smooth(-.23,.23,edge)
@@ -65,6 +67,7 @@ export function jump(m,s){
 // Collision padding matches the saved-game and pathfinding clearance.
 // A stopped car can be skirted by hand. The guide uses the existing safe crossings.
 function canMove(x,z,s,cars){
+ if(s.stairs){const f=section(s,x,z);if(f===null)return false;s.flight=f;return true}
  if(s.home==='shop'?!insideOK(x,z,spaceOf(s)):!pass(x,z,s.home))return false
  if(!s.home&&cars)for(let car of cars){
   if(blocksFoot(car,x,z)&&!blocksFoot(car,s.x,s.z))return false

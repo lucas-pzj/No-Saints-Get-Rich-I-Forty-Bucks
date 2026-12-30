@@ -39,6 +39,7 @@ export function interiorKit(id,surface){
   ticks.push(t=>{o.rotation.y=t*speed});return o
  }
  // Keep the draw count independent of shelf, bottle and locker counts.
+ const finishes={}
  function batch(parts,target){
   const groups=new Map()
   for(let p of parts){
@@ -48,7 +49,7 @@ export function interiorKit(id,surface){
   }
   for(const list of groups.values()){
    const {geo,lit,finish}=list[0]
-   const mat=finish?flooring(finish==='wood',own):lit?light:matte
+   const mat=finish?(finishes[finish]??=flooring(finish==='wood',own)):lit?light:matte
    const mesh=own(new T.InstancedMesh(geo,mat,list.length))
    if(finish)root.userData.floorMesh=mesh
    list.forEach(({o,c},i)=>{o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(c))})

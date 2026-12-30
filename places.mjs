@@ -31,7 +31,7 @@ export const pointOf=q=>annexes[q.space]?.focus||desk
 export function isUpstairs(q,paid){
  return !!q.space&&q.space===upstairs[q.store]&&(q.store!=='motel'||paid)
 }
-export const atService=(s,id)=>s.inside?.store===id&&!s.inside.space&&Math.hypot(s.inside.x-desk.x,s.inside.z-desk.z)<.9
+export const atService=(s,id)=>s.inside?.store===id&&!s.inside.stairs&&!s.inside.space&&Math.hypot(s.inside.x-desk.x,s.inside.z-desk.z)<.9
 export const classic=id=>!id||['motel','diner','vinyl'].includes(id)
 // Clearance includes the character radius. Each side bay opens onto a cross aisle.
 // Wide rooms have a different footprint for the rear and front furnishings.

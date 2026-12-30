@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.25
+## Premier soir à Miraluz · Prototype 0.26
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,27 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une visite vidéo de sept pièces, sans son. **Voir la conduite** passe à la séquence de 17,5 secondes avec les vues extérieure et capot.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## À pied dans les étages · V0.26
+
+[Quatre vues du jeu dans la banque, l’hôtel et la salle d’arcade](docs/escaliers-v026.jpg)
+
+Dans les 19 bâtiments à plusieurs niveaux, ouvre **Pièces → Escalier** ou utilise R. Les 46 étages sont reliés par deux volées de dix marches chacun. Le passage entre la salle et la cage d’escalier se fait par une porte. La montée et la descente sont continues entre les paliers.
+
+- Déplace Jayley au joystick ou au clavier. Sur le palier, approche de la porte et appuie sur **Entrer**. Au rez-de-chaussée, elle donne sur la salle principale.
+- Dans l’escalier, ouvre **Pièces** et choisis une destination pour marcher automatiquement. Reprends la main au joystick à tout moment. La reprise de partie conserve la position sur les marches, puis tu peux relancer le guidage.
+- Utilise **Vue** ou V pour changer de caméra. **Sortir** te ramène dans la rue. Pour aller vite, sélectionne directement une salle depuis une autre salle. La chambre 12 exige toujours sa clé.
+
+### Méthode graphique à chaque mise à jour
+
+1. Réutiliser les objets répétitifs par instanciation et mesurer les coûts de rendu.
+2. Choisir les matières PBR et adapter le relief et la rugosité aux surfaces.
+3. Vérifier les reflets. Dans les escaliers, le métal reflète un environnement simplifié et fixe.
+4. Contrôler les halos autour des sources lumineuses et la lisibilité des panneaux.
+5. Adapter la diffusion de la lumière. Des faisceaux translucides simulent la brume près des fenêtres.
+6. Vérifier l’étalonnage et comparer les vues du moteur en conservant la lisibilité des parcours.
+
+Lancer les tests de déplacement et de reprise, contrôler les trois caméras et mesurer la fluidité sur appareil réel dès que disponible.
 
 ## Lumières de Miraluz · V0.25
 
@@ -30,7 +51,7 @@ Sur écran tactile, les reflets peuvent être réutilisés une image sur deux qu
 
 ### Suite des travaux sur les intérieurs
 
-Conserver les 26 entrées et les 98 pièces existantes. Relier ensuite les étages par des escaliers praticables, diversifier les plans et le mobilier, apporter des matériaux aux murs et aux objets, retravailler les éclairages locaux, animer les occupants, puis étendre les rues accessibles. Contrôler les collisions, les sauvegardes et la fluidité sur téléphone à chaque étape.
+Conserver les 26 entrées et les 98 pièces existantes. Diversifier les plans et le mobilier, apporter des matériaux aux murs et aux objets, retravailler les éclairages locaux, animer les occupants, puis étendre les rues accessibles. Contrôler les collisions, les sauvegardes et la fluidité sur téléphone à chaque étape.
 
 ## Étages et arrière-salles · V0.24
 

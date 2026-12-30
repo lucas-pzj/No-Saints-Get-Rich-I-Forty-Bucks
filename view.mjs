@@ -1,3 +1,5 @@
+import {stairwell} from './stairwell.mjs'
+import {elevation} from './stairs.mjs'
 import {optics,promenade} from './optics.mjs'
 import {streetTint} from './citylight.mjs'
 import {fitting} from './fitting.mjs'
@@ -46,10 +48,10 @@ export function view(r,surface,model,mobile=false,rooms=null){
   if(s.home!==lastZone||lastMotion!==m){trackY=target;lastZone=s.home;lastMotion=m;rangeNow=zoom}
   trackY+=(target-trackY)*(1-Math.exp(-dt*12))
   blob.material.opacity=.35*Math.exp(-high*1.9);blob.scale.set(.53+.21*high,.42+.32*high,1)
-  blob.position.set(s.x,.018+floorHeight(s.x,s.z,s.home),s.z)
+  blob.position.set(s.x,.018+(s.stairs?elevation(s,s.x,s.z,true):floorHeight(s.x,s.z,s.home)),s.z)
   for(let i=0;i<contacts.length;i++){
    let sh=contacts[i],leg=jay.feet[i],p=leg.foot,a=s.angle+leg.yaw
-   let x=p.x+.068*Math.sin(a),z=p.z+.068*Math.cos(a),ground=floorHeight(x,z,s.home)
+   let x=p.x+.068*Math.sin(a),z=p.z+.068*Math.cos(a),ground=s.stairs?elevation(s,x,z,true):floorHeight(x,z,s.home)
    sh.visible=p.y-ground<.235;sh.rotation.y=a
    sh.position.set(x,ground+.007,z);sh.material.opacity=.87*Math.exp(-Math.max(0,p.y-ground)*12.8)
   }
@@ -65,6 +67,21 @@ export function view(r,surface,model,mobile=false,rooms=null){
   Object.assign(homeCam,{left:-fw/2,right:fw/2,bottom:-fw/(2*a),top:fw/(2*a),near:.04,far:80});homeCam.position.set(.5,16,14);homeCam.lookAt(0,0,0);homeCam.updateProjectionMatrix()
  }
  function camera(s,dt,m){
+  if(s.stairs){
+   if(s.view===1){
+    jay.anchor.visible=blob.visible=false
+    contacts.forEach(o=>o.visible=false)
+    cam.position.set(s.x,trackY+1.62,s.z)
+    cam.rotation.set(s.tilt||0,-s.yaw,0,'YXZ')
+   }else if(s.view===2){
+    cam.position.set(-.24,trackY+Math.max(8,10/cam.aspect),4.4)
+    cam.lookAt(-.24,trackY,0)
+   }else{
+    cam.position.set(s.x*.73,trackY+3.33,s.z*.48+Math.max(6.7,5.75/cam.aspect))
+    cam.lookAt(s.x*.76,trackY+.78,s.z*.62)
+   }
+   return cam
+  }
   if(s.reaction){
    cam.position.set(-1.96,2.1,.68)
    cam.lookAt(.53,1.28,-2.16)
@@ -175,7 +192,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
  }
  const style=tailor(jay.model)
  const tint=streetTint(jay.model,city.glowMap)
- let booth
+ let stairs,booth
  function draw(s,dt,t,speed,goal,m=motion(s),d=null,b=null){
   if(!d){defaults??=vehicleState(s);d=defaults}
   const riding=!!d.seat
@@ -189,7 +206,16 @@ export function view(r,surface,model,mobile=false,rooms=null){
   const w=s.home?null:climate(s.mins)
   if(w)avenue(w)
   if(w)city.weather(w,lighting(sun,ambient,fog,w),t,d.fleet[d.seat])
-  const staffed=stores.show(s.store,s.reaction,t,s.view===1,s)
+  if(stairs&&(!s.stairs||s.store!==stairs.store)){
+   scene.remove(stairs.root);stairs.dispose();stairs=null
+  }
+  stores.root.visible=!s.stairs
+  if(s.stairs){
+   if(!stairs){stairs=stairwell(s.store,surface);scene.add(stairs.root)}
+   stairs.update(s,m.base)
+   sun.position.y+=m.base;sun.target.position.y=m.base
+  }
+  const staffed=stores.show(s.stairs?undefined:s.store,s.reaction,t,s.view===1,s)
   city.service(s.store,s,t,dt,staffed);home.root.visible=s.home===true
   home.mom.visible=s.step>=2
   if(!s.home)city.tick(dt,t,s,d,b)
@@ -215,7 +241,7 @@ export function view(r,surface,model,mobile=false,rooms=null){
   let c=b?duelCamera(s,b):riding?chase(s,d,dt):camera(s,dt,m)
   rain.update(c,t,w)
   if(!s.home)city.reflect(r,scene,c,[rain.lines,mark,jay.anchor,blob,...contacts,...city.excluded])
-  else if(s.store){
+  else if(s.store&&!s.stairs){
    const room=stores.rooms[s.store]?.userData
    const floor=room?.floorMesh
    if(floor){
