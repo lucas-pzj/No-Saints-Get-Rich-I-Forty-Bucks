@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>No Saints Get Rich I · Quai du Phare</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+@font-face{font-family:sign;src:url(art/sign.ttf)}@font-face{font-family:label;src:url(art/title.ttf)}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#211832;color:#fff4db;font:15px system-ui;overflow:hidden}
+canvas{display:block;width:100vw;height:100dvh}
+header{position:fixed;left:max(5vw,env(safe-area-inset-left));top:5vh;pointer-events:none;text-shadow:0 2px 6px #341c39}
+b{font:clamp(28px,5.5vh,60px)/1 sign}small{display:block;font:19px label;letter-spacing:3px}
+a,button,#stick{position:fixed;background:#21162bb3;border:1px solid #fff5cc66;border-radius:60px;color:#fff5da;padding:11px 18px;font:600 14px system-ui;text-decoration:none}
+a{top:5vh;right:max(4vw,env(safe-area-inset-right))}
+#run{right:7vw;bottom:10vh;height:72px;width:72px;padding:0}
+#run.on{color:#301a25;background:#ffcd83}
+#stick{width:106px;height:106px;bottom:7vh;left:max(6vw,env(safe-area-inset-left));padding:0;background:#32203955}
+i{display:block;border-radius:50%;width:44px;height:44px;margin:30px;background:#fff2cecc}
+p{position:fixed;bottom:4vh;left:25%;width:50%;text-align:center;text-shadow:0 2px 5px #14071b;font-size:14px}
+@media(pointer:fine){#stick,#run{display:none}}
+</style></head>
+<body><canvas id="view"></canvas><header><small>PORT CALDERHOOK · 1984</small><b>Quai du Phare</b></header>
+<a href="./">‹ Retour au jeu</a><div id="stick"><i></i></div><button id="run">Courir</button>
+<p id="status">Ouverture du quai…</p><script type="module" src="quai.js"></script></body></html>

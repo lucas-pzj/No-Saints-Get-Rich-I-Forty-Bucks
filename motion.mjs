@@ -78,7 +78,7 @@ function advance(m,s,dt,input){
  const prevX=s.x,prevZ=s.z,oldAngle=s.angle,oldV=m.speed
  const p=input.point,dx=p?p.x-s.x:input.x||0,dz=p?p.z-s.z:input.z||0,len=hypot(dx,dz)
  let power=p?1:clamp((len-.11)/.89,0,1)
- let top=s.home?1.98:input.run||p?RUN:WALK
+ let top=input.quay?(input.run?5.4:2.9):s.home?1.98:input.run||p?RUN:WALK
  let desired=top*power,face=len>.0001?Math.atan2(dx,dz):s.angle
  if(p)desired=min(desired,sqrt(2*(input.final?14:23)*len))
  if(m.vault){
@@ -108,7 +108,7 @@ function advance(m,s,dt,input){
    m.vx+=tx*f;m.vz+=tz*f
   }
   let x=s.x+dt*m.vx,z=s.z+dt*m.vz,cars=p?null:input.cars
-  if(canMove(x,z,s,cars)){s.x=x;s.z=z}
+  if(input.quay||canMove(x,z,s,cars)){s.x=x;s.z=z}
   else{
    if(canMove(x,s.z,s,cars))s.x=x
    else m.vx=0

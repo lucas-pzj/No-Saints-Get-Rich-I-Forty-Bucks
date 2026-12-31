@@ -1,7 +1,7 @@
 node_modules/
-.DS_Store
-Thumbs.db
-npm-debug.log*
-.env
-.env.*
-.openai/
+godot/.godot/
+godot/addons/
+godot/demo/
+godot/harbour.json
+godot/Jayley-V8*
+godot/fx/

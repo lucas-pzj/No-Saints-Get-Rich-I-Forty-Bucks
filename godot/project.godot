@@ -1,0 +1,14 @@
+config_version=5
+[application]
+config/name="No Saints Get Rich I — Les quais"
+run/main_scene="res://Quai.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+[physics]
+3d/physics_engine="Jolt Physics"
+[editor_plugins]
+enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg", "res://addons/effekseer/plugin.cfg")
+[rendering]
+renderer/rendering_method="gl_compatibility"

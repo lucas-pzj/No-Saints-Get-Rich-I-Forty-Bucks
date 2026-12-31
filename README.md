@@ -1,6 +1,6 @@
 # No Saints Get Rich I — Forty Bucks
 
-## Premier soir à Miraluz · Prototype 0.26
+## Premier soir à Miraluz · Prototype 0.27
 
 Jayley Parker descend du car avec un sac de sport et 40 dollars. Pour tester le quartier de la gare sur ordinateur, lance cette commande à la racine du dépôt avec Python 3.
 
@@ -14,6 +14,17 @@ Ouvre [le jeu dans ton navigateur](http://127.0.0.1:8080/). Le dossier `dist` co
 - **Depuis le prologue** commence chez les Parker. La réponse donnée au téléphone dans la cuisine est reprise à Miraluz.
 - **Voir la 3D** lance une visite vidéo de sept pièces, sans son. **Voir la conduite** passe à la séquence de 17,5 secondes avec les vues extérieure et capot.
 - **Continuer** reprend la partie du navigateur. Une nouvelle partie remplace la précédente après confirmation. Les sauvegardes restent sur l’appareil utilisé. Selon le navigateur, les fichiers hors ligne et la navigation privée peuvent limiter la sauvegarde.
+
+## Quai du Phare · V0.27
+
+[Capture du moteur web](docs/Calderhook-027.jpg)
+
+Choisis **Le quai** sur le titre ou **Quai du Phare** au bureau de Port Calderhook. Cette promenade libre au couchant est une scène distincte. Retour au jeu ouvre le titre, puis Continuer reprend la campagne. Les déplacements du quai ne modifient ni les missions ni la sauvegarde.
+
+- Au clavier, ZQSD ou les flèches pour marcher, Maj pour courir. Glisse pour tourner la caméra.
+- Sur téléphone, utilise le stick à gauche, le bouton Courir à droite et glisse sur le décor pour regarder autour de toi.
+- La géométrie commune comprend le pont, le phare, les façades, les arbres et les bateaux. Le moteur web ajoute un ciel animé, des reflets calculés à résolution réduite, des ombres, des halos et un étalonnage.
+- [Scène de physique pour Godot 4.8](godot/LISEZ-MOI.md) avec Terrain3D, FastNoiseLite, Jolt et Effekseer. La pile de caisses et le souffle sont limités à cette scène.
 
 ## À pied dans les étages · V0.26
 
